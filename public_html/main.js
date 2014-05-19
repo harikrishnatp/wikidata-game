@@ -33,7 +33,7 @@ var wdgame = {
 		
 		self.checkOauthStatus ( function () {
 			if ( !self.is_logged_into_widar ) {
-				self.showWidarLoginScreen() ;
+				self.showMainScreen() ;
 			} else {
 				// TODO main menu
 				self.showNextScreen() ;
@@ -78,16 +78,6 @@ var wdgame = {
 			$('#widar_state').html ( h ) ;
 			if ( typeof callback != 'undefined' ) callback() ;
 		} ) ;
-	} ,
-
-	showWidarLoginScreen : function () {
-		var self = this ;
-		var h = "<div>" ;
-		h += "<h3>Not logged into WiDaR</h3>" ;
-		h += "<div class='lead'>To play this game, you have to use WiDaR!</div>" ;
-		h += "<div>Log in <a href='/widar/index.php?action=authorize' target='_blank'>here</a>, then click <a href='#' onclick='init();return false'>here</a> or reload this page.</div>" ;
-		h += "</div>" ;
-		$('#main').html ( h ) ;
 	} ,
 	
 	doesExist : function ( q , callback ) {
@@ -290,17 +280,23 @@ var wdgame = {
 		
 		$.get('main_pages/'+use_lang+'.html?rand='+Math.random(), function(html) {
 			$('#main').html ( html ) ;
+			if ( !self.is_logged_into_widar ) $('#main div.widar_note').show() ;
 			var nw = $('#main div.main_page_box').width()-140 ;
 			$('#main div.mpb_text').width(nw) ;
 			$('#main div.main_page_box').each ( function () {
 				var o = $(this) ;
 				var mode = o.attr ( 'mode' ) ;
-				if ( typeof mode == 'undefined' || mode == '' ) return ;
+				if ( typeof mode == 'undefined' || mode == '' ) {
+					o.css ( { cursor : 'pointer' } ) ;
+					o.click ( function () { o.find('div.wdgame_desc').toggle() } ) ;
+					return ;
+				}
+				if ( !self.is_logged_into_widar ) return ;
+				o.css ( { cursor : 'pointer' } ) ;
 				o.click ( function () {
 					self.setMode ( mode ) ;
 					self.showNextScreen() ;
 				} ) ;
-				o.css ( { cursor : 'pointer' } ) ;
 			} ) ;
 		} ) ;
 		

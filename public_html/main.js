@@ -3,6 +3,8 @@
 *********************************************************************************************************************************************/
 
 var wdgame = {
+	main_screen_languages : [ 'en' ] ,
+	first_screen : true ,
 	fade_time : 'fast' ,
 	is_logged_into_widar : false ,
 	user_name : '' ,
@@ -12,8 +14,9 @@ var wdgame = {
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
 	wikipedia_text_cache : {} ,
-	mode : 'random' ,
+	mode : '' ,
 	modes : {} ,
+	lang : 'en' ,
 
 	
 	init : function () {
@@ -22,6 +25,11 @@ var wdgame = {
 		self.wd = new WikiData() ;
 		self.params = self.getUrlVars() ;
 		if ( typeof self.params.mode != 'undefined' ) self.mode = self.params.mode ;
+		
+		$('#head_title').click ( function () {
+			self.mode = '' ;
+			self.showMainScreen() ;
+		} ) ;
 		
 		self.checkOauthStatus ( function () {
 			if ( !self.is_logged_into_widar ) {
@@ -268,13 +276,60 @@ var wdgame = {
 		} ) ;
 	} ,
 
+	showMainScreen : function () {
+		var self = this ;
+		
+		self.updateHash() ;
+		
+		// Start pre-caching
+		$.each ( self.modes , function ( k , v ) { v.getAndShow ( false ) ; } ) ;
+		
+		// Show main page
+		var use_lang = self.lang ;
+		if ( -1 == $.inArray ( use_lang , self.main_screen_languages ) ) use_lang = 'en' ;
+		
+		$.get('main_pages/'+use_lang+'.html?rand='+Math.random(), function(html) {
+			$('#main').html ( html ) ;
+			var nw = $('#main div.main_page_box').width()-140 ;
+			$('#main div.mpb_text').width(nw) ;
+			$('#main div.main_page_box').each ( function () {
+				var o = $(this) ;
+				var mode = o.attr ( 'mode' ) ;
+				if ( typeof mode == 'undefined' || mode == '' ) return ;
+				o.click ( function () {
+					self.setMode ( mode ) ;
+					self.showNextScreen() ;
+				} ) ;
+				o.css ( { cursor : 'pointer' } ) ;
+			} ) ;
+		} ) ;
+		
+	} ,
+	
+	updateHash : function () {
+		var self = this ;
+		var p = [] ;
+		if ( self.mode != '' ) p.push ( 'mode='+self.mode ) ;
+		window.location.hash = p.join ( '&' ) ;
+	} ,
+	
+	setMode : function ( mode ) {
+		var self = this ;
+		self.mode = mode ;
+		self.updateHash() ;
+	} ,
 
 	
 	showNextScreen : function () {
 		var self = this ;
 		$('#main').html('') ;
-		// TODO mode
+		if ( self.first_screen && typeof self.params.mode == 'undefined' ) {
+			self.first_screen = false ;
+			return self.showMainScreen() ;
+		}
+		
 		var mode = self.mode ;
+		if ( mode == '' ) mode = 'random' ;
 		if ( mode == 'random' ) {
 			var modes = [] ;
 			$.each ( self.modes , function ( k , v ) { modes.push ( k ) } ) ;
@@ -337,7 +392,7 @@ var wdgame_generic = {
 		var self = this ;
 		var data ;
 		
-		if ( !show && self.data_cache.length == self.data_cache_size ) return ; // Cache full
+		if ( !show && self.data_cache.length >= self.data_cache_size ) return ; // Cache full
 		
 		if ( show && self.data_cache.length > 0 ) {
 			if ( self.debug ) console.log ( "Using cache" ) ;

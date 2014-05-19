@@ -17,6 +17,10 @@
 	margin-bottom:5px;
 	border-bottom:1px solid #DDD;
 }
+#head_title {
+	cursor:pointer;
+	display:inline;
+}
 .item_label {
 	display:inline-block;
 	margin:1px;
@@ -86,6 +90,35 @@
 .highlight {
 	background-color:#FFFFC8;
 }
+
+div.main_page_box {
+	margin-top:3px;
+	margin-bottom:3px;
+	border-radius: 15px;
+	-moz-border-radius: 15px;
+	border:1px solid #DDD;
+}
+div.mpb_icon {
+	margin:2px;
+	min-width:120px;
+	max-width:120px;
+	min-height:120px;
+	max-height:120px;
+	overflow:hidden;
+	vertical-align:top;
+	text-align:center;
+	margin-right:5px;
+	display:inline-block;
+}
+div.mpb_text {
+	margin:2px;
+	display:inline-block;
+}
+div.mpb_text h3 {
+	margin-top:0px;
+	margin-bottom:0px;
+}
+
 </style>
 
 </head>
@@ -97,7 +130,7 @@
 <div id='run_status'></div>
 <div class='container'>
 	<div class="row" id='head'>
-	<h2 style='display:inline-block'>Wikidata Game</h2>
+	<h2 id='head_title'>Wikidata Game</h2>
 	<div style='display:inline-block;margin-left:10px' id='widar_state'></div>
 	</div>
 	<div class="row" id='main'></div>

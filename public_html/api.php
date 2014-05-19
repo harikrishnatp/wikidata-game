@@ -91,17 +91,14 @@ function checkSpecialConitions ( $table , $x ) { // Verifies special conditions 
 *********************************************************************************************************************************************/
 
 
-
 if ( $action == 'get_candidate' ) {
 
 	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
+//$test = ( $table == 'genderless_people' and get_request('test','') == '1' ) ;
 	while ( 1 ) {
 		$sql = "select * from $table where status is null order by rand() limit 1" ;
-		$x = '' ;
 		if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
-		while($o = $result->fetch_object()){
-			$x = $o ;
-		}
+		$x = $result->fetch_object() ;
 		if ( checkSpecialConitions ( $table , $x ) ) {
 			$out['data'] = $x ;
 			break ;

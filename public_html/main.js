@@ -3,6 +3,8 @@
 *********************************************************************************************************************************************/
 
 var wdgame = {
+//	test_site : ( null != (window.location+'').match(/\/test\b/) ) ,
+	thumbsize : 120 ,
 	main_screen_languages : [ 'en' ] ,
 	first_screen : true ,
 	fade_time : 'fast' ,
@@ -126,7 +128,10 @@ var wdgame = {
 			$.each ( labels , function ( k , v ) { keys.push ( k ) } ) ;
 			keys.sort ( function ( a , b ) { return ( labels[b] - labels[a] ) ; } ) ;
 			
-			var h = "<h4>Item <a href='//www.wikidata.org/wiki/" + q + "' target='_blank'>" + q + "</a></h4>" ;
+			var h = '' ;
+			var thumb_id = 'thumb_' + params.q ;
+			h += "<div style='float:right;margin-left:5px;margin-bottom:2px' id='" +  thumb_id + "'></div>" ;
+			h += "<h4>Item <a href='//www.wikidata.org/wiki/" + q + "' target='_blank'>" + q + "</a></h4>" ;
 			h += "<div>" ; // Title
 			$.each ( keys , function ( dummy , k ) {
 				h += "<div class='item_label'>" ;
@@ -221,6 +226,33 @@ var wdgame = {
 				h += "<div class='site_preview'></div>" ;
 
 				$(params.target).html ( h ) ;
+				
+				var mmf = i.getMultimediaFilesForProperty('P18') ;
+				if ( mmf.length > 0 ) {
+					$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+						action:'query',
+						titles:'File:'+mmf[0],
+						prop:'imageinfo',
+						format:'json',
+						iiprop:'url',
+						iiurlwidth:self.thumbsize,
+						iiurlheight:self.thumbsize
+					} , function ( d ) {
+						var ii ;
+						$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+							ii = v.imageinfo[0] ;
+						} ) ;
+						if ( typeof ii == 'undefined' ) return ; // Something's wrong
+						var h = "" ;
+						h += "<div style='width:"+ii.thumbwidth+"px;height:"+ii.thumbheight+"px'>" ;
+						h += "<a target='_blank' href='"+ii.descriptionurl+"'>" ;
+						h += "<img border=0 src='" + ii.thumburl + "' />" ;
+						h += "</a></div>" ;
+						$('#'+thumb_id).html ( h ) ;
+					} ) ;
+		//			https://commons.wikimedia.org/w/api.php?
+					// 
+				}
 				
 				if ( typeof server != 'undefined' ) { // Show preview
 					self.loadWikipediaText ( server , page , function ( text ) {
@@ -408,6 +440,7 @@ var wdgame_generic = {
 			table:self.mysql_table
 		} , function ( d ) {
 			data = d.data ;
+//			data = { id:604155 , item:48632 } ; // TESTING
 			if ( typeof self.had_id[data.id] != 'undefined' ) return self.getAndShow ( show ) ;
 			self.had_id[data.id] = true ;
 			data.show = show ;
@@ -436,7 +469,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
-		h += "<div><h3>Q" + data.item + "</h3><small>This data is a person, but has no sex/gender property</small></div>" ;
+		h += "<div>This item represents a person, but has no sex/gender property.</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<button id='male' class='btn btn-success'>Male</button> " ;
@@ -469,7 +502,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		} ) ;
 		$('#female').click ( function () {
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
-			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as male...</div>" ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as female...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P21' , 'Q6581072' , function () { self.setItemStatus(data,'FEMALE') } ) ;
 		} ) ;
 		$('#dunno').click ( function () {

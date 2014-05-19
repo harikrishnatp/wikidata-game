@@ -1,0 +1,64 @@
+#!/usr/bin/php
+<?PHP
+
+error_reporting(E_ERROR|E_CORE_ERROR|E_ALL|E_COMPILE_ERROR);
+ini_set('display_errors', 'On');
+require_once ( '../public_html/php/common.php' ) ;
+
+$min_label_length = 4 ;
+$max_num_dupes = 4 ;
+
+$db = openDB ( 'wikidata' , 'wikidata' ) ;
+$dbu = openToolDB ( 'merge_candidates' ) ;
+$wp_types = "'Q4167410','Q13406463','Q4167836','Q11266439'" ;
+
+$f = fopen( 'php://stdin', 'r' );
+$line = fgets( $f ) ; // Header
+while( $line = fgets( $f ) ) {
+	list ( $label , $all_items ) = explode ( "\t" , $line ) ;
+	if ( strlen ( $label ) < $min_label_length or $label == 'null' ) continue ;
+	if ( preg_match ( '/^.{0,1}\d+$/' , $label ) ) continue ; // Number-ish
+	$all_items = explode ( '|' , $all_items ) ;
+	
+	$sql = "select DISTINCT epp_entity_id from wb_entity_per_page,pagelinks WHERE epp_entity_id IN (" . implode(',',$all_items) . ") AND epp_page_id=pl_from AND pl_namespace=0 AND pl_title IN ($wp_types)" ;
+//	print "$sql\n" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	$bad = array() ;
+	while($o = $result->fetch_object()){
+		$bad[$o->epp_entity_id] = 1 ;
+	}
+
+	$items = array() ;
+	foreach ( $all_items AS $v ) {
+		if ( !isset($bad[$v]) ) $items[] = $v ;
+	}
+	
+	sort ( $items , SORT_NUMERIC ) ; // item1 should always be < item2
+	$max = count($items) ;
+	
+//	print "$label\t" . implode("\t",$items) . "\n" ;
+//	continue ;
+
+	if ( $max < 2 or $max > $max_num_dupes ) continue ;
+	
+	foreach ( $items AS $k1 => $v1 ) {
+		for ( $k2 = $k1+1 ; $k2 < $max ; $k2++ ) {
+			$v2 = $items[$k2] ;
+			
+			// Check for site conflict
+			$fail = false ;
+			$sql = "SELECT ips_site_id,count(*) AS cnt FROM wb_items_per_site WHERE ips_item_id IN ($v1,$v2) GROUP BY ips_site_id HAVING cnt>1" ;
+			if(!$r2 = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+			while($o = $r2->fetch_object()){$fail=true;}
+			if ( $fail ) continue ;
+			
+			$sql = "INSERT IGNORE INTO item_pairs (item1,item2,label) VALUES ($v1,$v2,'$label')" ;
+			$dbu->query($sql) ;
+//			print "$v1/$v2\n" ;
+		}
+	}
+}
+
+fclose( $f );
+
+?>

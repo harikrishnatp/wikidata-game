@@ -1,0 +1,519 @@
+/********************************************************************************************************************************************
+ game - main object
+*********************************************************************************************************************************************/
+
+var wdgame = {
+	fade_time : 'fast' ,
+	is_logged_into_widar : false ,
+	user_name : '' ,
+	user_is_bot : false ,
+	is_horizontal : true ,
+	widar_api : '/widar/index.php?callback=?' ,
+	api : './api.php' ,
+	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
+	wikipedia_text_cache : {} ,
+	mode : 'random' ,
+	modes : {} ,
+
+	
+	init : function () {
+		var self = this ;
+		self.is_horizontal = screen.height < screen.width ;
+		self.wd = new WikiData() ;
+		self.params = self.getUrlVars() ;
+		if ( typeof self.params.mode != 'undefined' ) self.mode = self.params.mode ;
+		
+		self.checkOauthStatus ( function () {
+			if ( !self.is_logged_into_widar ) {
+				self.showWidarLoginScreen() ;
+			} else {
+				// TODO main menu
+				self.showNextScreen() ;
+			}
+		} ) ;
+	} ,
+
+	getUrlVars : function () {
+		var vars = {} ;
+		var hashes = window.location.href.slice(window.location.href.indexOf('#') + 1) ;
+		if ( hashes == window.location.href ) hashes = '' ;
+		hashes = hashes.split('&');
+		$.each ( hashes , function ( i , j ) {
+			var hash = j.split('=');
+			hash[1] += '' ;
+			vars[hash[0]] = decodeURI(hash[1]).replace(/_/g,' ');
+		} ) ;
+		return vars;
+	} ,
+
+	checkOauthStatus : function ( callback ) {
+		var self = this ;
+		self.is_logged_into_widar = false ;
+		$.getJSON ( self.widar_api , {
+			action:'get_rights',
+			botmode:1
+		} , function ( d ) {
+			var h = '' ;
+			if ( d.error != 'OK' || typeof (d.result||{}).error != 'undefined' ) {
+	//			h += "<div><a title='You need to authorise WiDaR to edit on your behalf if you want this tool to edit Wikidata.' target='_blank' href='/widar/index.php?action=authorize'>WiDaR</a><br/>not authorised.</div>" ;
+			} else {
+				self.is_logged_into_widar = true ;
+				self.user_name = d.result.query.userinfo.name ;
+	//			h += "<div>Logged into <a title='WiDaR authorised' target='_blank' href='/widar/'>WiDaR</a> as " + d.result.query.userinfo.name + "</div>" ;
+				$.each ( d.result.query.userinfo.groups , function ( k , v ) {
+					if ( v != 'bot' ) return ;
+					self.user_is_bot = true ;
+	//				h += "<div><b>You are a bot</b>, no throttling for you!</div>" ;
+				} ) ;
+				h = "<small>" + self.user_name + "</small>" ;
+			}
+			$('#widar_state').html ( h ) ;
+			if ( typeof callback != 'undefined' ) callback() ;
+		} ) ;
+	} ,
+
+	showWidarLoginScreen : function () {
+		var self = this ;
+		var h = "<div>" ;
+		h += "<h3>Not logged into WiDaR</h3>" ;
+		h += "<div class='lead'>To play this game, you have to use WiDaR!</div>" ;
+		h += "<div>Log in <a href='/widar/index.php?action=authorize' target='_blank'>here</a>, then click <a href='#' onclick='init();return false'>here</a> or reload this page.</div>" ;
+		h += "</div>" ;
+		$('#main').html ( h ) ;
+	} ,
+	
+	doesExist : function ( q , callback ) {
+		var self = this ;
+		q = self.fixQ ( q ) ;
+		$.getJSON ( self.wd_api , {
+			action : 'query' ,
+			prop : 'info' ,
+			titles : q ,
+			format : 'json'
+		} , function ( data ) {
+			$.each ( data.query.pages , function ( k , v ) {
+				if ( k == -1 ) {
+					callback ( q.replace(/\D/g,'')*1 , false ) ;
+				} else {
+					callback ( q.replace(/\D/g,'')*1 , true ) ;
+				}
+			} )
+		} ) ;
+	} ,
+	
+	fixQ : function ( q ) {
+		return 'Q'+(q+'').replace(/\D/g,'') ;
+	} ,
+
+	loadItemSummary : function ( params ) {
+		var self = this ;
+		var q = self.fixQ ( params.q ) ;
+		$(params.target).html ( "<i>Loading item " + q + "...</i>" ) ;
+		self.wd.getItemBatch ( [q] , function () {
+			var i = self.wd.items[q] ;
+			var r = i.raw ;
+			var labels = {} ;
+			$.each ( (r.labels||{}) , function ( k , v ) {
+				if ( typeof labels[v.value] == 'undefined' ) labels[v.value] = 0 ;
+				labels[v.value] += 2 ;
+			} ) ;
+			$.each ( (r.aliases||{}) , function ( k0 , v0 ) {
+				$.each ( v0 , function ( k , v ) {
+					if ( typeof labels[v.value] == 'undefined' ) labels[v.value] = 0 ;
+					labels[v.value] += 1 ;
+				} ) ;
+			} ) ;
+			
+			var keys = [] ;
+			$.each ( labels , function ( k , v ) { keys.push ( k ) } ) ;
+			keys.sort ( function ( a , b ) { return ( labels[b] - labels[a] ) ; } ) ;
+			
+			var h = "<h4>Item <a href='//www.wikidata.org/wiki/" + q + "' target='_blank'>" + q + "</a></h4>" ;
+			h += "<div>" ; // Title
+			$.each ( keys , function ( dummy , k ) {
+				h += "<div class='item_label'>" ;
+				if ( typeof params.highlight_label != 'undefined' && params.highlight_label == k ) h += "<b>" + k + "</b>" ;
+				else h += k ;
+				// h += " (" + labels[k] + "&times;)" ; // Not a "real" count, but weighted
+				h += "</div>" ;
+			} ) ;
+			h += "</div>" ; // Title
+			
+			h += "<div>" ; // Desc
+			$.each ( (r.descriptions||{}) , function ( k , v ) {
+				h += "<div class='item_desc'>" + v.value + "</div>" ;
+			} ) ;
+			h += "</div>" ; // Desc
+			
+			var props = i.getPropertyList() ;
+			var to_load = [] ;
+			$.each ( props , function ( dummy0 , p ) {
+				to_load.push ( p ) ;
+				$.each ( (i.getClaimItemsForProperty(p,true)||[]) , function ( k , v ) { to_load.push(v) } ) ;
+			} ) ;
+			
+			self.wd.getItemBatch ( to_load , function () {
+
+				var sub_h = [] ;
+				$.each ( props , function ( dummy0 , p ) {
+					var a = i.getStringsForProperty ( p ) ;
+					var pre = false ;
+					if ( a.length == 0 ) {
+						var b = i.getClaimItemsForProperty(p) ;
+						$.each ( b , function ( k , v ) {
+							a.push ( self.wd.items[v].getLink({target:'_blank'}) ) ;
+						} ) ;
+						pre = true ;
+					}
+					if ( a.length == 0 ) {
+						$.each ( r.claims[p] , function ( dummy , claim ) {
+							var b = i.getClaimDate ( claim ) ;
+							if ( typeof b == 'undefined' ) return ;
+							var t = b.time ;
+							if ( typeof t == 'undefined' ) return ;
+							if ( t.substr(0,1) == '-' ) a.push ( '-'+t.substr(8,10) ) ;
+							else a.push ( t.substr(8,10) ) ;
+						} ) ;
+					}
+					if ( a.length == 0 ) return ;
+					var h2 = '' ;
+					h2 += "<div class='item_kv'>" ;
+					h2 += "<div class='item_prop'>" + self.wd.items[p].getLabel() + "</div>" ;
+					h2 += "<div class='item_prop_values'>" + a.join(", ") + "</div>" ;
+					h2 += "</div>" ;
+					if ( pre ) sub_h.unshift ( h2 ) ;
+					else sub_h.push ( h2 ) ;
+				} ) ;
+				h += "<div>" + sub_h.join('') + "</div>" ; // Item props, links, string values
+				
+				h += "<div>" ; // Sitelinks
+				var best_lang_num = 999 ;
+				var server ;
+				var page ;
+				$.each ( (r.sitelinks||[]) , function ( k , v ) {
+					var m = k.match(/^(.+)(wiki)$/) ;
+					if ( m == null ) m = k.match(/^(.+)(wik.+)$/) ;
+					var tmp_server ;
+					if ( m != null ) {
+						var lang = m[1] ;
+						var project = m[2] ;
+						if ( project == 'wiki' ) project = 'wikipedia' ;
+						tmp_server = lang + '.' + project + '.org' ;
+						if ( project == 'wikipedia' ) {
+							if ( best_lang_num == 999 ) {
+								server = tmp_server ;
+								page = v.title ;
+							}
+							$.each ( self.wd.main_languages , function ( nml , ml ) {
+								if ( ml != lang ) return ;
+								if ( nml >= best_lang_num ) return ;
+								best_lang_num = nml ;
+								server = tmp_server ;
+								page = v.title ;
+							} ) ;
+						}
+					}
+					h += "<div class='item_sitelink'>" + k + ": " ;
+					if ( typeof tmp_server != 'undefined' ) h += "<a target='_blank' href='//"+tmp_server+"/wiki/"+v.title.replace(/'/g,'&39;') + "'>" + v.title + "</a>" ;
+					else h += v.title ;
+					h += "</div>" ;
+				} ) ;
+				h += "</div>" ; // Sitelinks
+				
+				h += "<div class='site_preview'></div>" ;
+
+				$(params.target).html ( h ) ;
+				
+				if ( typeof server != 'undefined' ) { // Show preview
+					self.loadWikipediaText ( server , page , function ( text ) {
+						if ( text == '' ) {
+							var h = "<div class='site_preview_title'></div><div class='site_preview_text'></div>" ;
+							$(params.target+' div.site_preview').html(h).hide() ;
+						} else {
+							var h = "<div class='site_preview_title'><b>" + server + ": <a target='_blank' href='//" + server + "/wiki/" + page.replace(/'/g,'&39;') + "'>" + page.replace(/_/g,' ') + "</a></b></div>" ;
+							h += "<div class='site_preview_text'>" + text + "</div>" ;
+							$(params.target+' div.site_preview').html ( h ) ;
+						}
+						if ( typeof params.callback != 'undefined' ) params.callback() ;
+					} ) ;
+				} else {
+					if ( typeof params.callback != 'undefined' ) params.callback() ;
+				}
+				
+			} ) ;
+			
+		} ) ;
+	} ,
+	
+	loadWikipediaText : function ( server , page , callback ) {
+		var self = this ;
+		var key = server + "::" + page ;
+		if ( typeof self.wikipedia_text_cache[key] != 'undefined' ) {
+			if ( typeof callback != 'undefined' ) callback ( self.wikipedia_text_cache[key] ) ;
+			return ;
+		}
+		$.getJSON ( '//'+server+'/w/api.php?callback=?' , {
+			action:'query',
+			prop:'extracts',
+			exchars:1000,
+//			exsentences:10,
+			explaintext:1,
+			titles:page ,
+			format:'json'
+		} , function ( d ) {
+			$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+				self.wikipedia_text_cache[key] = $.trim(v.extract) ;
+				if ( typeof callback != 'undefined' ) callback ( self.wikipedia_text_cache[key] ) ;
+			} ) ;
+		} ) ;
+	} ,
+
+
+	
+	showNextScreen : function () {
+		var self = this ;
+		$('#main').html('') ;
+		// TODO mode
+		var mode = self.mode ;
+		if ( mode == 'random' ) {
+			var modes = [] ;
+			$.each ( self.modes , function ( k , v ) { modes.push ( k ) } ) ;
+			var index = Math.floor(Math.random() * modes.length);
+			mode = modes[index] ;
+		}
+		self.modes[mode].showNewScreen() ;
+		$('#main').fadeIn ( self.fade_time ) ;
+	} ,
+
+
+	addStatementItem : function ( item , prop , target , callback ) {
+		$.getJSON ( wdgame.widar_api , {
+			action:'set_claims',
+			ids:'Q'+(item+'').replace(/\D/g,''),
+			prop:'P'+(prop+'').replace(/\D/g,''),
+			target:'Q'+(target+'').replace(/\D/g,''),
+			botmode:1
+		} , function ( d ) {
+			if ( typeof callback != 'undefined' ) callback() ;
+		} ) ;
+	} ,
+	
+	the_end : true
+} ;
+
+/********************************************************************************************************************************************
+ generic base object for individual games
+*********************************************************************************************************************************************/
+
+var wdgame_generic = {
+	data_cache_size : 4 ,
+	data_cache : [] ,
+	had_id : {} ,
+	
+	setItemStatus : function ( data , mode ) {
+		var self = this ;
+		$('#run_status div[id='+data.id+']').html ( "Remembering..." ) ;
+		$.get ( wdgame.api , {
+			action:'set_status',
+			table:self.mysql_table ,
+			user:wdgame.user_name,
+			id:data.id,
+			status:mode
+		} , function ( d ) {
+			$('#'+data.id).remove() ;
+		} ) ;
+	} ,
+
+	showItem : function ( data ) {
+		var self = this ;
+		var h = self.getPageStructure ( data ) ;
+		if ( data.show ) $('#main').html ( h ) ;
+		self.showSections ( data ) ;
+		if ( !data.show ) return ; // Pre-caching
+		self.addButtonTriggers ( data ) ;
+	} ,
+
+	getAndShow : function ( show ) {
+		var self = this ;
+		var data ;
+		
+		if ( !show && self.data_cache.length == self.data_cache_size ) return ; // Cache full
+		
+		if ( show && self.data_cache.length > 0 ) {
+			if ( self.debug ) console.log ( "Using cache" ) ;
+			data = self.data_cache.shift() ;
+			data.show = true ;
+			self.showItem ( data ) ;
+			return ;
+		}
+		if ( self.debug ) {
+			if ( show ) console.log ( "Not using cache" ) ;
+			else console.log ( "Building cache" ) ;
+		}
+
+		if ( show ) $('#main').html ( "<i>" + self.loadingMessage + "</i>" ) ;
+		$.get ( wdgame.api , {
+			action:'get_candidate' ,
+			table:self.mysql_table
+		} , function ( d ) {
+			data = d.data ;
+			if ( typeof self.had_id[data.id] != 'undefined' ) return self.getAndShow ( show ) ;
+			self.had_id[data.id] = true ;
+			data.show = show ;
+			if ( !show ) self.data_cache.push ( data ) ;
+			self.showItem ( data ) ;
+		} , 'json' ) ;
+	} ,
+
+	showNewScreen : function () {
+		var self = this ;
+		self.getAndShow ( true ) ;
+	} ,
+	
+	the_end : true
+}
+
+/********************************************************************************************************************************************
+ nogender
+*********************************************************************************************************************************************/
+
+wdgame.modes['nogender'] = $.extend ( true , {}, {
+
+//	debug:true,
+	mysql_table : 'genderless_people' ,
+	loadingMessage : 'Looking for random gender-less person data...' ,
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div><h3>Q" + data.item + "</h3><small>This data is a person, but has no sex/gender property</small></div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<button id='male' class='btn btn-success'>Male</button> " ;
+		h += "<button id='female' class='btn btn-primary'>Female</button> " ;
+		h += "<button id='dunno' class='btn btn-info' accesskey='x'>Not sure</button> " ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+			if ( !data.show ) return ;
+			$('div.site_preview_text').each ( function () {
+				var o = $(this) ;
+				var t = o.html() ;
+				t = t.replace ( /\b(he|his|she|her)\b/gi , "<span class='highlight'>\$1</span>" ) ; // EN
+				t = t.replace ( /\b(er|sie|sein|seines|ihr|ihres)\b/gi , "<span class='highlight'>\$1</span>" ) ; // DE
+				t = t.replace ( /\b(il|ile|hij)\b/gi , "<span class='highlight'>\$1</span>" ) ; // FR, NL
+				o.html ( t ) ;
+			} ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#male').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as male...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P21' , 'Q6581097' , function () { self.setItemStatus(data,'MALE') } ) ;
+		} ) ;
+		$('#female').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as male...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P21' , 'Q6581072' , function () { self.setItemStatus(data,'FEMALE') } ) ;
+		} ) ;
+		$('#dunno').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
+ merge
+*********************************************************************************************************************************************/
+
+wdgame.modes['merge'] = $.extend ( true , {}, {
+
+//	debug:true,
+	mysql_table : 'item_pairs' ,
+	loadingMessage : 'Looking for random merge candidate pair...' ,
+	getPageStructure : function ( data ) {
+		var h = '' ;
+		h += "<div><h3>" + data['label'] + "</h3><small>These two Wikidata items share this label</small></div>" ;
+		h += "<div id='item2' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<button id='same' class='btn btn-success'>Same topic</button> " ;
+		h += "<button id='different' class='btn btn-primary'>Different topics</button> " ;
+		h += "<button id='dunno' class='btn btn-info' accesskey='x'>Not sure</button> " ;
+		h += "</div>" ;
+		h += "<div id='item1' class='item_container'></div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		var summary_loaded = 0 ;
+		function summaryLoaded () {
+			summary_loaded++ ;
+			if ( summary_loaded < 2 ) return ;
+			self.getAndShow ( false ) ;
+		}
+		
+		wdgame.loadItemSummary ( {q:data.item1 , target:data.show?'#item1':'#nope' , highlight_label:data.label , callback:summaryLoaded } ) ;
+		wdgame.loadItemSummary ( {q:data.item2 , target:data.show?'#item2':'#nope' , highlight_label:data.label , callback:summaryLoaded } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		
+		$('#same').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				self.doMergeItems ( data ) ;
+			} ) ;
+		} ) ;
+		$('#different').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				self.setItemStatus(data,'DIFF') ;
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+		$('#dunno').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	} ,
+	doMergeItems : function ( data ) {
+		var self = this ;
+		$('#run_status').append ( "<div id='"+data.id+"'>Merging Q"+data.item2+" into Q"+data.item1+"...</div>" ) ;
+		$.getJSON ( wdgame.widar_api , {
+			action:'merge_items',
+			from:'Q'+data.item2,
+			to:'Q'+data.item1,
+			botmode:1
+		} , function ( d ) {
+			$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
+			var row = "{{subst:Rfd|1=Q"+data.item2+"|2=Merged into [[Q"+data.item1+"]]}} --~~~~" ;
+			$.getJSON ( wdgame.widar_api , {
+				action:'add_row',
+				page:'Wikidata:Requests for deletions',
+				row:row,
+				botmode:1
+			} , function ( d ) {
+				self.setItemStatus(data,'SAME') ;
+			} ) ;
+		} ) ;
+		wdgame.showNextScreen() ;
+	}
+
+} , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
+ startup
+*********************************************************************************************************************************************/
+
+$(document).ready ( function () {
+	wdgame.init() ;
+} ) ;

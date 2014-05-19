@@ -1,0 +1,108 @@
+<!DOCTYPE HTML>
+<html><head>
+<meta name="robots" content="nofollow" />
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<link href="/magnustools/resources/dist3/css/bootstrap.min.css" rel="stylesheet">
+
+<script type="text/javascript" src="/magnustools/resources/js/jquery/jquery-1.11.0.min.js"></script>
+<!--<script type="text/javascript" src="/magnustools/resources/js/jquery/jquery.cookie.js"></script>-->
+<script type="text/javascript" src="/magnustools/resources/dist3/js/bootstrap.min.js"></script>
+<script src="/magnustools/resources/js/wikidata.js"></script>
+<script src="./main.js"></script>
+
+<style type="text/css">
+#head {
+	margin-bottom:5px;
+	border-bottom:1px solid #DDD;
+}
+.item_label {
+	display:inline-block;
+	margin:1px;
+	margin-right:3px;
+	font-size:9pt;
+	font-family:Courier;
+	padding:2px;
+	background-color:#DBEBFF;
+}
+.item_desc {
+	display:inline-block;
+	margin:1px;
+	margin-right:3px;
+	font-size:8pt;
+	padding:2px;
+	background-color:#EEE;
+}
+.item_sitelink {
+	display:inline-block;
+	margin:1px;
+	margin-right:5px;
+	background-color:#E3E0FA;
+	padding:2px;
+	font-size:8pt;
+}
+.item_kv {
+	display:inline-block;
+	margin:1px;
+	margin-right:5px;
+	border:1px solid #DDD;
+}
+.item_prop {
+	display:inline-block;
+	padding:1px;
+	background-color:#89FC63;
+	padding-right:3px;
+}
+.item_prop_values {
+	display:inline-block;
+	padding:1px;
+	background-color:#BAFEA3;
+	padding-left:3px;
+}
+.item_container {
+/*	max-height:400px;overflow:auto;*/
+	border:1px solid #DDD ;
+	margin-top:5px;
+	padding:2px;
+}
+.site_preview {
+	font-size:9pt;
+}
+.decision {
+	background-color:#EEE; /* #FAFBDF */
+	padding:5px;
+	text-align:center;
+	margin-top:5px;
+	margin-bottom:5px;
+}
+#run_status {
+	position:absolute;
+	right:5px;
+	top:5px;
+	z-index:10000;
+	background-color:#EEE;
+}
+.highlight {
+	background-color:#FFFFC8;
+}
+</style>
+
+</head>
+
+<body>
+
+
+
+<div id='run_status'></div>
+<div class='container'>
+	<div class="row" id='head'>
+	<h2 style='display:inline-block'>Wikidata Game</h2>
+	<div style='display:inline-block;margin-left:10px' id='widar_state'></div>
+	</div>
+	<div class="row" id='main'></div>
+	<div class="row" id='foot'></div>
+</div>
+
+</body>
+</html>

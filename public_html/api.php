@@ -71,6 +71,13 @@ function checkSpecialConitions ( $table , $x ) { // Verifies special conditions 
 			return false ;
 		}
 	}
+
+	if ( $table == 'potential_people' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P31') ) { // Check for gender link
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+	}
 	
 	if ( table == 'item_pairs' ) {
 		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
@@ -93,7 +100,7 @@ function checkSpecialConitions ( $table , $x ) { // Verifies special conditions 
 *********************************************************************************************************************************************/
 
 // K=>V is table_name => mode_name
-$tables = array ( 'genderless_people' => 'nogender' , 'item_pairs' => 'merge' ) ;
+$tables = array ( 'genderless_people' => 'nogender' , 'item_pairs' => 'merge' , 'potential_people' => 'person' ) ;
 
 
 if ( $action == 'get_candidate' ) {

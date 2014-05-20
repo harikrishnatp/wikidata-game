@@ -590,6 +590,55 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 
 
 /********************************************************************************************************************************************
+ person
+*********************************************************************************************************************************************/
+
+wdgame.modes['person'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'Person' ,
+	mysql_table : 'potential_people' ,
+	loadingMessage : 'Looking for random item that could be a person...' ,
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This item has no \"instance of\", and could be a person.</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<button id='person' class='btn btn-success'>Person</button> " ;
+		h += "<button id='no_person' class='btn btn-primary'>Not a person</button> " ;
+		h += "<button id='dunno' class='btn btn-info' accesskey='x'>Not sure</button> " ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#person').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as person...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P31' , 'Q5' , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#no_person').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
  merge
 *********************************************************************************************************************************************/
 

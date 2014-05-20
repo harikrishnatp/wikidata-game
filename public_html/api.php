@@ -108,7 +108,9 @@ if ( $action == 'get_candidate' ) {
 	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
 //$test = ( $table == 'genderless_people' and get_request('test','') == '1' ) ;
 	while ( 1 ) {
-		$sql = "select * from $table where status is null order by rand() limit 1" ;
+		$r = rand() / getrandmax() ;
+//		$sql = "select * from $table where status is null order by rand() limit 1" ;
+		$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT 1" ;
 		if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 		$x = $result->fetch_object() ;
 		if ( checkSpecialConitions ( $table , $x ) ) {

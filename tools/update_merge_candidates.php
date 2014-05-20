@@ -61,4 +61,7 @@ while( $line = fgets( $f ) ) {
 
 fclose( $f );
 
+$sql = "UPDATE item_pairs SET random=rand() WHERE random IS NULL" ;
+if(!$result = $dbu->query($sql)) die('There was an error running the query [' . $db->error . '] '.$sql);
+
 ?>

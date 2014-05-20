@@ -7,7 +7,7 @@ var wdgame = {
 	thumbsize : 120 ,
 	main_screen_languages : [ 'en' ] ,
 	first_screen : true ,
-	fade_time : 'fast' ,
+	fade_time : 250 ,
 	is_logged_into_widar : false ,
 	user_name : '' ,
 	user_is_bot : false ,
@@ -32,6 +32,9 @@ var wdgame = {
 			self.mode = '' ;
 			self.showMainScreen() ;
 		} ) ;
+
+		// Start pre-caching
+		$.each ( self.modes , function ( k , v ) { v.init() ; } ) ;
 		
 		self.checkOauthStatus ( function () {
 			if ( !self.is_logged_into_widar ) {
@@ -304,9 +307,6 @@ var wdgame = {
 		var self = this ;
 		
 		self.updateHash() ;
-		
-		// Start pre-caching
-		$.each ( self.modes , function ( k , v ) { v.init() ; } ) ;
 		
 		// Show main page
 		var use_lang = self.lang ;

@@ -562,7 +562,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 				var t = o.html() ;
 				t = t.replace ( /\b(he|his|she|her)\b/gi , "<span class='highlight'>\$1</span>" ) ; // EN
 				t = t.replace ( /\b(er|sie|sein|seines|ihr|ihres)\b/gi , "<span class='highlight'>\$1</span>" ) ; // DE
-				t = t.replace ( /\b(il|ile|hij)\b/gi , "<span class='highlight'>\$1</span>" ) ; // FR, NL
+				t = t.replace ( /\b(il|ile|hij|un)\b/gi , "<span class='highlight'>\$1</span>" ) ; // FR, NL
 				o.html ( t ) ;
 			} ) ;
 		} } ) ;

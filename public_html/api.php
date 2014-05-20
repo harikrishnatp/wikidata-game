@@ -44,7 +44,9 @@ function getUserID ( $user ) {
 	
 	$sql = "INSERT INTO users (name) VALUES ('$user')" ;
 	if(!$result = $db->query($sql)) die('4 There was an error running the query [' . $db->error . ']');
-	return getUserID ( $user ) ;
+	$uid = getUserID ( $user ) ;
+	$sql = "INSERT INTO scores (user) VALUES ($uid)" ;
+	return $uid ;
 }
 
 
@@ -90,6 +92,9 @@ function checkSpecialConitions ( $table , $x ) { // Verifies special conditions 
  action
 *********************************************************************************************************************************************/
 
+// K=>V is table_name => mode_name
+$tables = array ( 'genderless_people' => 'nogender' , 'item_pairs' => 'merge' ) ;
+
 
 if ( $action == 'get_candidate' ) {
 
@@ -117,6 +122,39 @@ if ( $action == 'get_candidate' ) {
 		if(!$result = $db->query($sql)) die('10 There was an error running the query [' . $db->error . ']');
 	}
 	inc_score ( $uid , $table ) ;
+
+} else if ( $action == 'stats' ) {
+
+	$uid = getUserID($user) ;
+	$sql = "SELECT * FROM scores WHERE user=$uid" ;
+	if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
+	$us = $result->fetch_object() ;
+	foreach ( $tables AS $t => $mode ) {
+		$out['data'][$mode] = array() ;
+		$out['data'][$mode]['your_score'] = $us->$t ;
+
+		$sql = "SELECT count(*) AS cnt FROM $t WHERE status IS NULL" ;
+		if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
+		$x = $result->fetch_object() ;
+		$out['data'][$mode]['todo'] = $x->cnt ;
+
+		$sql = "SELECT sum($t) AS s FROM scores" ;
+		if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
+		$x = $result->fetch_object() ;
+		$out['data'][$mode]['done_all'] = $x->s ;
+
+		$out['data'][$mode]['top10'] = array() ;
+		$sql = "SELECT * FROM scores,users WHERE users.id=scores.user ORDER BY $t DESC LIMIT 10" ;
+		if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
+		while ( $x = $result->fetch_object() ) {
+			$out['data'][$mode]['top10'][] = array ( 'user' => $x->name , 'score' => $x->$t ) ;
+		}
+		
+		$sql = "SELECT count(DISTINCT $t)+1 AS cnt FROM scores WHERE $t > " . $us->$t ;
+		if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
+		$x = $result->fetch_object() ;
+		$out['data'][$mode]['rank'] = $x->cnt ;
+	}
 
 } else {
 	$out['status'] = "Unknown action $action" ;

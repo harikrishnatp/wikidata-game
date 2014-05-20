@@ -37,7 +37,6 @@ var wdgame = {
 			if ( !self.is_logged_into_widar ) {
 				self.showMainScreen() ;
 			} else {
-				// TODO main menu
 				self.showNextScreen() ;
 			}
 		} ) ;
@@ -81,8 +80,10 @@ var wdgame = {
 			if ( typeof callback != 'undefined' ) callback() ;
 		} ) ;
 	} ,
-	
-	doesExist : function ( q , callback ) {
+
+/*	
+	// Obsolete. Keeping around just in case.
+	doesExist : function ( q , callback ) { // Does an item exist?
 		var self = this ;
 		q = self.fixQ ( q ) ;
 		$.getJSON ( self.wd_api , {
@@ -100,6 +101,7 @@ var wdgame = {
 			} )
 		} ) ;
 	} ,
+*/
 	
 	fixQ : function ( q ) {
 		return 'Q'+(q+'').replace(/\D/g,'') ;
@@ -304,7 +306,7 @@ var wdgame = {
 		self.updateHash() ;
 		
 		// Start pre-caching
-		$.each ( self.modes , function ( k , v ) { v.getAndShow ( false ) ; } ) ;
+		$.each ( self.modes , function ( k , v ) { v.init() ; } ) ;
 		
 		// Show main page
 		var use_lang = self.lang ;
@@ -318,12 +320,17 @@ var wdgame = {
 			$('#main div.main_page_box').each ( function () {
 				var o = $(this) ;
 				var mode = o.attr ( 'mode' ) ;
-				if ( typeof mode == 'undefined' || mode == '' ) {
+				if ( mode == 'info' ) {
 					o.css ( { cursor : 'pointer' } ) ;
 					o.click ( function () { o.find('div.wdgame_desc').toggle() } ) ;
 					return ;
 				}
 				if ( !self.is_logged_into_widar ) return ;
+				if ( mode == 'stats' ) {
+					o.css ( { cursor : 'pointer' } ) ;
+					o.click ( function () { self.setMode('stats') ; self.showStatsScreen() } ) ;
+					return ;
+				}
 				o.css ( { cursor : 'pointer' } ) ;
 				o.click ( function () {
 					self.setMode ( mode ) ;
@@ -332,6 +339,53 @@ var wdgame = {
 			} ) ;
 		} ) ;
 		
+	} ,
+	
+
+	
+	showStatsScreen : function () {
+		var self = this ;
+		$('#main').html ( "<i>Loading statistics...</i>" ) ;
+		$.get ( self.api , {
+			action:'stats',
+			user:self.user_name
+		} , function ( d ) {
+			var perc_factor = 100 ;
+			var h = '' ;
+			h += "<h2>Game statistics</h2>" ;
+			
+			h += "<h3>Overview</h3>" ;
+			h += "<table class='table-condensed table-striped'>" ;
+			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
+			h += "<tbody>" ;
+			$.each ( d.data , function ( mode , v ) {
+				h += "<tr>" ;
+				h += "<th>" + self.modes[mode].name + "</th>" ;
+				h += "<td class='num'>" + (v.done_all*1+v.todo*1) + "</td>" ;
+				h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
+				h += "<td class='num'>" + v.your_score + "</td>" ;
+				h += "<td class='num'>" + v.rank + "</td>" ;
+				h += "</tr>" ;
+			} ) ;
+			h += "</tbody></table>" ;
+			
+			h += "<h3>Top 10 players</h3>" ;
+			$.each ( d.data , function ( mode , v ) {
+				h += "<h4>Game: <i>" + self.modes[mode].name + "</i></h4>" ;
+				h += "<table class='table-condensed table-striped'>" ;
+				h += "<thead><tr><th>#</th><th>User</th><th>Score</th></tr></thead>" ;
+				h += "<tbody>" ;
+				$.each ( v.top10 , function ( k2 , v2 ) {
+					var u = v2.user ;
+					u = "<a target='_blank' href='//www.wikidata.org/wiki/User:" + encodeURIComponent(u) + "'>" + u + "</a>" ;
+					if ( v2.user == self.user_name ) u = "<b>" + u + "</b> (you!)" ;
+					h += "<tr><td class='num'>" + (k2+1) + "</td><td>" + u + "</td><td class='num'>" + v2.score + "</td></tr>" ;
+				} ) ;
+				h += "</tbody></table>" ;
+			} ) ;
+			
+			$('#main').html ( h ) ;
+		} ) ;
 	} ,
 	
 	updateHash : function () {
@@ -357,6 +411,10 @@ var wdgame = {
 		}
 		
 		var mode = self.mode ;
+		if ( mode == 'stats' ) {
+			self.showStatsScreen() ;
+			return ;
+		}
 		if ( mode == '' ) mode = 'random' ;
 		if ( mode == 'random' ) {
 			var modes = [] ;
@@ -392,6 +450,7 @@ var wdgame_generic = {
 	data_cache_size : 4 ,
 	data_cache : [] ,
 	had_id : {} ,
+	initialized : false ,
 	
 	setItemStatus : function ( data , mode ) {
 		var self = this ;
@@ -421,6 +480,10 @@ var wdgame_generic = {
 		var data ;
 		
 		if ( !show && self.data_cache.length >= self.data_cache_size ) return ; // Cache full
+		
+		if ( show ) {
+			while ( self.data_cache.length > 0 && self.data_cache[0].id == 0 ) self.data_cache.shift() ; // Remove dummies
+		}
 		
 		if ( show && self.data_cache.length > 0 ) {
 			if ( self.debug ) console.log ( "Using cache" ) ;
@@ -454,6 +517,16 @@ var wdgame_generic = {
 		self.getAndShow ( true ) ;
 	} ,
 	
+	init : function () {
+		var self = this ;
+		if ( self.initialized ) return ;
+		self.initialized = true ;
+		
+		// Pre-cache one item, fill rest of cache with dummies
+		while ( self.data_cache.length + 1 < self.data_cache_size ) self.data_cache.push ( { id:0 } ) ;
+		self.getAndShow ( false ) ;
+	} ,
+	
 	the_end : true
 }
 
@@ -464,6 +537,7 @@ var wdgame_generic = {
 wdgame.modes['nogender'] = $.extend ( true , {}, {
 
 //	debug:true,
+	name : 'Gender' ,
 	mysql_table : 'genderless_people' ,
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	getPageStructure : function ( data ) {
@@ -522,6 +596,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 wdgame.modes['merge'] = $.extend ( true , {}, {
 
 //	debug:true,
+	name : 'Merge items' ,
 	mysql_table : 'item_pairs' ,
 	loadingMessage : 'Looking for random merge candidate pair...' ,
 	getPageStructure : function ( data ) {

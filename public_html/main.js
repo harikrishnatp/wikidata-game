@@ -483,6 +483,9 @@ var wdgame_generic = {
 		self.showSections ( data ) ;
 		if ( !data.show ) return ; // Pre-caching
 		self.addButtonTriggers ( data ) ;
+		$.each ( self.buttons , function ( k , v ) {
+			$('#'+v).attr ( { title:'Shortcut: '+(k+1) } ) ;
+		} ) ;
 	} ,
 
 	getAndShow : function ( show ) {

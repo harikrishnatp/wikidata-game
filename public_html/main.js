@@ -493,7 +493,9 @@ var wdgame_generic = {
 
 	showItem : function ( data ) {
 		var self = this ;
-		var h = self.getPageStructure ( data ) ;
+		var url = wdgame.icons[self.mode] ;
+		var h = "<div style='float:right' title='" + self.name + "'><img width='24px' src='" + url + "'></div>" ;
+		h += self.getPageStructure ( data ) ;
 		if ( data.show ) $('#main').html ( h ) ;
 		self.showSections ( data ) ;
 		if ( !data.show ) return ; // Pre-caching
@@ -502,11 +504,6 @@ var wdgame_generic = {
 			$('#'+v).attr ( { title:'Shortcut: '+(k+1) } ) ;
 		} ) ;
 		$('div.decision button').addClass('btn-lg') ;
-		
-		if ( 1 ) {
-			var url = wdgame.icons[self.mode] ;
-			$('#main').prepend ( "<div style='float:right' title='" + self.name + "'><img width='24px' src='" + url + "'></div>" ) ;
-		}
 		
 		if ( !wdgame.is_horizontal ) { // Phone etc.
 			$('div.decision').css({position:'fixed',bottom:'0px',left:'0px',right:'0px','z-index':5,margin:'0px'}) ;
@@ -717,7 +714,8 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 
 	getPageStructure : function ( data ) {
 		var h = '' ;
-		h += "<div><h3>" + data['label'] + "</h3><small>These two Wikidata items share this label</small></div>" ;
+		h += "<h3 style='margin-top:0px'>" + data['label'] + "</h3>" ;
+		h += "<div><small>These two Wikidata items share this label</small></div>" ;
 		h += "<div id='item2' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<div class='btn-group'>" ;

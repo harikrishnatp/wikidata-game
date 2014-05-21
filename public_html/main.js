@@ -15,6 +15,14 @@ var wdgame = {
 	widar_api : '/widar/index.php?callback=?' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
+	icons : {
+		info : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Information_green.svg/120px-Information_green.svg.png' ,
+		stats : '//upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Gnome-power-statistics.svg/120px-Gnome-power-statistics.svg.png' ,
+		random : '//upload.wikimedia.org/wikipedia/commons/thumb/7/70/Random_font_awesome.svg/120px-Random_font_awesome.svg.png' ,
+		merge : '//upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png' ,
+		person : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Biography_note.svg/120px-Biography_note.svg.png' ,
+		nogender : '//upload.wikimedia.org/wikipedia/commons/thumb/6/67/Crystal_Clear_app_Login_Manager.svg/120px-Crystal_Clear_app_Login_Manager.svg.png'
+	} ,
 	wikipedia_text_cache : {} ,
 	mode : '' ,
 	modes : {} ,
@@ -29,11 +37,11 @@ var wdgame = {
 		if ( typeof self.params.mode != 'undefined' ) self.mode = self.params.mode ;
 		
 		$(window).keypress ( function ( e ) {
-			if ( typeof self.modes[self.mode] == 'undefined' ) return ;
 			var code = e.keyCode || e.which;
+			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
 			if ( code < 49 || code > 51 ) return ; // Only 1, 2, or 3
-			if ( typeof self.modes[self.mode].buttons[code-49] == 'undefined' ) return ;
-			$('#'+self.modes[self.mode].buttons[code-49]).click() ;
+			if ( typeof self.modes[self.last_mode].buttons[code-49] == 'undefined' ) return ;
+			$('#'+self.modes[self.last_mode].buttons[code-49]).click() ;
 		} ) ;
 		
 		$('#head_title').click ( function () {
@@ -42,7 +50,10 @@ var wdgame = {
 		} ) ;
 
 		// Start pre-caching
-		$.each ( self.modes , function ( k , v ) { v.init() ; } ) ;
+		$.each ( self.modes , function ( k , v ) {
+			v.mode = k ; // So the object knows its key
+			v.init() ;
+		} ) ;
 		
 		self.checkOauthStatus ( function () {
 			if ( !self.is_logged_into_widar ) {
@@ -322,6 +333,9 @@ var wdgame = {
 		
 		$.get('main_pages/'+use_lang+'.html?rand='+Math.random(), function(html) {
 			$('#main').html ( html ) ;
+			$.each ( self.icons , function ( k , v ) {
+				$('div.main_page_box[mode="'+k+'"] div.mpb_icon').html ( "<img src='" + v + "'/>" ) ;
+			} ) ;
 			if ( !self.is_logged_into_widar ) $('#main div.widar_note').show() ;
 			var nw = $('#main div.main_page_box').width()-140 ;
 			$('#main div.mpb_text').width(nw) ;
@@ -431,6 +445,7 @@ var wdgame = {
 			var index = Math.floor(Math.random() * modes.length);
 			mode = modes[index] ;
 		}
+		self.last_mode = mode ;
 		self.modes[mode].showNewScreen() ;
 		$('#main').fadeIn ( self.fade_time ) ;
 	} ,
@@ -487,6 +502,11 @@ var wdgame_generic = {
 			$('#'+v).attr ( { title:'Shortcut: '+(k+1) } ) ;
 		} ) ;
 		$('div.decision button').addClass('btn-lg') ;
+		
+		if ( 1 ) {
+			var url = wdgame.icons[self.mode] ;
+			$('#main').prepend ( "<div style='float:right' title='" + self.name + "'><img width='24px' src='" + url + "'></div>" ) ;
+		}
 		
 		if ( !wdgame.is_horizontal ) { // Phone etc.
 			$('div.decision').css({position:'fixed',bottom:'0px',left:'0px',right:'0px','z-index':5,margin:'0px'}) ;

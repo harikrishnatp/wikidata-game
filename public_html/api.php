@@ -129,9 +129,10 @@ if ( $action == 'get_candidate' ) {
 	$id = get_request ( 'id' , '' ) * 1 ;
 	$status = $db->real_escape_string ( trim ( get_request ( 'status' , '' ) ) ) ;
 	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
+	$ts = date ( 'YmdHis' ) ;
 	
 	if ( $id > 0 and $uid > 0 and $status != '' ) {
-		$sql = "UPDATE $table SET status='$status',user=$uid WHERE id=$id AND status IS NULL" ;
+		$sql = "UPDATE $table SET status='$status',user=$uid,timestamp='$ts' WHERE id=$id AND status IS NULL" ;
 		if(!$result = $db->query($sql)) die('10 There was an error running the query [' . $db->error . ']');
 	}
 	inc_score ( $uid , $table ) ;

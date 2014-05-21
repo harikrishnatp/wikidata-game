@@ -28,6 +28,14 @@ var wdgame = {
 		self.params = self.getUrlVars() ;
 		if ( typeof self.params.mode != 'undefined' ) self.mode = self.params.mode ;
 		
+		$(window).keypress ( function ( e ) {
+			if ( typeof self.modes[self.mode] == 'undefined' ) return ;
+			var code = e.keyCode || e.which;
+			if ( code < 49 || code > 51 ) return ; // Only 1, 2, or 3
+			if ( typeof self.modes[self.mode].buttons[code-49] == 'undefined' ) return ;
+			$('#'+self.modes[self.mode].buttons[code-49]).click() ;
+		} ) ;
+		
 		$('#head_title').click ( function () {
 			self.mode = '' ;
 			self.showMainScreen() ;
@@ -452,6 +460,7 @@ var wdgame_generic = {
 	data_cache : [] ,
 	had_id : {} ,
 	initialized : false ,
+	buttons : [] ,
 	
 	setItemStatus : function ( data , mode ) {
 		var self = this ;
@@ -541,6 +550,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	name : 'Gender' ,
 	mysql_table : 'genderless_people' ,
 	loadingMessage : 'Looking for random gender-less person data...' ,
+	buttons : ['male','female','dunno'] ,
+
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
@@ -600,6 +611,8 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	name : 'Person' ,
 	mysql_table : 'potential_people' ,
 	loadingMessage : 'Looking for random item that could be a person...' ,
+	buttons : ['person','no_person','dunno'] ,
+
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
@@ -649,6 +662,8 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	name : 'Merge items' ,
 	mysql_table : 'item_pairs' ,
 	loadingMessage : 'Looking for random merge candidate pair...' ,
+	buttons : ['same','different','dunno'] ,
+
 	getPageStructure : function ( data ) {
 		var h = '' ;
 		h += "<div><h3>" + data['label'] + "</h3><small>These two Wikidata items share this label</small></div>" ;

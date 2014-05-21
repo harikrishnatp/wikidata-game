@@ -138,6 +138,11 @@ if ( $action == 'get_candidate' ) {
 
 } else if ( $action == 'stats' ) {
 
+	$sql = "SELECT count(*) as cnt from users" ;
+	if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
+	$x = $result->fetch_object() ;
+	$out['players'] = $x->cnt ;
+
 	$uid = getUserID($user) ;
 	$sql = "SELECT * FROM scores WHERE user=$uid" ;
 	if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);

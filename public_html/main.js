@@ -355,6 +355,7 @@ var wdgame = {
 			h += "<h2>Game statistics</h2>" ;
 			
 			h += "<h3>Overview</h3>" ;
+			h += "<div class='lead'>Total number of players: " + d.players + "</div>" ;
 			h += "<table class='table-condensed table-striped'>" ;
 			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
 			h += "<tbody>" ;

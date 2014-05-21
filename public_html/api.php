@@ -45,7 +45,9 @@ function getUserID ( $user ) {
 	$sql = "INSERT INTO users (name) VALUES ('$user')" ;
 	if(!$result = $db->query($sql)) die('4 There was an error running the query [' . $db->error . ']');
 	$uid = getUserID ( $user ) ;
-	$sql = "INSERT INTO scores (user) VALUES ($uid)" ;
+	$sql = "INSERT IGNORE INTO scores (user) VALUES ($uid)" ;
+	if(!$result = $db->query($sql)) die('4a There was an error running the query [' . $db->error . ']');
+
 	return $uid ;
 }
 
@@ -73,7 +75,9 @@ function checkSpecialConitions ( $table , $x ) { // Verifies special conditions 
 	}
 
 	if ( $table == 'potential_people' ) {
-		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P31') ) { // Check for gender link
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P31') or doesItemHaveLink($x->item,'P131') 
+			 or doesItemHaveLink($x->item,'P105') or doesItemHaveLink($x->item,'P171') or doesItemHaveLink($x->item,'P17') 
+		) { // Check for contra-indicative properties
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		}

@@ -487,6 +487,11 @@ var wdgame_generic = {
 			$('#'+v).attr ( { title:'Shortcut: '+(k+1) } ) ;
 		} ) ;
 		$('div.decision button').addClass('btn-lg') ;
+		
+		if ( !wdgame.is_horizontal ) { // Phone etc.
+			$('div.decision').css({position:'fixed',bottom:'0px',left:'0px',right:'0px','z-index':5,margin:'0px'}) ;
+			$('div.item_container:last').css({'margin-bottom':'65px'})
+		}
 	} ,
 
 	highlightButton : function ( name ) {
@@ -495,7 +500,6 @@ var wdgame_generic = {
 		$.each ( self.buttons , function ( k , v ) {
 			if ( v == name ) return ;
 			$('#'+v).attr({disabled:'disabled'}) ;
-			console.log ( name + " / " + v ) ;
 		} ) ;
 	} ,
 

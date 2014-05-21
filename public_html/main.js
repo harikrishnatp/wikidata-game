@@ -486,6 +486,7 @@ var wdgame_generic = {
 		$.each ( self.buttons , function ( k , v ) {
 			$('#'+v).attr ( { title:'Shortcut: '+(k+1) } ) ;
 		} ) ;
+		$('div.decision button').addClass('btn-lg') ;
 	} ,
 
 	getAndShow : function ( show ) {
@@ -553,7 +554,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	name : 'Gender' ,
 	mysql_table : 'genderless_people' ,
 	loadingMessage : 'Looking for random gender-less person data...' ,
-	buttons : ['male','female','dunno'] ,
+	buttons : ['male','dunno','female'] ,
 
 	getPageStructure : function ( data ) {
 		var self = this ;
@@ -561,9 +562,11 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		h += "<div>This item represents a person, but has no sex/gender property.</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
 		h += "<button id='male' class='btn btn-success'>Male</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
 		h += "<button id='female' class='btn btn-primary'>Female</button> " ;
-		h += "<button id='dunno' class='btn btn-info' accesskey='x'>Not sure</button> " ;
+		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
 	} ,
@@ -616,7 +619,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	name : 'Person' ,
 	mysql_table : 'potential_people' ,
 	loadingMessage : 'Looking for random item that could be a person...' ,
-	buttons : ['person','no_person','dunno'] ,
+	buttons : ['person','dunno','no_person'] ,
 
 	getPageStructure : function ( data ) {
 		var self = this ;
@@ -624,9 +627,11 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 		h += "<div>This item has no \"instance of\", and could be a person.</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
 		h += "<button id='person' class='btn btn-success'>Person</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
 		h += "<button id='no_person' class='btn btn-primary'>Not a person</button> " ;
-		h += "<button id='dunno' class='btn btn-info' accesskey='x'>Not sure</button> " ;
+		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
 	} ,
@@ -667,16 +672,18 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	name : 'Merge items' ,
 	mysql_table : 'item_pairs' ,
 	loadingMessage : 'Looking for random merge candidate pair...' ,
-	buttons : ['same','different','dunno'] ,
+	buttons : ['same','dunno','different'] ,
 
 	getPageStructure : function ( data ) {
 		var h = '' ;
 		h += "<div><h3>" + data['label'] + "</h3><small>These two Wikidata items share this label</small></div>" ;
 		h += "<div id='item2' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
 		h += "<button id='same' class='btn btn-success'>Same topic</button> " ;
-		h += "<button id='different' class='btn btn-primary'>Different topics</button> " ;
-		h += "<button id='dunno' class='btn btn-info' accesskey='x'>Not sure</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='different' class='btn btn-primary'>Different</button> " ;
+		h += "</div>" ;
 		h += "</div>" ;
 		h += "<div id='item1' class='item_container'></div>" ;
 		return h ;

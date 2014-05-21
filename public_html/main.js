@@ -489,6 +489,16 @@ var wdgame_generic = {
 		$('div.decision button').addClass('btn-lg') ;
 	} ,
 
+	highlightButton : function ( name ) {
+		var self = this ;
+		$('#'+name).css({'font-weight':'bold'}) ;
+		$.each ( self.buttons , function ( k , v ) {
+			if ( v == name ) return ;
+			$('#'+v).attr({disabled:'disabled'}) ;
+			console.log ( name + " / " + v ) ;
+		} ) ;
+	} ,
+
 	getAndShow : function ( show ) {
 		var self = this ;
 		var data ;
@@ -591,16 +601,19 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	addButtonTriggers : function ( data ) {
 		var self = this ;
 		$('#male').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as male...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P21' , 'Q6581097' , function () { self.setItemStatus(data,'MALE') } ) ;
 		} ) ;
 		$('#female').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as female...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P21' , 'Q6581072' , function () { self.setItemStatus(data,'FEMALE') } ) ;
 		} ) ;
 		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () {
 				wdgame.showNextScreen() ;
 			} ) ;
@@ -645,15 +658,18 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	addButtonTriggers : function ( data ) {
 		var self = this ;
 		$('#person').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as person...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P31' , 'Q5' , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
 		$('#no_person').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			self.setItemStatus(data,'NO') ;
 		} ) ;
 		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () {
 				wdgame.showNextScreen() ;
 			} ) ;
@@ -705,17 +721,20 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 		var self = this ;
 		
 		$('#same').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () {
 				self.doMergeItems ( data ) ;
 			} ) ;
 		} ) ;
 		$('#different').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () {
 				self.setItemStatus(data,'DIFF') ;
 				wdgame.showNextScreen() ;
 			} ) ;
 		} ) ;
 		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () {
 				wdgame.showNextScreen() ;
 			} ) ;

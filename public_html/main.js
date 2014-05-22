@@ -353,6 +353,7 @@ var wdgame = {
 					o.click ( function () { self.setMode('stats') ; self.showStatsScreen() } ) ;
 					return ;
 				}
+				if ( mode != 'random' && typeof self.modes[mode] == 'undefined' ) return ;
 				o.css ( { cursor : 'pointer' } ) ;
 				o.click ( function () {
 					self.setMode ( mode ) ;
@@ -444,6 +445,9 @@ var wdgame = {
 			$.each ( self.modes , function ( k , v ) { modes.push ( k ) } ) ;
 			var index = Math.floor(Math.random() * modes.length);
 			mode = modes[index] ;
+		}
+		if ( typeof self.modes[mode] == 'undefined' ) {
+			return self.showMainScreen() ;
 		}
 		self.last_mode = mode ;
 		self.modes[mode].showNewScreen() ;
@@ -703,7 +707,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 /********************************************************************************************************************************************
  merge
 *********************************************************************************************************************************************/
-
+/*
 wdgame.modes['merge'] = $.extend ( true , {}, {
 
 //	debug:true,
@@ -786,7 +790,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	}
 
 } , wdgame_generic ) ;
-
+*/
 
 /********************************************************************************************************************************************
  startup

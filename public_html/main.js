@@ -380,12 +380,14 @@ var wdgame = {
 			h += "<h3>Overview</h3>" ;
 			h += "<div class='lead'>Total number of players: " + d.players + "</div>" ;
 			h += "<table class='table-condensed table-striped'>" ;
-			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
+			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Done %</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
 			h += "<tbody>" ;
 			$.each ( d.data , function ( mode , v ) {
+				if ( typeof self.modes[mode] == 'undefined' ) return ;
 				h += "<tr>" ;
 				h += "<th>" + self.modes[mode].name + "</th>" ;
 				h += "<td class='num'>" + (v.done_all*1+v.todo*1) + "</td>" ;
+				h += "<td class='num'>" + (v.done_all*1) + "</td>" ;
 				h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
 				h += "<td class='num'>" + v.your_score + "</td>" ;
 				h += "<td class='num'>" + v.rank + "</td>" ;
@@ -395,6 +397,7 @@ var wdgame = {
 			
 			h += "<h3>Top 10 players</h3>" ;
 			$.each ( d.data , function ( mode , v ) {
+				if ( typeof self.modes[mode] == 'undefined' ) return ;
 				h += "<h4>Game: <i>" + self.modes[mode].name + "</i></h4>" ;
 				h += "<table class='table-condensed table-striped'>" ;
 				h += "<thead><tr><th>#</th><th>User</th><th>Score</th></tr></thead>" ;

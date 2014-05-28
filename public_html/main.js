@@ -917,19 +917,26 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 			}
 			$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
 			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]]}} --~~~~" ;
-			$.getJSON ( wdgame.widar_api , {
-				action:'append',
-				page:'Wikidata:Requests for deletions',
-				text:text,
-				botmode:1
-			} , function ( d2 ) {
-//				console.log ( d2 ) ;
-				if ( d2.error != 'OK' ) {
-					$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error ) ;
-					return ;
-				}
-				self.setItemStatus(data,'SAME') ;
-			} ) ;
+			
+			function nukeIt () {
+				$.getJSON ( wdgame.widar_api , {
+					action:'append',
+					page:'Wikidata:Requests for deletions',
+					text:text,
+					botmode:1
+				} , function ( d2 ) {
+	//				console.log ( d2 ) ;
+					if ( d2.error != 'OK' ) {
+						$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error ) ;
+						nukeIt() ; // Again...
+						return ;
+					}
+					self.setItemStatus(data,'SAME') ;
+				} ) ;
+			}
+			
+			nukeIt() ;
+			
 		} ) ;
 		wdgame.showNextScreen() ;
 	}

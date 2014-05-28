@@ -53,19 +53,33 @@ var wdgame = {
 		
 		$(window).keypress ( function ( e ) {
 			var code = e.keyCode || e.which;
-			var validCodes = { 49:0, 50:1, 51:2, 97:0, 115:1, 100:2 }; // 1, 2, 3, a, s, d
+			var validCodes = { 49:0, 50:1, 51:2, 97:0, 115:1, 100:2, 1092:0, 1099:1, 1110:1, 1074:2}; // "1", "2", "3"; "a", "s", "d"; "ф", "ы"/"і", "в" (ru/uk layout)
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
 			if ( Object.keys(validCodes).indexOf(code.toString()) == -1 ) return;
 			if ( typeof self.modes[self.last_mode].buttons[validCodes[code]] == 'undefined' ) return ;
-			$('#'+self.modes[self.last_mode].buttons[code-49]).click() ;
+			$('#'+self.modes[self.last_mode].buttons[validCodes[code]]).click() ;
 		} ) ;
 		
 		$(window).keyup ( function ( e ) {
 			var code = e.keyCode || e.which;
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
-			if ( code < 37 || code > 40 ) return ; // Only arrow keys
-			if ( typeof self.modes[self.last_mode].buttons[2-Math.abs(code-39)] == 'undefined' ) return ;
-			$('#'+self.modes[self.last_mode].buttons[code-49]).click() ;
+			if ( code < 37 || code > 40 || code == 38) return ; // Only arrow keys except for UP
+			var button = -1;
+			switch(expression) {
+				case 37:
+					button = 0 ;
+					break;
+				case 40:
+					button = 1 ;
+					break;
+				case 39:
+					button = 2 ;
+					break;
+				default:
+    				default return;
+			}
+			if ( typeof self.modes[self.last_mode].buttons[button] == 'undefined' ) return ;
+			$('#'+self.modes[self.last_mode].buttons[button]).click() ;
 		} ) ;
 		
 		$('#head_title').click ( function () {

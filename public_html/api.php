@@ -89,7 +89,7 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 		}
 	}
 	
-	if ( table == 'item_pairs' ) {
+	if ( $table == 'item_pairs' ) {
 		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
 			deleteGameRow ( 'item_pairs' , $x->id ) ;
 			return false ;

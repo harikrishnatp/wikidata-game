@@ -172,6 +172,9 @@ var wdgame = {
 		$(params.target).html ( "<i>Loading item " + q + "...</i>" ) ;
 		self.wd.getItemBatch ( [q] , function () {
 			var i = self.wd.items[q] ;
+			if ( typeof i == 'undefined' ) {
+				console.log ( q + " not loaded??" ) ;
+			}
 			var r = i.raw ;
 			var labels = {} ;
 			$.each ( (r.labels||{}) , function ( k , v ) {
@@ -610,7 +613,11 @@ var wdgame_generic = {
 		var url = wdgame.icons[self.mode] ;
 		var h = "<div style='float:right' title='" + self.name + "'><img width='24px' src='" + url + "'></div>" ;
 		h += self.getPageStructure ( data ) ;
-		if ( data.show ) $('#main').html ( h ) ;
+		if ( data.show ) {
+			$('#main').html ( h ) ;
+			$("main div.alert").alert() ;
+			if ( typeof self.onAlertClose != 'undefined' ) $("#main div.alert button.close").click( self.onAlertClose ) ;
+		}
 		self.showSections ( data ) ;
 		if ( !data.show ) return ; // Pre-caching
 		self.addButtonTriggers ( data ) ;
@@ -824,7 +831,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 /********************************************************************************************************************************************
  merge
 *********************************************************************************************************************************************/
-/*
+
 wdgame.modes['merge'] = $.extend ( true , {}, {
 
 //	debug:true,
@@ -837,6 +844,14 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 		var h = '' ;
 		h += "<h3 style='margin-top:0px'>" + data['label'] + "</h3>" ;
 		h += "<div><small>These two Wikidata items share this label</small></div>" ;
+		
+		if ( typeof $.cookie('merge_warning') == 'undefined' ) {
+			h += "<div class='alert alert-danger fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<b>Please be careful!</b> Merging two items is tough to revert, so please merge only if you are absolutely sure the two items refer to the exact same topic." ;
+			h += "</div>" ;
+		}
+		
 		h += "<div id='item2' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<div class='btn-group'>" ;
@@ -847,6 +862,10 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 		h += "</div>" ;
 		h += "<div id='item1' class='item_container'></div>" ;
 		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+		$.cookie('merge_warning', 'seen', { expires: 3650 });
 	} ,
 	showSections : function ( data ) {
 		var self = this ;
@@ -892,14 +911,22 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 			to:'Q'+data.item1,
 			botmode:1
 		} , function ( d ) {
+			if ( d.error != 'OK' ) {
+				$('#run_status div[id='+data.id+']').html ( "MERGE FAILED:<br/>"+d.error ) ;
+				return ;
+			}
 			$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
-			var row = "{{subst:Rfd|1=Q"+data.item2+"|2=Merged into [[Q"+data.item1+"]]}} --~~~~" ;
+			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]]}} --~~~~" ;
 			$.getJSON ( wdgame.widar_api , {
-				action:'add_row',
+				action:'append',
 				page:'Wikidata:Requests for deletions',
-				row:row,
+				text:text,
 				botmode:1
-			} , function ( d ) {
+			} , function ( d2 ) {
+//				console.log ( d2 ) ;
+				if ( d2.error != 'OK' ) {
+					$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error ) ;
+				}
 				self.setItemStatus(data,'SAME') ;
 			} ) ;
 		} ) ;
@@ -907,7 +934,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	}
 
 } , wdgame_generic ) ;
-*/
+
 
 /********************************************************************************************************************************************
  startup

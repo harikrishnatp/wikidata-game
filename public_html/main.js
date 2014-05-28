@@ -926,6 +926,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 //				console.log ( d2 ) ;
 				if ( d2.error != 'OK' ) {
 					$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error ) ;
+					return ;
 				}
 				self.setItemStatus(data,'SAME') ;
 			} ) ;

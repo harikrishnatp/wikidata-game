@@ -67,7 +67,7 @@ var wdgame = {
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
 			if ( code < 37 || code > 40 || code == 38) return ; // Only arrow keys except for UP
 			var button = -1;
-			switch(expression) {
+			switch(code) {
 				case 37:
 					button = 0 ;
 					break;

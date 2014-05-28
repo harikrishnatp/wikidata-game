@@ -18,6 +18,7 @@ var wdgame = {
 	icons : {
 		info : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Information_green.svg/120px-Information_green.svg.png' ,
 		stats : '//upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Gnome-power-statistics.svg/120px-Gnome-power-statistics.svg.png' ,
+		settings : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c2/VisualEditor_-_Icon_-_Settings.svg/120px-VisualEditor_-_Icon_-_Settings.svg.png' ,
 		random : '//upload.wikimedia.org/wikipedia/commons/thumb/7/70/Random_font_awesome.svg/120px-Random_font_awesome.svg.png' ,
 		merge : '//upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png' ,
 		person : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Biography_note.svg/120px-Biography_note.svg.png' ,
@@ -27,7 +28,21 @@ var wdgame = {
 	mode : '' ,
 	modes : {} ,
 	lang : 'en' ,
+	settings : {
+		whitelist:'',
+		blacklist:'',
+		whitelist_exclusive:false
+	} ,
 
+	initGames : function () {
+		var self = this ;
+		// Start pre-caching
+		$.each ( self.modes , function ( k , v ) {
+			v.mode = k ; // So the object knows its key
+			v.data_cache = [] ;
+			v.init() ;
+		} ) ;
+	} ,
 	
 	init : function () {
 		var self = this ;
@@ -58,17 +73,14 @@ var wdgame = {
 			self.showMainScreen() ;
 		} ) ;
 
-		// Start pre-caching
-		$.each ( self.modes , function ( k , v ) {
-			v.mode = k ; // So the object knows its key
-			v.init() ;
-		} ) ;
-		
 		self.checkOauthStatus ( function () {
 			if ( !self.is_logged_into_widar ) {
 				self.showMainScreen() ;
 			} else {
-				self.showNextScreen() ;
+				self.initGames() ;
+				self.loadUserSettings ( function () {
+					self.showNextScreen() ;
+				} ) ;
 			}
 		} ) ;
 	} ,
@@ -226,6 +238,7 @@ var wdgame = {
 				var best_lang_num = 999 ;
 				var server ;
 				var page ;
+				var langlist = self.settings.whitelist.replace(/\s/g,'').split(',').concat(self.wd.main_languages) ;
 				$.each ( (r.sitelinks||[]) , function ( k , v ) {
 					var m = k.match(/^(.+)(wiki)$/) ;
 					if ( m == null ) m = k.match(/^(.+)(wik.+)$/) ;
@@ -240,7 +253,7 @@ var wdgame = {
 								server = tmp_server ;
 								page = v.title ;
 							}
-							$.each ( self.wd.main_languages , function ( nml , ml ) {
+							$.each ( langlist , function ( nml , ml ) {
 								if ( ml != lang ) return ;
 								if ( nml >= best_lang_num ) return ;
 								best_lang_num = nml ;
@@ -357,9 +370,10 @@ var wdgame = {
 					return ;
 				}
 				if ( !self.is_logged_into_widar ) return ;
-				if ( mode == 'stats' ) {
+				if ( mode == 'stats' || mode == 'settings' ) {
 					o.css ( { cursor : 'pointer' } ) ;
-					o.click ( function () { self.setMode('stats') ; self.showStatsScreen() } ) ;
+					if ( mode == 'stats' ) o.click ( function () { self.setMode('stats') ; self.showStatsScreen() } ) ;
+					if ( mode == 'settings' ) o.click ( function () { self.setMode('settings') ; self.showSettingsScreen() } ) ;
 					return ;
 				}
 				if ( mode != 'random' && typeof self.modes[mode] == 'undefined' ) return ;
@@ -373,7 +387,60 @@ var wdgame = {
 		
 	} ,
 	
+	loadUserSettings : function ( callback ) {
+		var self = this ;
+		$.get ( self.api , {
+			action:'get_settings',
+			user:self.user_name
+		} , function ( d ) {
+			if ( d.data != '' ) self.settings = JSON.parse ( d.data ) ;
+			if ( typeof callback != 'undefined' ) callback() ;
+		} ) ;
+	} ,
+	
 
+	showSettingsScreen : function () {
+		var self = this ;
+		$('#main').html ( "<i>Loading settings...</i>" ) ;
+		self.loadUserSettings ( function () {
+			var hint = 'Language codes, separated by comma' ;
+			var h = '' ;
+			h += "<h2>User settings</h2>" ;
+			h += "<table class='table-condensed table-striped'><tbody>" ;
+			h += "<tr><th>Never show languages</th><td><input type='text' class='span3' id='blacklist' value='" + self.settings.blacklist + "' title='"+hint+"' placeholder='"+hint+"' /></td></tr>" ;
+			h += "<tr><th>Prefer languages</th><td><input type='text' class='span3' id='whitelist' value='" + self.settings.whitelist + "' title='"+hint+"' placeholder='"+hint+"' /><br/>" ;
+			h += "<label><input type='checkbox' id='whitelist_exclusive' "+(self.settings.whitelist_exclusive?'checked':'')+"/> Only use these languages</label> <small>(This can slow down your game experience!)</small></td></tr>" ;
+			h += "<tr><td style='text-align:center' colspan=2>" ;
+			h += "<button class='btn btn-success' id='save_settings'>Save</button> " ;
+			h += "<button class='btn btn-default' id='cancel'>Cancel</button>" ;
+			h += "</td></tr>" ;
+			h += "</tbody></table>" ;
+			
+			$('#main').html ( h ) ;
+			$('#main label').css({'font-weight':'normal'}) ;
+			$('#cancel').click ( function () {
+				self.setMode('') ;
+				self.showMainScreen() ;
+			} ) ;
+			$('#save_settings').click ( function () {
+				$.each ( ['blacklist','whitelist'] , function ( k , v ) {
+					self.settings[v] = $('#'+v).val() ;
+				} ) ;
+				$.each ( ['whitelist_exclusive'] , function ( k , v ) {
+					self.settings[v] = $('#'+v).is(':checked') ? true : false ;
+				} ) ;
+				$.get ( self.api , {
+					action:'set_settings',
+					user:self.user_name ,
+					settings:JSON.stringify(self.settings)
+				} , function ( d ) {
+					self.initGames() ;
+					self.setMode('');
+					self.showMainScreen() ;
+				} ) ;
+			} ) ;
+		} ) ;
+	} ,
 	
 	showStatsScreen : function () {
 		var self = this ;
@@ -447,10 +514,8 @@ var wdgame = {
 		}
 		
 		var mode = self.mode ;
-		if ( mode == 'stats' ) {
-			self.showStatsScreen() ;
-			return ;
-		}
+		if ( mode == 'stats' ) return self.showStatsScreen() ;
+		if ( mode == 'settings' ) return self.showSettingsScreen() ;
 		if ( mode == '' ) mode = 'random' ;
 		if ( mode == 'random' ) {
 			var modes = [] ;
@@ -560,6 +625,7 @@ var wdgame_generic = {
 
 		if ( show ) $('#main').html ( "<i>" + self.loadingMessage + "</i>" ) ;
 		$.get ( wdgame.api , {
+			user:wdgame.user_name ,
 			action:'get_candidate' ,
 			table:self.mysql_table
 		} , function ( d ) {

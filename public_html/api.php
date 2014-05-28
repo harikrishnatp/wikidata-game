@@ -8,6 +8,7 @@ $db = openToolDB ( 'merge_candidates' ) ;
 $dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
 $action = get_request ( 'action' , '' ) ;
 $user = $db->real_escape_string ( trim ( get_request ( 'user' , '' ) ) ) ;
+$user_settings = array() ;
 
 $out = array ( 'status' => 'OK' ) ;
 
@@ -32,13 +33,17 @@ function doesItemHaveLink ( $item , $target ) {
 }
 
 function getUserID ( $user ) {
-	global $db ;
+	global $db , $user_settings , $out ;
+	$user_settings = array() ;
 	$ret = '' ;
 	if ( $user == '' ) return 0 ;
 	$sql = "SELECT * FROM users WHERE name='$user'" ;
 	if(!$result = $db->query($sql)) die('3 There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()){
 		$ret = $o->id ;
+		if ( $o->settings != '' ) {
+			$user_settings = json_decode ( $o->settings ) ;
+		}
 	}
 	if ( $ret != '' ) return $ret * 1 ;
 	
@@ -47,7 +52,7 @@ function getUserID ( $user ) {
 	$uid = getUserID ( $user ) ;
 	$sql = "INSERT IGNORE INTO scores (user) VALUES ($uid)" ;
 	if(!$result = $db->query($sql)) die('4a There was an error running the query [' . $db->error . ']');
-
+	
 	return $uid ;
 }
 
@@ -60,14 +65,15 @@ function inc_score ( $user_id , $field ) { // $user_id and $field are trusted
 
 function deleteGameRow ( $table , $id ) {
 	global $db ;
-	$sql = "DELETE FROM $table WHERE status IS NULL AND id=" . $x->id ;
-	if(!$result = $db->query($sql)) die('6 There was an error running the query [' . $db->error . ']');
+//	$sql = "DELETE FROM $table WHERE status IS NULL AND id=" . $id ;
+	$sql = "UPDATE $table SET status='DEL' WHERE status IS NULL AND id=$id" ;
+	if(!$result = $db->query($sql)) die('6 There was an error running the query [' . $db->error . '] '.$sql);
 }
 
-function checkSpecialConitions ( $table , $x ) { // Verifies special conditions for game candidates. Returns true if all is OK.
+function checkSpecialConditions ( $table , $x ) { // Verifies special conditions for game candidates. Returns true if all is OK.
 	global $db , $dbwd ;
 
-	if ( $table == 'get_genderless_person' ) {
+	if ( $table == 'genderless_people' ) {
 		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P21') ) { // Check for gender link
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
@@ -98,6 +104,53 @@ function checkSpecialConitions ( $table , $x ) { // Verifies special conditions 
 }
 
 
+function checkSettingLanguages ( $item ) {
+	global $user_settings , $db , $dbwd , $out ;
+	$whitelist = array() ;
+	$blacklist = array() ;
+	$whitelist_exclusive = false ;
+	if ( isset($user_settings->whitelist) ) $whitelist = explode ( ',' , preg_replace('/\s/','',trim($user_settings->whitelist)) ) ;
+	if ( isset($user_settings->blacklist) ) $blacklist = explode ( ',' , preg_replace('/\s/','',trim($user_settings->blacklist)) ) ;
+	if ( isset($user_settings->whitelist_exclusive) ) $whitelist_exclusive = $user_settings->whitelist_exclusive ;
+
+	if ( count($whitelist) + count($blacklist) == 0 ) return true ; // No filters, pass!
+	
+//	$out['log'][] = "Checking Q$item" ;
+	
+	$sql = "SELECT ips_site_id FROM wb_items_per_site WHERE ips_item_id=$item" ;
+	if(!$result = $dbwd->query($sql)) die('1 There was an error running the query [' . $db->error . ']');
+	$has_whitelist = false ;
+	$has_other_than_blacklist = false ;
+	while($o = $result->fetch_object()) {
+		if ( !preg_match('/^(.+)wik[a-z]+$/',$o->ips_site_id,$l) ) continue ;
+		if ( in_array ( $l[1] , $whitelist ) ) $has_whitelist = true ;
+		if ( !in_array ( $l[1] , $blacklist ) ) $has_other_than_blacklist = true ;
+	}
+	
+	if ( !$has_other_than_blacklist ) return false ;
+	if ( $whitelist_exclusive and !$has_whitelist ) return false ;
+	
+	return true ;	
+}
+
+function checkUserConditions ( $table , $x ) { // Filters for user settings
+	global $user_settings , $out ;
+	
+//	$out['log'][] = "Checking user conditions for table $table" ;
+
+	if ( $table == 'genderless_people' or $table == 'potential_people' ) {
+		if ( !checkSettingLanguages($x->item) ) return false ;
+	}
+
+	if ( table == 'item_pairs' ) {
+		if ( !checkSettingLanguages($x->item1) ) return false ;
+		if ( !checkSettingLanguages($x->item2) ) return false ;
+	}
+	
+	return true ; // Default
+}
+
+
 
 /********************************************************************************************************************************************
  action
@@ -109,6 +162,9 @@ $tables = array ( 'genderless_people' => 'nogender' , 'item_pairs' => 'merge' , 
 
 if ( $action == 'get_candidate' ) {
 
+	$uid = getUserID($user) ;
+//	$out['log'][] = "$user => $uid" ;
+
 	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
 //$test = ( $table == 'genderless_people' and get_request('test','') == '1' ) ;
 	while ( 1 ) {
@@ -117,11 +173,28 @@ if ( $action == 'get_candidate' ) {
 		$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT 1" ;
 		if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 		$x = $result->fetch_object() ;
-		if ( checkSpecialConitions ( $table , $x ) ) {
-			$out['data'] = $x ;
-			break ;
-		}
+		if ( !checkSpecialConditions ( $table , $x ) ) continue ;
+		if ( !checkUserConditions ( $table , $x ) ) continue ;
+		$out['data'] = $x ;
+		break ;
 	}
+
+} else if ( $action == 'get_settings' ) {
+
+	$uid = getUserID($user) ;
+	
+	$sql = "SELECT * FROM users WHERE id=$uid" ;
+	if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
+	$x = $result->fetch_object() ;
+	$out['data'] = $x->settings ;
+
+} else if ( $action == 'set_settings' ) {
+
+	$uid = getUserID($user) ;
+	$settings = $db->real_escape_string ( get_request ( 'settings' , '' ) ) ;
+	
+	$sql = "UPDATE users SET settings='$settings' WHERE id=$uid" ;
+	if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 
 } else if ( $action == 'set_status' ) {
 

@@ -15,6 +15,7 @@ var wdgame = {
 	widar_api : '/widar/index.php?callback=?' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
+	flagged_items_page : 'Wikidata:The_Game/Flagged_items' ,
 	icons : {
 		info : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Information_green.svg/120px-Information_green.svg.png' ,
 		stats : '//upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Gnome-power-statistics.svg/120px-Gnome-power-statistics.svg.png' ,
@@ -22,7 +23,8 @@ var wdgame = {
 		random : '//upload.wikimedia.org/wikipedia/commons/thumb/7/70/Random_font_awesome.svg/120px-Random_font_awesome.svg.png' ,
 		merge : '//upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png' ,
 		person : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Biography_note.svg/120px-Biography_note.svg.png' ,
-		nogender : '//upload.wikimedia.org/wikipedia/commons/thumb/6/67/Crystal_Clear_app_Login_Manager.svg/120px-Crystal_Clear_app_Login_Manager.svg.png'
+		nogender : '//upload.wikimedia.org/wikipedia/commons/thumb/6/67/Crystal_Clear_app_Login_Manager.svg/120px-Crystal_Clear_app_Login_Manager.svg.png' ,
+		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
 	mode : '' ,
@@ -175,6 +177,7 @@ var wdgame = {
 			
 			var h = '' ;
 			var thumb_id = 'thumb_' + params.q ;
+			h += "<div style='float:right;margin-left:5px;margin-bottom:2px'><a title='Flag this item as problematic.' class='red_flag' href=''><img src='"+self.icons.red_flag+"' border=0 /></a></div>" ;
 			h += "<div style='float:right;margin-left:5px;margin-bottom:2px' id='" +  thumb_id + "'></div>" ;
 			h += "<h4>Item <a href='//www.wikidata.org/wiki/" + q + "' target='_blank'>" + q + "</a></h4>" ;
 			h += "<div>" ; // Title
@@ -272,6 +275,22 @@ var wdgame = {
 				h += "<div class='site_preview'></div>" ;
 
 				$(params.target).html ( h ) ;
+				
+				$(params.target+' a.red_flag').click ( function () {
+//					console.log ( q + " is problematic" ) ;
+					var text = "\n\n===[["+q+"]] in "+self.last_mode + "===\n[["+q+"]] has been flagged by [[User:"+self.user_name+"|]] in the ''"+self.last_mode+"'' game." ;
+					var id = 'flagging_' + q ;
+					$('#run_status').append ( "<div id='"+id+"' class='color:red'>Flagging "+q+"...</div>" ) ;
+					$.getJSON ( wdgame.widar_api , {
+						action:'append',
+						text:text,
+						page:self.flagged_items_page,
+						botmode:1
+					} , function ( d ) {
+						$('#'+id).remove();
+					} ) ;
+					return false ;
+				} ) ;
 				
 				var mmf = i.getMultimediaFilesForProperty('P18') ;
 				if ( mmf.length > 0 ) {

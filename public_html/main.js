@@ -38,9 +38,18 @@ var wdgame = {
 		
 		$(window).keypress ( function ( e ) {
 			var code = e.keyCode || e.which;
+			var validCodes = { 40:0, 50:1, 51:2, 97:0, 115:1, 100:2 }; // 1, 2, 3, a, s, d
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
-			if ( code < 49 || code > 51 ) return ; // Only 1, 2, or 3
-			if ( typeof self.modes[self.last_mode].buttons[code-49] == 'undefined' ) return ;
+			if ( Object.keys(validCodes).indexOf(code.toString()) == -1 ) return;
+			if ( typeof self.modes[self.last_mode].buttons[validCodes[code]] == 'undefined' ) return ;
+			$('#'+self.modes[self.last_mode].buttons[code-49]).click() ;
+		} ) ;
+		
+		$(window).keyup ( function ( e ) {
+			var code = e.keyCode || e.which;
+			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
+			if ( code < 37 || code > 40 ) return ; // Only arrow keys
+			if ( typeof self.modes[self.last_mode].buttons[2-Math.abs(code-39)] == 'undefined' ) return ;
 			$('#'+self.modes[self.last_mode].buttons[code-49]).click() ;
 		} ) ;
 		

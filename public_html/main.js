@@ -78,7 +78,7 @@ var wdgame = {
 					button = 2 ;
 					break;
 				default:
-    				default return;
+    				return;
 			}
 			if ( typeof self.modes[self.last_mode].buttons[button] == 'undefined' ) return ;
 			$('#'+self.modes[self.last_mode].buttons[button]).click() ;

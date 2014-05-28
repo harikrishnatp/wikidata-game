@@ -701,6 +701,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 				t = t.replace ( /(ский|ская)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU endings
 				t = t.replace ( /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , "<span class='highlight'>\$1</span>" ) ; // UK
 				t = t.replace ( /(ський|ська)\b/gi , "<span class='highlight'>\$1</span>" ) ; // UK endings
+				t = t.replace ( /\b(on|był|syn|jego|ona|była|córka|jej)\b/gi , "<span class='highlight'>\$1</span>" ) ; // PL
 				
 				o.html ( t ) ;
 			} ) ;

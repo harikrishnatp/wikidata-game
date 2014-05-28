@@ -142,7 +142,7 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 		if ( !checkSettingLanguages($x->item) ) return false ;
 	}
 
-	if ( table == 'item_pairs' ) {
+	if ( $table == 'item_pairs' ) {
 		if ( !checkSettingLanguages($x->item1) ) return false ;
 		if ( !checkSettingLanguages($x->item2) ) return false ;
 	}

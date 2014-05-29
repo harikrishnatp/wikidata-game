@@ -11,6 +11,7 @@ var wdgame = {
 	is_logged_into_widar : false ,
 	user_name : '' ,
 	user_is_bot : false ,
+	user_is_admin : false ,
 	is_horizontal : true ,
 	widar_api : '/widar/index.php?callback=?' ,
 	api : './api.php' ,
@@ -34,7 +35,8 @@ var wdgame = {
 	settings : {
 		whitelist:'',
 		blacklist:'',
-		whitelist_exclusive:false
+		whitelist_exclusive:false ,
+		direct_delete:false
 	} ,
 
 	initGames : function () {
@@ -121,6 +123,7 @@ var wdgame = {
 			action:'get_rights',
 			botmode:1
 		} , function ( d ) {
+			
 			var h = '' ;
 			if ( d.error != 'OK' || typeof (d.result||{}).error != 'undefined' ) {
 	//			h += "<div><a title='You need to authorise WiDaR to edit on your behalf if you want this tool to edit Wikidata.' target='_blank' href='/widar/index.php?action=authorize'>WiDaR</a><br/>not authorised.</div>" ;
@@ -129,9 +132,8 @@ var wdgame = {
 				self.user_name = d.result.query.userinfo.name ;
 	//			h += "<div>Logged into <a title='WiDaR authorised' target='_blank' href='/widar/'>WiDaR</a> as " + d.result.query.userinfo.name + "</div>" ;
 				$.each ( d.result.query.userinfo.groups , function ( k , v ) {
-					if ( v != 'bot' ) return ;
-					self.user_is_bot = true ;
-	//				h += "<div><b>You are a bot</b>, no throttling for you!</div>" ;
+					if ( v == 'bot' ) self.user_is_bot = true ;
+					if ( v == 'sysop' ) self.user_is_admin = true ;
 				} ) ;
 				h = "<small>" + self.user_name + "</small>" ;
 			}
@@ -446,6 +448,9 @@ var wdgame = {
 			h += "<tr><th>Never show languages</th><td><input type='text' class='span3' id='blacklist' value='" + self.settings.blacklist + "' title='"+hint+"' placeholder='"+hint+"' /></td></tr>" ;
 			h += "<tr><th>Prefer languages</th><td><input type='text' class='span3' id='whitelist' value='" + self.settings.whitelist + "' title='"+hint+"' placeholder='"+hint+"' /><br/>" ;
 			h += "<label><input type='checkbox' id='whitelist_exclusive' "+(self.settings.whitelist_exclusive?'checked':'')+"/> Only use these languages</label> <small>(This can slow down your game experience!)</small></td></tr>" ;
+			
+			if ( self.user_is_admin ) h += "<tr><th>Delete</th><td><label><input type='checkbox' id='direct_delete' "+(self.settings.direct_delete?'checked':'')+" /> Delete directly after merging</label></td></tr>" ;
+			
 			h += "<tr><td style='text-align:center' colspan=2>" ;
 			h += "<button class='btn btn-success' id='save_settings'>Save</button> " ;
 			h += "<button class='btn btn-default' id='cancel'>Cancel</button>" ;
@@ -462,7 +467,7 @@ var wdgame = {
 				$.each ( ['blacklist','whitelist'] , function ( k , v ) {
 					self.settings[v] = $('#'+v).val() ;
 				} ) ;
-				$.each ( ['whitelist_exclusive'] , function ( k , v ) {
+				$.each ( ['whitelist_exclusive','direct_delete'] , function ( k , v ) {
 					self.settings[v] = $('#'+v).is(':checked') ? true : false ;
 				} ) ;
 				$.get ( self.api , {
@@ -997,20 +1002,40 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]]}} --~~~~" ;
 			
 			function nukeIt () {
-				$.getJSON ( wdgame.widar_api , {
-					action:'append',
-					page:'Wikidata:Requests for deletions',
-					text:text,
-					botmode:1
-				} , function ( d2 ) {
-	//				console.log ( d2 ) ;
-					if ( d2.error != 'OK' ) {
-						$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error+"<br/>Re-trying..." ) ;
-						nukeIt() ; // Again...
-						return ;
-					}
-					self.setItemStatus(data,'SAME') ;
-				} ) ;
+				if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
+				
+					$.getJSON ( wdgame.widar_api , {
+						action:'delete',
+						page:'Q'+data.item2,
+						botmode:1
+					} , function ( d2 ) {
+		//				console.log ( d2 ) ;
+						if ( d2.error != 'OK' ) {
+							$('#run_status div[id='+data.id+']').html ( "DELETION FAILED:<br/>"+d2.error+"<br/>Not trying again." ) ;
+//							nukeIt() ; // Again...
+							return ;
+						}
+						self.setItemStatus(data,'SAME') ;
+					} ) ;
+					
+				
+				} else {
+			
+					$.getJSON ( wdgame.widar_api , {
+						action:'append',
+						page:'Wikidata:Requests for deletions',
+						text:text,
+						botmode:1
+					} , function ( d2 ) {
+		//				console.log ( d2 ) ;
+						if ( d2.error != 'OK' ) {
+							$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error+"<br/>Re-trying..." ) ;
+							nukeIt() ; // Again...
+							return ;
+						}
+						self.setItemStatus(data,'SAME') ;
+					} ) ;
+				}
 			}
 			
 			nukeIt() ;

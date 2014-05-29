@@ -998,7 +998,12 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 				$('#run_status div[id='+data.id+']').html ( "MERGE FAILED:<br/>"+d.error ) ;
 				return ;
 			}
-			$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
+
+			if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
+				$('#run_status div[id='+data.id+']').html ( "Directly deleting Q"+data.item2 ) ;
+			} else {
+				$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
+			}
 			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]]}} --~~~~" ;
 			
 			function nukeIt () {

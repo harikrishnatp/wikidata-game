@@ -65,7 +65,6 @@ var wdgame = {
 		$(window).keyup ( function ( e ) {
 			var code = e.keyCode || e.which;
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
-			if ( code < 37 || code > 40 || code == 38) return ; // Only arrow keys except for UP
 			var button = -1;
 			switch(code) {
 				case 37:

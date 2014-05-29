@@ -157,7 +157,12 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 *********************************************************************************************************************************************/
 
 // K=>V is table_name => mode_name
-$tables = array ( 'genderless_people' => 'nogender' , 'item_pairs' => 'merge' , 'potential_people' => 'person' ) ;
+$tables = array (
+	'genderless_people' => 'nogender' ,
+	'item_pairs' => 'merge' ,
+	'potential_people' => 'person' ,
+	'potential_disambig' => 'disambig'
+) ;
 
 
 if ( $action == 'get_candidate' ) {

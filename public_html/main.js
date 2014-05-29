@@ -24,6 +24,7 @@ var wdgame = {
 		merge : '//upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png' ,
 		person : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Biography_note.svg/120px-Biography_note.svg.png' ,
 		nogender : '//upload.wikimedia.org/wikipedia/commons/thumb/6/67/Crystal_Clear_app_Login_Manager.svg/120px-Crystal_Clear_app_Login_Manager.svg.png' ,
+		disambig : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Disambiguation.svg/120px-Disambiguation.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -592,6 +593,7 @@ var wdgame_generic = {
 	had_id : {} ,
 	initialized : false ,
 	buttons : [] ,
+	mobile_bottom : 65 ,
 	
 	setItemStatus : function ( data , mode ) {
 		var self = this ;
@@ -627,7 +629,7 @@ var wdgame_generic = {
 		
 		if ( !wdgame.is_horizontal ) { // Phone etc.
 			$('div.decision').css({position:'fixed',bottom:'0px',left:'0px',right:'0px','z-index':5,margin:'0px'}) ;
-			$('div.item_container:last').css({'margin-bottom':'65px'})
+			$('div.item_container:last').css({'margin-bottom':self.mobile_bottom+'px'})
 		}
 	} ,
 
@@ -759,6 +761,74 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as female...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P21' , 'Q6581072' , function () { self.setItemStatus(data,'FEMALE') } ) ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
+ disambig
+*********************************************************************************************************************************************/
+
+wdgame.modes['disambig'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'Disambiguation' ,
+	mysql_table : 'potential_disambig' ,
+	loadingMessage : 'Looking for random item that could be a disambiguation...' ,
+	buttons : ['disambig','surname','dunno','no_disambig'] ,
+	mobile_bottom : 140 ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This item has no \"instance of\", and could be a disambiguation. Please mark family (surnames) names as such, they will get both instances!</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='disambig' class='btn btn-success'>Disambiguation</button> " ;
+		h += "<button id='surname' class='btn btn-success'>Family name</button> " ;
+		h += "</div> " ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='no_disambig' class='btn btn-primary'>Don't show again</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#disambig').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as disambig...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P31' , 'Q4167410' , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#surname').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as surname <i>and</i> disambig...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P31' , 'Q4167410' , function () {
+				wdgame.addStatementItem ( data.item , 'P31' , 'Q101352' , function () { self.setItemStatus(data,'YES') } ) ;
+			} ) ;
+		} ) ;
+		$('#no_disambig').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
 		} ) ;
 		$('#dunno').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;

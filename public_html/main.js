@@ -1014,15 +1014,15 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 			function nukeIt () {
 				if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
 				
+					// Delete item directly
 					$.getJSON ( wdgame.widar_api , {
 						action:'delete',
+						reason:'Merged into [[Q'+data.item1+']], via The Game',
 						page:'Q'+data.item2,
 						botmode:1
 					} , function ( d2 ) {
-		//				console.log ( d2 ) ;
 						if ( d2.error != 'OK' ) {
 							$('#run_status div[id='+data.id+']').html ( "DELETION FAILED:<br/>"+d2.error+"<br/>Not trying again." ) ;
-//							nukeIt() ; // Again...
 							return ;
 						}
 						self.setItemStatus(data,'SAME') ;
@@ -1031,13 +1031,13 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 				
 				} else {
 			
+					// Request deletion
 					$.getJSON ( wdgame.widar_api , {
 						action:'append',
 						page:'Wikidata:Requests for deletions',
 						text:text,
 						botmode:1
 					} , function ( d2 ) {
-		//				console.log ( d2 ) ;
 						if ( d2.error != 'OK' ) {
 							$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error+"<br/>Re-trying..." ) ;
 							nukeIt() ; // Again...

@@ -457,6 +457,8 @@ var wdgame = {
 			h += "</td></tr>" ;
 			h += "</tbody></table>" ;
 			
+			h += "<hr/><div id='user_history'><i>Loading your recent game history...</i></div>" ;
+			
 			$('#main').html ( h ) ;
 			$('#main label').css({'font-weight':'normal'}) ;
 			$('#cancel').click ( function () {
@@ -480,6 +482,39 @@ var wdgame = {
 					self.showMainScreen() ;
 				} ) ;
 			} ) ;
+
+			$.get ( self.api , {
+				action:'get_user_history',
+				user:self.user_name
+			} , function ( d ) {
+				function qlink ( q ) {
+					return "<a target='_blank' href='//www.wikidata.org/wiki/Q" + q + "'>Q" + q + "</a>" ;
+				}
+				var list = d.data.sort ( function ( a , b ) { return (b.timestamp*1-a.timestamp*1) } ) ;
+				while ( list.length > 20 ) list.pop() ; // Max list length
+				var h = '' ;
+				h += "<h3>Your recent game history</h3>" ;
+				h += "<table class='table-condensed table-striped'>" ;
+				h += "<thead><tr><th>#</th><th>Time</th><th>Game</th><th>Item(s)</th><th>Decision</th></tr></thead>" ;
+				h += "<tbody>" ;
+				$.each ( list , function ( k , v ) {
+					h += "<tr>" ;
+					h += "<th>" + (k+1) + "</th>" ;
+					h += "<td>" + v.timestamp.replace(/^(....)(..)(..)(..)(..)(..)/,'$1-$2-$3 $4:$5:$6') + "</td>" ;
+					h += "<td>" + v.mode + "</td>" ;
+					if ( v.mode == 'merge' ) {
+						h += "<td>" + qlink(v.item1) + "&Rarr;" + qlink(v.item2) + "</td>" ;
+					} else {
+						h += "<td>" + qlink(v.item) + "</td>" ;
+					}
+					h += "<td>" + v.status + "</td>" ;
+					h += "</tr>" ;
+				} ) ;
+				h += "</tbody></table>" ;
+				$('#user_history').html ( h ) ;
+			} , 'json' ) ;
+
+			
 		} ) ;
 	} ,
 	

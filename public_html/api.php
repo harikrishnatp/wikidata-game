@@ -201,6 +201,19 @@ if ( $action == 'get_candidate' ) {
 	$x = $result->fetch_object() ;
 	$out['data'] = $x->settings ;
 
+} else if ( $action == 'get_user_history' ) {
+
+	$uid = getUserID($user) ;
+	$out['data'] = array() ;
+	foreach ( $tables AS $table => $mode ) {
+		$sql = "SELECT * FROM $table WHERE user=1 ORDER BY timestamp DESC LIMIT 20" ;
+		if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . ']: '.$sql);
+		while($o = $result->fetch_object()) {
+			$o->mode = $mode ;
+			$out['data'][] = $o ;
+		}
+	}
+
 } else if ( $action == 'set_settings' ) {
 
 	$uid = getUserID($user) ;

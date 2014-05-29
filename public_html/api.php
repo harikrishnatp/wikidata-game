@@ -63,11 +63,14 @@ function inc_score ( $user_id , $field ) { // $user_id and $field are trusted
 	if(!$result = $db->query($sql)) die('5 There was an error running the query [' . $db->error . ']');
 }
 
-function deleteGameRow ( $table , $id ) {
+function setGameRowStatus ( $table , $id , $status ) {
 	global $db ;
-//	$sql = "DELETE FROM $table WHERE status IS NULL AND id=" . $id ;
-	$sql = "UPDATE $table SET status='DEL' WHERE status IS NULL AND id=$id" ;
+	$sql = "UPDATE $table SET status='$status' WHERE status IS NULL AND id=$id" ;
 	if(!$result = $db->query($sql)) die('6 There was an error running the query [' . $db->error . '] '.$sql);
+}
+
+function deleteGameRow ( $table , $id ) {
+	setGameRowStatus ( $table , $id , 'DEL' ) ;
 }
 
 function checkSpecialConditions ( $table , $x ) { // Verifies special conditions for game candidates. Returns true if all is OK.
@@ -91,11 +94,16 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	
 	if ( $table == 'item_pairs' ) {
 		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
-			deleteGameRow ( 'item_pairs' , $x->id ) ;
+			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		} else if ( doesItemHaveLink($x->item1,'Q4167410') or doesItemHaveLink($x->item2,'Q4167410') ) { // One is a disambiguation page
 			$sql = "UPDATE item_pairs SET status='DIS' WHERE id=" . $x->id ;
 			if(!$result = $db->query($sql)) die('8 There was an error running the query [' . $db->error . ']');
+			return false ;
+		}
+		
+		if ( doesItemHaveLink($x->item1,'Q'.$x->item2) or doesItemHaveLink($x->item2,'Q'.$x->item1) ) { // Items link to each other
+			setGameRowStatus ( $table , $x->id , 'LINK' ) ;
 			return false ;
 		}
 	}

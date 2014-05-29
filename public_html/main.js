@@ -783,18 +783,19 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 	name : 'Disambiguation' ,
 	mysql_table : 'potential_disambig' ,
 	loadingMessage : 'Looking for random item that could be a disambiguation...' ,
-	buttons : ['disambig','surname','dunno','no_disambig'] ,
+	buttons : ['disambig','given_name','surname','dunno','no_disambig'] ,
 	mobile_bottom : 140 ,
 
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
-		h += "<div>This item has no \"instance of\", and could be a disambiguation. Please mark family (surnames) names as such, they will get both instances!</div>" ;
+		h += "<div>This item has no \"instance of\", and could be a disambiguation. Please mark given (first) names and family names (surnames) as such, they will get both instances!</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<div class='btn-group'>" ;
-		h += "<button id='disambig' class='btn btn-success'>Disambiguation</button> " ;
-		h += "<button id='surname' class='btn btn-success'>Family name</button> " ;
+		h += "<button id='disambig' class='btn btn-success'>Disambig</button> " ;
+		h += "<button id='given_name' class='btn btn-success'>Given name</button> " ;
+		h += "<button id='surname' class='btn btn-success'>Surname</button> " ;
 		h += "</div> " ;
 		h += "<div class='btn-group'>" ;
 		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
@@ -816,6 +817,14 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as disambig...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P31' , 'Q4167410' , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#given_name').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as given name <i>and</i> disambig...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P31' , 'Q4167410' , function () {
+				wdgame.addStatementItem ( data.item , 'P31' , 'Q202444' , function () { self.setItemStatus(data,'YES') } ) ;
+			} ) ;
 		} ) ;
 		$('#surname').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;

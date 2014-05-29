@@ -651,6 +651,11 @@ var wdgame_generic = {
 		var self = this ;
 		var data ;
 		
+		if ( show && !wdgame.is_logged_into_widar ) {
+			wdgame.showMainScreen() ;
+			return ;
+		}
+		
 		if ( !show && self.data_cache.length >= self.data_cache_size ) return ; // Cache full
 		
 		if ( show ) {

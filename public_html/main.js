@@ -1057,7 +1057,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 			} else {
 				$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
 			}
-			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]]}} --~~~~" ;
+			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]], via The Game}} --~~~~" ;
 			
 			function nukeIt () {
 				if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {

@@ -1005,7 +1005,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 			'France' : ['French'] ,
 			'Germany' : ['German'] ,
 			'Norway' : ['Norwegian'] ,
-			'Philippines' : ['Filipino'] ,
+			'Philippines' : ['Filipino','Philippine'] ,
 			'Portugal' : ['Portuguese'] ,
 			'Republic of Ireland' : ['Irish','Ireland'] ,
 			'Spain' : ['Spanish'] ,

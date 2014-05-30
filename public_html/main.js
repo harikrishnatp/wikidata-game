@@ -529,6 +529,7 @@ var wdgame = {
 			var h = '' ;
 			h += "<h2>Game statistics</h2>" ;
 			
+			var sum = { total:0 , done:0 } ;
 			h += "<h3>Overview</h3>" ;
 			h += "<div class='lead'>Total number of players: " + d.players + "</div>" ;
 			h += "<table class='table-condensed table-striped'>" ;
@@ -536,16 +537,24 @@ var wdgame = {
 			h += "<tbody>" ;
 			$.each ( d.data , function ( mode , v ) {
 				if ( typeof self.modes[mode] == 'undefined' ) return ;
+				sum.done += v.done_all*1 ;
+				sum.total += (v.done_all*1+v.todo*1) ;
 				h += "<tr>" ;
 				h += "<th>" + self.modes[mode].name + "</th>" ;
-				h += "<td class='num'>" + (v.done_all*1+v.todo*1) + "</td>" ;
-				h += "<td class='num'>" + (v.done_all*1) + "</td>" ;
+				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1+v.todo*1) + "</td>" ;
+				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1) + "</td>" ;
 				h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
-				h += "<td class='num'>" + v.your_score + "</td>" ;
-				h += "<td class='num'>" + v.rank + "</td>" ;
+				h += "<td class='num'>" + self.numberWithCommas(v.your_score) + "</td>" ;
+				h += "<td class='num'>" + self.numberWithCommas(v.rank) + "</td>" ;
 				h += "</tr>" ;
 			} ) ;
-			h += "</tbody></table>" ;
+			h += "</tbody>" ;
+			h += "<tfoot><tr><th>All</th>" ;
+			h += "<td class='num'>" + self.numberWithCommas(sum.total) + "</td>" ;
+			h += "<td class='num'>" + self.numberWithCommas(sum.done) + "</td>" ;
+			h += "<td class='num'>" + (Math.floor(sum.done*100*perc_factor/sum.total)/perc_factor).toFixed(2) + "%</td>" ;
+			h += "</tr></tfoot>" ;
+			h += "</table>" ;
 			
 			h += "<h3>Top 10 players</h3>" ;
 			$.each ( d.data , function ( mode , v ) {
@@ -558,7 +567,7 @@ var wdgame = {
 					var u = v2.user ;
 					u = "<a target='_blank' href='//www.wikidata.org/wiki/User:" + encodeURIComponent(u) + "'>" + u + "</a>" ;
 					if ( v2.user == self.user_name ) u = "<b>" + u + "</b> (you!)" ;
-					h += "<tr><td class='num'>" + (k2+1) + "</td><td>" + u + "</td><td class='num'>" + v2.score + "</td></tr>" ;
+					h += "<tr><td class='num'>" + (k2+1) + "</td><td>" + u + "</td><td class='num'>" + self.numberWithCommas(v2.score) + "</td></tr>" ;
 				} ) ;
 				h += "</tbody></table>" ;
 			} ) ;
@@ -566,6 +575,10 @@ var wdgame = {
 			$('#main').html ( h ) ;
 		} ) ;
 	} ,
+	
+	numberWithCommas : function (x) {
+    	return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    } ,
 	
 	updateHash : function () {
 		var self = this ;

@@ -109,6 +109,13 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 		}
 	}
 	
+	if ( $table == 'potential_disambig' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P31') ) { // Check for instance-of link
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+	}
+	
 	if ( $table == 'item_pairs' ) {
 		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
 			deleteGameRow ( $table , $x->id ) ;

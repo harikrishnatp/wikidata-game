@@ -173,7 +173,9 @@ var wdgame = {
 		var self = this ;
 		var q = self.fixQ ( params.q ) ;
 		$(params.target).html ( "<i>Loading item " + q + "...</i>" ) ;
-		self.wd.getItemBatch ( [q] , function () {
+		var to_load = [q] ;
+		$.each ( (params.qs||[]) , function ( k , v ) { to_load.push ( v ) } ) ;
+		self.wd.getItemBatch ( to_load , function () {
 			var i = self.wd.items[q] ;
 			if ( typeof i == 'undefined' ) {
 				console.log ( q + " not loaded??" ) ;
@@ -996,12 +998,26 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 	} ,
 	showSections : function ( data ) {
 		var self = this ;
+		var alt_nations = {
+			'United Kingdom' : ['England','English','British','Scottish'] ,
+			'United States of America' : ['U.S.','US','American','United States'] ,
+			"People's Republic of China" : ['China','Chinese'] ,
+			'Republic of Ireland' : ['Irish','Ireland'] ,
+			'Dominican Republic' : ['Dominican'] ,
+			'Germany' : ['German']
+		}
 		var qn = 'Q'+data.nationality ;
-		wdgame.wd.getItemBatch ( [qn] , function () {
+		wdgame.loadItemSummary ( {q:data.item , qs:[qn] , target:data.show?'#data':'#nope' , callback:function () {
 			var country = wdgame.wd.items[qn].getLabel() ;
-			if ( data.show ) $('#nationality').html ( "<b>" + country + "</b>" ) ;
-		} ) ;
-		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			if ( data.show ) {
+				$('#nationality').html ( "<b>" + country + "</b>" ) ;
+				var h = $('div.site_preview_text').html() ;
+				h = h.replace ( new RegExp('('+country+'[ni]{0,1})','gi') , "<span class='highlight'>\$1</span>" ) ;
+				$.each ( (alt_nations[country]||[]) , function ( k , v ) {
+					h = h.replace ( new RegExp('\\b('+v+')\\b','gi') , "<span class='highlight'>\$1</span>" ) ;
+				} ) ;
+				$('div.site_preview_text').html(h) ;
+			}
 			self.getAndShow ( false ) ;
 		} } ) ;
 	} ,

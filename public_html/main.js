@@ -999,19 +999,20 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 	showSections : function ( data ) {
 		var self = this ;
 		var alt_nations = {
+			'Czech Republic' : ['Czechoslovak'] ,
+			'Dominican Republic' : ['Dominican'] ,
+			'Finland' : ['Finnish'] ,
+			'France' : ['French'] ,
+			'Germany' : ['German'] ,
+			'Norway' : ['Norwegian'] ,
+			'Philippines' : ['Filipino'] ,
+			'Portugal' : ['Portuguese'] ,
+			'Republic of Ireland' : ['Irish','Ireland'] ,
+			'Spain' : ['Spanish'] ,
+			'Ukraine' : ['Ukrainian'] ,
 			'United Kingdom' : ['England','English','British','Scottish','UK'] ,
 			'United States of America' : ['U.S.','US','American','United States'] ,
-			"People's Republic of China" : ['China','Chinese'] ,
-			'Republic of Ireland' : ['Irish','Ireland'] ,
-			'Portugal' : ['Portuguese'] ,
-			'Spain' : ['Spanish'] ,
-			'Philippines' : ['Filipino'] ,
-			'Norway' : ['Norwegian'] ,
-			'Ukraine' : ['Ukrainian'] ,
-			'Czech Republic' : ['Czechoslovak'] ,
-			'Finland' : ['Finnish'] ,
-			'Dominican Republic' : ['Dominican'] ,
-			'Germany' : ['German']
+			"People's Republic of China" : ['China','Chinese']
 		}
 		var qn = 'Q'+data.nationality ;
 		wdgame.loadItemSummary ( {q:data.item , qs:[qn] , target:data.show?'#data':'#nope' , callback:function () {

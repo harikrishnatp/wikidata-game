@@ -424,6 +424,11 @@ var wdgame = {
 					self.showNextScreen() ;
 				} ) ;
 			} ) ;
+			$('#main div.mpb_text a').click ( function () {
+				var url = $(this).attr('href') ;
+				window.open(url , '_blank');
+				return false ;
+			} ) ;
 		} ) ;
 		
 	} ,

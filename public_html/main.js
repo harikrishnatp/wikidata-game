@@ -973,19 +973,19 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 wdgame.modes['nationality'] = $.extend ( true , {}, {
 
 //	debug:true,
-	name : 'Nationality' ,
+	name : 'Country of citizenship' ,
 	mysql_table : 'potential_nationality' ,
-	loadingMessage : 'Looking for a person with birth place but no nationality...' ,
+	loadingMessage : 'Looking for a person with birth place but no country of citizenship...' ,
 	buttons : ['that_country','dunno','not_that_country'] ,
 	mobile_bottom : 150 ,
 
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
-		h += "<div>This person has a birth place property, but no nationality.</div>" ;
+		h += "<div>This person has a birth place property, but no country of citizenship.</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
-		h += "<div id='nationality' class='lead' style='text-align:center;margin-bottom:2px'><i>Extrapolating nationality...</i></div>" ;
+		h += "<div id='nationality' class='lead' style='text-align:center;margin-bottom:2px'><i>Extrapolating country of citizenship...</i></div>" ;
 		h += "<div class='btn-group'>" ;
 		h += "<button id='that_country' class='btn btn-success'>Yes</button> " ;
 		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
@@ -1010,7 +1010,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 		$('#that_country').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
-			$('#run_status').append ( "<div id='"+data.id+"'>Setting nationality for Q"+data.item+"...</div>" ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Setting country of citizenship for Q"+data.item+"...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
 		$('#not_that_country').click ( function () {

@@ -1,0 +1,102 @@
+#!/usr/bin/php
+<?PHP
+
+error_reporting(E_ERROR|E_CORE_ERROR|E_ALL|E_COMPILE_ERROR);
+ini_set('display_errors', 'On');
+ini_set('memory_limit','3500M');
+set_time_limit ( 60 * 60 ) ; // Seconds
+require_once ( '../public_html/php/common.php' ) ;
+
+/*
+$min_name_occurrence = 10 ; // Min occurrences in existing people
+$max = 0 ; // 0=deactivate
+
+function extractName ( $name ) {
+	$name = preg_replace ( '/^(death[ _]of[ _]|lord[ _])/i' , '' , $name ) ;
+	$name = str_replace ( '_' , ' ' , $name ) ;
+	if ( preg_match ( '/\b(saint|[au]nd|Mrs\.|Lady|discography)\b/' , $name ) ) return '' ;
+	if ( preg_match ( '/^\d/' , $name ) ) return '' ;
+	$name = explode ( ' ' , $name  ) ;
+	while ( count($name) > 1 ) {
+		if ( preg_match ( '/\.$/' , $name[0] ) ) array_shift ( $name ) ;
+		else break ;
+	}
+	if ( count ( $name ) < 2 ) return '' ;
+	return $name[0] ;
+}
+*/
+
+$db = openDB ( 'wikidata' , 'wikidata' ) ;
+$dbu = openToolDB ( 'merge_candidates' ) ;
+
+print "Getting existing potentials...\n" ;
+$hadthat = array () ;
+$sql = "SELECT item FROM potential_disambig" ;
+if(!$result = $dbu->query($sql)) die('1 There was an error running the query [' . $db->error . ']'.$sql);
+while($o = $result->fetch_object()){
+	$hadthat[$o->item] = true ;
+}
+
+
+$items = array() ; // Candidates
+
+function getFromCat ( $lang , $cat ) {
+	global $db , $items , $hadthat ;
+	$site = $lang . 'wiki' ;
+	print "Getting $site candidates ... " ;
+	$dbw = openDB ( $lang , 'wikipedia' ) ;
+	$pages = getPagesInCategory ( $dbw , $cat , 0 , 0 , true ) ;
+	$candidate_pages = array() ;
+	foreach ( $pages AS $p ) {
+		if ( preg_match ( '/^\d+[ _]/' , $p ) ) continue ; // No "XXXX in..."
+		$p = $dbw->real_escape_string ( str_replace ( '_' , ' ' , $p ) ) ;
+		$candidate_pages[] = $p ;
+	}
+
+	if ( count ( $candidate_pages ) == 0 ) return ;
+	print count ( $candidate_pages ) . " candidate pages, checking ... " ;
+	$sql = "select ips_item_id FROM wb_items_per_site WHERE ips_site_id='$site' AND ips_site_page IN ('" . implode ( "','" , $candidate_pages ) . "') AND NOT EXISTS (SELECT * FROM pagelinks,wb_entity_per_page WHERE ips_item_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;
+	if(!$result = $db->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
+	$cnt = 0 ;
+	while($o = $result->fetch_object()){
+		if ( isset ( $hadthat[$o->ips_item_id] ) ) continue ;
+		if ( isset ( $items[$o->ips_item_id] ) ) continue ;
+		$items[$o->ips_item_id] = true ;
+		$cnt++ ;
+	}
+	print "$cnt new items added.\n" ;
+}
+
+
+getFromCat ( 'en' , 'All set index articles' ) ;
+getFromCat ( 'en' , 'All disambiguation pages' ) ;
+getFromCat ( 'de' , 'Begriffsklärung' ) ;
+
+print "Items with \"Wikipedia disambiguation page\" as description but no \"instance of\"...\n" ;
+$sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='item' and term_type='description' and term_text='Wikipedia disambiguation page' and not exists (SELECT * FROM pagelinks,wb_entity_per_page WHERE term_entity_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;
+if(!$result = $db->query($sql)) die('3 There was an error running the query [' . $db->error . ']'.$sql);
+while($o = $result->fetch_object()){
+	if ( isset ( $hadthat[$o->term_entity_id] ) ) continue ;
+	$items[$o->term_entity_id] = true ;
+}
+
+
+
+/* MAYBE LATER
+// Items without "instance of", having "(" in label
+$sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='item' and term_type='label' and term_text LIKE '%(%' and not exists (SELECT * FROM pagelinks,wb_entity_per_page WHERE term_entity_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')"
+*/
+
+
+$dbu = openToolDB ( 'merge_candidates' ) ;
+print "Updating DB ( " . count ( $items ) . " items)...\n" ;
+
+$a = array_keys ( $items ) ;
+$sql = "INSERT IGNORE INTO potential_disambig ( item ) VALUES (" . implode ( '),(' , $a ) . ")" ;
+if(!$result = $dbu->query($sql)) {} //die('4There was an error running the query [' . $db->error . ']'.$sql."\n");
+
+$sql = "UPDATE potential_disambig SET random=rand() WHERE random IS NULL" ;
+if(!$result = $dbu->query($sql)) die('There was an error running the query [' . $db->error . '] '.$sql);
+
+
+?>

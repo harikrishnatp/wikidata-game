@@ -25,6 +25,7 @@ var wdgame = {
 		merge : '//upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png' ,
 		person : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Biography_note.svg/120px-Biography_note.svg.png' ,
 		nogender : '//upload.wikimedia.org/wikipedia/commons/thumb/6/67/Crystal_Clear_app_Login_Manager.svg/120px-Crystal_Clear_app_Login_Manager.svg.png' ,
+		nationality : '//upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Four_color_world_map.svg/120px-Four_color_world_map.svg.png' ,
 		disambig : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Disambiguation.svg/120px-Disambiguation.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
@@ -646,7 +647,7 @@ var wdgame_generic = {
 	had_id : {} ,
 	initialized : false ,
 	buttons : [] ,
-	mobile_bottom : 65 ,
+//	mobile_bottom : 65 ,
 	
 	setItemStatus : function ( data , mode ) {
 		var self = this ;
@@ -682,7 +683,7 @@ var wdgame_generic = {
 		
 		if ( !wdgame.is_horizontal ) { // Phone etc.
 			$('div.decision').css({position:'fixed',bottom:'0px',left:'0px',right:'0px','z-index':5,margin:'0px'}) ;
-			$('div.item_container:last').css({'margin-bottom':self.mobile_bottom+'px'})
+			$('div.item_container:last').css({'margin-bottom':(self.mobile_bottom||65)+'px'})
 		}
 	} ,
 
@@ -962,6 +963,71 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	}
 
 } , wdgame_generic ) ;
+
+
+
+/********************************************************************************************************************************************
+ nationality
+*********************************************************************************************************************************************/
+
+wdgame.modes['nationality'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'Nationality' ,
+	mysql_table : 'potential_nationality' ,
+	loadingMessage : 'Looking for a person with birth place but no nationality...' ,
+	buttons : ['that_country','dunno','not_that_country'] ,
+	mobile_bottom : 150 ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This person has a birth place property, but no nationality.</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div id='nationality' class='lead' style='text-align:center;margin-bottom:2px'><i>Extrapolating nationality...</i></div>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='that_country' class='btn btn-success'>Yes</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='not_that_country' class='btn btn-primary'>No</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		var qn = 'Q'+data.nationality ;
+		wdgame.wd.getItemBatch ( [qn] , function () {
+			var country = wdgame.wd.items[qn].getLabel() ;
+			if ( data.show ) $('#nationality').html ( "<b>" + country + "</b>" ) ;
+		} ) ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#that_country').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Setting nationality for Q"+data.item+"...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#not_that_country').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
 
 
 /********************************************************************************************************************************************

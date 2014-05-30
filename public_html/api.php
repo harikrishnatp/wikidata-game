@@ -4,6 +4,16 @@ require_once ( 'php/common.php' ) ;
 
 header('Content-type: application/json');
 
+// K=>V is table_name => mode_name
+$tables = array (
+	'genderless_people' => 'nogender' ,
+	'item_pairs' => 'merge' ,
+	'potential_people' => 'person' ,
+	'potential_nationality' => 'nationality' ,
+	'potential_disambig' => 'disambig'
+) ;
+
+
 $db = openToolDB ( 'merge_candidates' ) ;
 $dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
 $action = get_request ( 'action' , '' ) ;
@@ -92,6 +102,13 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 		}
 	}
 	
+	if ( $table == 'potential_nationality' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P27') ) { // Check for nationality link
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+	}
+	
 	if ( $table == 'item_pairs' ) {
 		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
 			deleteGameRow ( $table , $x->id ) ;
@@ -146,14 +163,13 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 	
 //	$out['log'][] = "Checking user conditions for table $table" ;
 
-	if ( $table == 'genderless_people' or $table == 'potential_people' ) {
-		if ( !checkSettingLanguages($x->item) ) return false ;
-	}
-
 	if ( $table == 'item_pairs' ) {
 		if ( !checkSettingLanguages($x->item1) ) return false ;
 		if ( !checkSettingLanguages($x->item2) ) return false ;
+	} else { //	if ( $table == 'genderless_people' or $table == 'potential_people' ) {
+		if ( !checkSettingLanguages($x->item) ) return false ;
 	}
+
 	
 	return true ; // Default
 }
@@ -163,15 +179,6 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 /********************************************************************************************************************************************
  action
 *********************************************************************************************************************************************/
-
-// K=>V is table_name => mode_name
-$tables = array (
-	'genderless_people' => 'nogender' ,
-	'item_pairs' => 'merge' ,
-	'potential_people' => 'person' ,
-	'potential_disambig' => 'disambig'
-) ;
-
 
 if ( $action == 'get_candidate' ) {
 

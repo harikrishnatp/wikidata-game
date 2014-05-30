@@ -87,7 +87,7 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	global $db , $dbwd ;
 
 	if ( $table == 'genderless_people' ) {
-		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P21') ) { // Check for gender link
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P21') or !doesItemHaveLink($x->item,'Q5') ) { // Check for gender link; ensure human link
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		}

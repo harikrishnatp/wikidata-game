@@ -44,6 +44,7 @@ foreach ( $j->props->{'19'} AS $x ) {
 	if ( isset ( $hadthat[$x[0]] ) ) continue ;
 	$hadthat[$x[0]] = true ;
 	$country = getCountry ( $x[2] ) ;
+	if ( $country == '' ) continue ;
 	$sql = "INSERT IGNORE INTO potential_nationality (item,nationality) VALUES (" . $x[0] . ",$country)" ;
 	if(!$result = $dbu->query($sql)) print ('4 There was an error running the query [' . $dbu->error . ']'.$sql."\n");
 }

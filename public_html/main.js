@@ -1013,11 +1013,13 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 			if ( data.show ) {
 				$('#nationality').html ( "<b>" + country + "</b>" ) ;
 				var h = $('div.site_preview_text').html() ;
-				h = h.replace ( new RegExp('('+country+'[ni]{0,1})','gi') , "<span class='highlight'>\$1</span>" ) ;
-				$.each ( (alt_nations[country]||[]) , function ( k , v ) {
-					h = h.replace ( new RegExp('\\b('+v+')\\b','gi') , "<span class='highlight'>\$1</span>" ) ;
-				} ) ;
-				$('div.site_preview_text').html(h) ;
+				if ( typeof h != 'undefined' ) {
+					h = h.replace ( new RegExp('('+country+'[ni]{0,1})','gi') , "<span class='highlight'>\$1</span>" ) ;
+					$.each ( (alt_nations[country]||[]) , function ( k , v ) {
+						h = h.replace ( new RegExp('\\b('+v+')\\b','gi') , "<span class='highlight'>\$1</span>" ) ;
+					} ) ;
+					$('div.site_preview_text').html(h) ;
+				}
 			}
 			self.getAndShow ( false ) ;
 		} } ) ;

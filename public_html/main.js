@@ -199,7 +199,7 @@ var wdgame = {
 			
 			var h = '' ;
 			var thumb_id = 'thumb_' + params.q ;
-			h += "<div style='float:right;margin-left:5px;margin-bottom:2px'><a title='Flag this item as problematic.' class='red_flag' href=''><img src='"+self.icons.red_flag+"' border=0 /></a></div>" ;
+			h += "<div style='float:right;margin-left:5px;margin-bottom:2px'><a title='Flag this item as problematic. This will remove this candidate from the game.' class='red_flag' href=''><img src='"+self.icons.red_flag+"' border=0 /></a></div>" ;
 			h += "<div style='float:right;margin-left:5px;margin-bottom:2px' id='" +  thumb_id + "'></div>" ;
 			h += "<h4>Item <a href='//www.wikidata.org/wiki/" + q + "' target='_blank'>" + q + "</a></h4>" ;
 			h += "<div>" ; // Title
@@ -302,6 +302,7 @@ var wdgame = {
 //					console.log ( q + " is problematic" ) ;
 					var text = "\n\n===[["+q+"]] in "+self.last_mode + "===\n[["+q+"]] has been flagged by [[User:"+self.user_name+"|]] in the ''"+self.last_mode+"'' game." ;
 					var id = 'flagging_' + q ;
+					self.modes[self.last_mode].removeCurrentCandidateFromGame() ;
 					$('#run_status').append ( "<div id='"+id+"' class='color:red'>Flagging "+q+"...</div>" ) ;
 					$.getJSON ( wdgame.widar_api , {
 						action:'append',
@@ -676,6 +677,7 @@ var wdgame_generic = {
 		var h = "<div style='float:right' title='" + self.name + "'><img width='24px' src='" + url + "'></div>" ;
 		h += self.getPageStructure ( data ) ;
 		if ( data.show ) {
+			self.currentCandidate = data ;
 			$('#main').html ( h ) ;
 			$("main div.alert").alert() ;
 			if ( typeof self.onAlertClose != 'undefined' ) $("#main div.alert button.close").click( self.onAlertClose ) ;
@@ -744,6 +746,13 @@ var wdgame_generic = {
 			if ( !show ) self.data_cache.push ( data ) ;
 			self.showItem ( data ) ;
 		} , 'json' ) ;
+	} ,
+
+	removeCurrentCandidateFromGame : function () {
+		var self = this ;
+//		self.highlightButton ( $(this).attr('id') ) ;
+		$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+		self.setItemStatus(self.currentCandidate,'FLAGGED') ;
 	} ,
 
 	showNewScreen : function () {

@@ -990,6 +990,14 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 		var self = this ;
 		var h = '' ;
 		h += "<div>This person has a birth place property, but no country of citizenship.</div>" ;
+
+		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
+			h += "<div class='alert alert-warning fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
+			h += "</div>" ;
+		}
+
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<div id='nationality' class='lead' style='text-align:center;margin-bottom:2px'><i>Extrapolating country of citizenship...</i></div>" ;
@@ -1000,6 +1008,10 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+		$.cookie('nationality_warning', 'seen', { expires: 3650 });
 	} ,
 	showSections : function ( data ) {
 		var self = this ;
@@ -1066,7 +1078,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 /********************************************************************************************************************************************
  merge
 *********************************************************************************************************************************************/
-/*
+
 wdgame.modes['merge'] = $.extend ( true , {}, {
 
 //	debug:true,
@@ -1157,6 +1169,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 				$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
 			}
 			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]], via The Game}} --~~~~" ;
+			var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
 			
 			function nukeIt () {
 				if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
@@ -1164,7 +1177,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 					// Delete item directly
 					$.getJSON ( wdgame.widar_api , {
 						action:'delete',
-						reason:'Merged into [[Q'+data.item1+']], via The Game',
+						reason:reason,
 						page:'Q'+data.item2,
 						botmode:1
 					} , function ( d2 ) {
@@ -1182,6 +1195,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 					$.getJSON ( wdgame.widar_api , {
 						action:'append',
 						page:'Wikidata:Requests for deletions',
+						summary:reason,
 						text:text,
 						botmode:1
 					} , function ( d2 ) {
@@ -1202,7 +1216,6 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	}
 
 } , wdgame_generic ) ;
-*/
 
 /********************************************************************************************************************************************
  startup

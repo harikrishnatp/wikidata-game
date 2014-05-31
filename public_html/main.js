@@ -890,7 +890,7 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 			$('div.site_preview_text').each ( function () {
 				var o = $(this) ;
 				var t = o.html() ;
-				t = t.replace ( /\b(given name|first name|surname|family name)\b/gi , "<span class='highlight'>\$1</span>" ) ;
+				t = t.replace ( /\b(given name|first name|surname|family name)s{0,1}\b/gi , "<span class='highlight'>\$1</span>" ) ;
 				t = t.replace ( /(ships{0,1})\b/gi , "<span class='highlight'>\$1</span>" ) ;
 				o.html ( t ) ;
 			} ) ;

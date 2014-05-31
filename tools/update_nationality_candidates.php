@@ -40,12 +40,19 @@ print "Getting new potential items ...\n" ;
 $url = "$wdq_internal_url?props=19&q=" . urlencode ( 'claim[19] and noclaim[27] and between[569,1750,2020]' ) ; // Birth place, no nationality, born in/after 1750
 //print "$url\n" ;
 $j = json_decode ( file_get_contents ( $url ) ) ;
+$todo = array() ;
 foreach ( $j->props->{'19'} AS $x ) {
 	if ( isset ( $hadthat[$x[0]] ) ) continue ;
 	$hadthat[$x[0]] = true ;
 	$country = getCountry ( $x[2] ) ;
 	if ( $country == '' ) continue ;
-	$sql = "INSERT IGNORE INTO potential_nationality (item,nationality) VALUES (" . $x[0] . ",$country)" ;
+	$todo[$x[0]] = $country ;
+}
+
+
+$dbu = openToolDB ( 'merge_candidates' ) ;
+foreach ( $todo AS $item => $country ) {
+	$sql = "INSERT IGNORE INTO potential_nationality (item,nationality) VALUES ($item,$country)" ;
 	if(!$result = $dbu->query($sql)) print ('4 There was an error running the query [' . $dbu->error . ']'.$sql."\n");
 }
 

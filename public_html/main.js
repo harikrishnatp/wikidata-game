@@ -858,7 +858,7 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 	name : 'Disambiguation' ,
 	mysql_table : 'potential_disambig' ,
 	loadingMessage : 'Looking for random item that could be a disambiguation...' ,
-	buttons : ['disambig','given_name','surname','dunno','no_disambig'] ,
+	buttons : ['given_name','surname','both','disambig','dunno','no_disambig'] ,
 	mobile_bottom : 140 ,
 
 	getPageStructure : function ( data ) {
@@ -867,14 +867,17 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 		h += "<div>This item has no \"instance of\", and could be a disambiguation. Please mark given (first) names and family names (surnames) as such, they will get both instances!</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
+		h += "<div style='margin-bottom:3px'>" ;
 		h += "<div class='btn-group'>" ;
-		h += "<button id='disambig' class='btn btn-success'>Disambig</button> " ;
 		h += "<button id='given_name' class='btn btn-success'>Given name</button> " ;
 		h += "<button id='surname' class='btn btn-success'>Surname</button> " ;
+		h += "<button id='both' class='btn btn-success'>Both</button> " ;
 		h += "</div> " ;
+		h += "</div>" ;
 		h += "<div class='btn-group'>" ;
+		h += "<button id='disambig' class='btn btn-success'>Disambig</button> " ;
 		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
-		h += "<button id='no_disambig' class='btn btn-primary'>Don't show again</button> " ;
+		h += "<button id='no_disambig' class='btn btn-primary'>Other</button> " ;
 		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
@@ -883,6 +886,14 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 		var self = this ;
 		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
 			self.getAndShow ( false ) ;
+			if ( !data.show ) return ;
+			$('div.site_preview_text').each ( function () {
+				var o = $(this) ;
+				var t = o.html() ;
+				t = t.replace ( /\b(given name|first name|surname|family name)\b/gi , "<span class='highlight'>\$1</span>" ) ;
+				t = t.replace ( /(ships{0,1})\b/gi , "<span class='highlight'>\$1</span>" ) ;
+				o.html ( t ) ;
+			} ) ;
 		} } ) ;
 	} ,
 	addButtonTriggers : function ( data ) {
@@ -907,6 +918,16 @@ wdgame.modes['disambig'] = $.extend ( true , {}, {
 			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as surname <i>and</i> disambig...</div>" ) ;
 			wdgame.addStatementItem ( data.item , 'P31' , 'Q4167410' , function () {
 				wdgame.addStatementItem ( data.item , 'P31' , 'Q101352' , function () { self.setItemStatus(data,'YES') } ) ;
+			} ) ;
+		} ) ;
+		$('#both').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as given name, surname <i>and</i> disambig...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P31' , 'Q4167410' , function () {
+				wdgame.addStatementItem ( data.item , 'P31' , 'Q101352' , function () {
+					wdgame.addStatementItem ( data.item , 'P31' , 'Q202444' , function () { self.setItemStatus(data,'YES') } ) ;
+				} ) ;
 			} ) ;
 		} ) ;
 		$('#no_disambig').click ( function () {

@@ -1147,6 +1147,18 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	showSections : function ( data ) {
 		var self = this ;
 		var summary_loaded = 0 ;
+		
+		if ( data.show ) {
+			$.get ( '/bene/rfddone/open.dat' , function ( d ) {
+				if ( d*1 < 250 ) return ;
+				var h = '' ;
+				h += "<div class='alert alert-" + (d>300?'danger':'warning') + " fade in'>" ;
+				h += "There are ~" + d + " requests on <a href='//www.wikidata.org/wiki/Wikidata:Requests_for_deletions' target='_blank'>RfD</a> at the moment. Admins are a little busy cleaning up your merged items. Maybe try another game for a while?" ;
+				h += "</div>" ;
+				$('#main').prepend ( h ) ;
+			} ) ;
+		}
+		
 		function summaryLoaded () {
 			summary_loaded++ ;
 			if ( summary_loaded < 2 ) return ;

@@ -1210,7 +1210,6 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 			} else {
 				$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
 			}
-			var text = "\n{{subst:Rfd|1=Q"+data.item2+"|2=Merged with [[Q"+data.item1+"]], via The Game}} --~~~~" ;
 			var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
 			
 			function nukeIt () {
@@ -1232,13 +1231,18 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 					
 				
 				} else {
+
+					var text = "{{rfd links|Q"+data.item2+"|Merged with [[Q"+data.item1+"]], via The Game}}" ;
+					text += "\n\nMerged with [[Q"+data.item1+"]], via The Game  --~~~~" ;
 			
 					// Request deletion
 					$.getJSON ( wdgame.widar_api , {
 						action:'append',
 						page:'Wikidata:Requests for deletions',
+						header:'[[Q'+data.item2+']]',
 						summary:reason,
 						text:text,
+						section:'new',
 						botmode:1
 					} , function ( d2 ) {
 						if ( d2.error != 'OK' ) {

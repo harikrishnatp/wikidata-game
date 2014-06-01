@@ -68,9 +68,13 @@ function getFromCat ( $lang , $cat ) {
 }
 
 
+getFromCat ( 'es' , 'Wikipedia:Desambiguación' ) ;
+getFromCat ( 'it' , 'Disambigua' ) ;
 getFromCat ( 'en' , 'All set index articles' ) ;
 getFromCat ( 'en' , 'All disambiguation pages' ) ;
 getFromCat ( 'de' , 'Begriffsklärung' ) ;
+
+
 
 print "Items with \"Wikipedia disambiguation page\" as description but no \"instance of\"...\n" ;
 $sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='item' and term_type='description' and term_text='Wikipedia disambiguation page' and not exists (SELECT * FROM pagelinks,wb_entity_per_page WHERE term_entity_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;

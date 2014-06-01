@@ -1050,13 +1050,14 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 			'Dominican Republic' : ['Dominican'] ,
 			'Finland' : ['Finnish'] ,
 			'France' : ['French'] ,
-			'Germany' : ['German'] ,
+			'Germany' : ['German','Deutsch','Deutsche'] ,
 			'Italy' : ['Italian'] ,
 			'Norway' : ['Norwegian'] ,
 			'Philippines' : ['Filipino','Philippine','Filipina'] ,
 			'Portugal' : ['Portuguese'] ,
 			'Republic of Ireland' : ['Irish','Ireland'] ,
 			'Spain' : ['Spanish'] ,
+			'Sweden' : ['Swedish'] ,
 			'Turkey' : ['Turkish'] ,
 			'Ukraine' : ['Ukrainian'] ,
 			'United Kingdom' : ['England','English','British','Scottish','UK'] ,
@@ -1233,7 +1234,7 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 				} else {
 
 					var text = "{{rfd links|Q"+data.item2+"|Merged with [[Q"+data.item1+"]], via The Game}}" ;
-					text += "\n\nMerged with [[Q"+data.item1+"]], via The Game  --~~~~" ;
+					text += "\n\nMerged with [[Q"+data.item1+"]], via The Game  --~~~~\n" ;
 			
 					// Request deletion
 					$.getJSON ( wdgame.widar_api , {

@@ -10,6 +10,7 @@ $tables = array (
 	'item_pairs' => 'merge' ,
 	'potential_people' => 'person' ,
 	'potential_nationality' => 'nationality' ,
+	'people_no_date' => 'no_date' ,
 	'potential_disambig' => 'disambig'
 ) ;
 
@@ -116,6 +117,17 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 		}
 	}
 	
+	if ( $table == 'people_no_date' ) {
+		if ( !doesItemExist($x->item) or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for person
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+		if ( doesItemHaveLink($x->item,'P569') and doesItemHaveLink($x->item,'P570') ) { // Has both dates?
+				deleteGameRow ( $table , $x->id ) ;
+				return false ;
+		}
+	}
+	
 	if ( $table == 'item_pairs' ) {
 		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
 			deleteGameRow ( $table , $x->id ) ;
@@ -196,8 +208,8 @@ if ( $action == 'get_candidate' ) {
 //$test = ( $table == 'genderless_people' and get_request('test','') == '1' ) ;
 	while ( 1 ) {
 		$r = rand() / getrandmax() ;
-//		$sql = "select * from $table where status is null order by rand() limit 1" ;
 		$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT 1" ;
+//		$sql = "SELECT * FROM $table WHERE item=8053636" ; // TESTING
 		if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 		$x = $result->fetch_object() ;
 		if ( !checkSpecialConditions ( $table , $x ) ) continue ;

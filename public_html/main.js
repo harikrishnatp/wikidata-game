@@ -27,6 +27,7 @@ var wdgame = {
 		nogender : '//upload.wikimedia.org/wikipedia/commons/thumb/6/67/Crystal_Clear_app_Login_Manager.svg/120px-Crystal_Clear_app_Login_Manager.svg.png' ,
 		nationality : '//upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Four_color_world_map.svg/120px-Four_color_world_map.svg.png' ,
 		disambig : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Disambiguation.svg/120px-Disambiguation.svg.png' ,
+		no_date : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Yin_and_Yang.svg/120px-Yin_and_Yang.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -39,6 +40,7 @@ var wdgame = {
 		whitelist_exclusive:false ,
 		direct_delete:false
 	} ,
+	months : {} ,
 
 	initGames : function () {
 		var self = this ;
@@ -50,12 +52,42 @@ var wdgame = {
 		} ) ;
 	} ,
 	
+	// Loading month names, including aliases, from ALL languages. Cool!
+	initMonths : function () {
+		var self = this ;
+		var month_q = ['Q108','Q109','Q110','Q118','Q119','Q120','Q121','Q122','Q123','Q124','Q125','Q126'] ;
+		self.wd.getItemBatch ( month_q , function () {
+			$.each ( month_q , function ( num_zero , q ) {
+				var i = self.wd.items[q] ;
+				var wl = i.getWikiLinks() ;
+				$.each ( wl , function ( site , v ) {
+					var m = site.match ( /^(.+)wiki$/ ) ;
+					if ( m == null ) return ;
+					var lang = m[1] ;
+					var labels = i.getAliasesForLanguage(lang,true) ;
+					$.each ( labels , function ( k2 , v2 ) {
+						if ( typeof self.months[lang] == 'undefined' ) self.months[lang] = {} ;
+						self.months[lang][v2] = num_zero+1 ;
+					} ) ;
+					
+				} ) ;
+			} ) ;
+			self.init2() ;
+		} ) ;
+	} ,
+
 	init : function () {
 		var self = this ;
 		self.is_horizontal = screen.height < screen.width ;
 		self.wd = new WikiData() ;
 		self.params = self.getUrlVars() ;
 		if ( typeof self.params.mode != 'undefined' ) self.mode = self.params.mode ;
+		
+		self.initMonths() ;
+	} ,
+	
+	init2 : function () {
+		var self = this ;
 		
 		$(window).keypress ( function ( e ) {
 			var code = e.keyCode || e.which;
@@ -112,7 +144,7 @@ var wdgame = {
 		$.each ( hashes , function ( i , j ) {
 			var hash = j.split('=');
 			hash[1] += '' ;
-			vars[hash[0]] = decodeURI(hash[1]).replace(/_/g,' ');
+			vars[hash[0]] = decodeURI(hash[1]);
 		} ) ;
 		return vars;
 	} ,
@@ -348,8 +380,9 @@ var wdgame = {
 							var h = "<div class='site_preview_title'></div><div class='site_preview_text'></div>" ;
 							$(params.target+' div.site_preview').html(h).hide() ;
 						} else {
+							var lang = server.split('.').shift() ;
 							var h = "<div class='site_preview_title'><b>" + server + ": <a target='_blank' href='//" + server + "/wiki/" + page.replace(/'/g,'&39;') + "'>" + page.replace(/_/g,' ') + "</a></b></div>" ;
-							h += "<div class='site_preview_text'>" + text + "</div>" ;
+							h += "<div class='site_preview_text' lang='"+lang+"'>" + text + "</div>" ;
 							$(params.target+' div.site_preview').html ( h ) ;
 						}
 						if ( typeof params.callback != 'undefined' ) params.callback() ;
@@ -987,6 +1020,271 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 			wdgame.addStatementItem ( data.item , 'P31' , 'Q5' , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
 		$('#no_person').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+
+/********************************************************************************************************************************************
+ no_date
+*********************************************************************************************************************************************/
+
+wdgame.modes['no_date'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'No date' ,
+	mysql_table : 'people_no_date' ,
+	loadingMessage : 'Looking for a person item with no/missing dates...' ,
+	buttons : ['yes','dunno','no'] ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This person has birth and/or death date missing. You can click on highlighted dates in the text to use them, or click the date buttons to enter manually. " ;
+		h += "Skip BCE dates and decades/centuries. Click <tt>Accept</tt> when you're ready. Inserted dates use Gregorian calendar.</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+
+		h += "<div class='btn-group'" + (!wdgame.is_horizontal?' style="margin-bottom:3px;"':'') + ">" ;
+		h += "<button id='birth' class='btn btn-info' title='Click here to edit birth date'>*</button>" ;
+		h += "<button id='swap' class='btn btn-default' title='Click here to swap birth and death date'>&hArr;</button>" ;
+		h += "<button id='death' class='btn btn-info' title='Click here to edit death date'>&dagger;</button>" ;
+		h += "</div>" ;
+		h += wdgame.is_horizontal ? ' &nbsp; ' : '<br/>' ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='yes' class='btn btn-success'>Accept</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='no' class='btn btn-primary'>No dates</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	done_q : {} ,
+	showSections : function ( data ) {
+		var self = this ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			if ( data.show ) {
+				var lang = $('div.site_preview_text').attr('lang') ;
+				if ( typeof lang == 'undefined' || lang == '' ) return ;
+				var h = $('div.site_preview_text').html() ;
+				if ( typeof h != 'undefined' && typeof self.done_q[data.item] == 'undefined' ) {
+					self.done_q[data.item] = true ;
+//					console.log("HIGHLIGHTING");
+					$.each ( (wdgame.months[lang]||{}) , function ( name , num ) {
+						// Full name
+						var r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1.&nbsp;\$2&nbsp;\$3</span>" ) ;
+						r = new RegExp('\\b('+name+') (\\d{1,2})t{0,1}h{0,1}\\,{0,1} (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1&nbsp;\$2,&nbsp;\$3</span>" ) ;
+						
+						// First three letters
+						r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name.substr(0,3)+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1.&nbsp;\$2&nbsp;\$3</span>" ) ;
+						r = new RegExp('\\b('+name.substr(0,3)+') (\\d{1,2})\\,{0,1} (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1&nbsp;\$2,&nbsp;\$3</span>" ) ;
+						
+						// Just month
+						r = new RegExp('\\b('+name+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' month='"+num+"' year='\$2'>\$1&nbsp;\$2</span>" ) ;
+					} ) ;
+					
+					for ( var num = 1 ; num <= 12 ; num++ ) {
+						// Numbers
+						r = new RegExp('\\b(\\d{1,2})/(0{0,1}'+num+')/(\\d{3,4})\\b' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1/\$2/\$3</span>" ) ;
+						r = new RegExp('\\b(\\d{3,4})-(0{0,1}'+num+')-(\\d{1,2})\\b' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$3' month='"+num+"' year='\$1'>\$1/\$2/\$3</span>" ) ;
+					}
+					
+					
+					h = h.replace ( new RegExp('\\b(\\d{3,4})\\b([^\'</-])','g') , "<span class='highlight' year='$1'>\$1</span>\$2" ) ;
+
+					$('div.site_preview_text').html(h).css({'font-size':'11pt'}) ;
+					$('span.highlight').css({border:'1px solid #62A9FF',padding:'1px',margin:'1px',cursor:'pointer'}) ;
+					
+					self.last_date_set = '' ;
+					self.birth = { status:'empty' } ;
+					self.death = { status:'empty' } ;
+					var q = 'Q'+data.item ;
+					if ( wdgame.wd.items[q].hasClaims('P569') ) self.birth.status = 'prop' ;
+					if ( wdgame.wd.items[q].hasClaims('P570') ) self.death.status = 'prop' ;
+					$('span.highlight').click ( function () {
+						var o = $(this) ;
+						self.setDate ( (o.attr('day')||'') , (o.attr('month')||'') , (o.attr('year')||'') ) ;
+					} ) ;
+					self.updateDateButton('birth') ;
+					self.updateDateButton('death') ;
+					$('#swap').click ( function () {
+						if ( self.birth.status=='prop' || self.birth.status=='death' ) {
+							alert ( "One of the dates is already set on Wikidata; can't swap" ) ;
+							return ;
+						}
+						var a = self.birth ;
+						self.birth = self.death ;
+						self.death = a ;
+						self.updateDateButton('birth') ;
+						self.updateDateButton('death') ;
+					} ) ;
+				}
+			}
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	dateButtonClick : function ( which ) {
+		var self = this ;
+		if ( self[which].status == 'prop' ) {
+			alert ( "This property is already set on Wikidata" ) ;
+			return ;
+		}
+
+		var h = '' ;
+		h += "<table class='table-striped'><tbody>" ;
+		h += "<tr><th>Year</th><td><input type='number' id='dialog_year' value='" + (self[which].year||'') + "'/></td></tr>" ;
+		h += "<tr><th>Month</th><td><input type='number' id='dialog_month' value='" + (self[which].month||'') + "'/> <small>(numeric)</small></td></tr>" ;
+		h += "<tr><th>Day</th><td><input type='number' id='dialog_day' value='" + (self[which].day||'') + "'/></td></tr>" ;
+		h += "</tbody></table>" ;
+		h += "<p>Leave unknown fields empty</p>" ;
+		
+		$('#other_dialog_buttons').html ( "<button id='clear_date' class='btn btn-info'>Clear date</button>" ) ;
+		
+		$('#dialog h4').html ( "Edit " + which + " date" ) ;
+		$('#dialog div.modal-body').html ( h ) ;
+		$('#dialog button.btn-primary').unbind('click') ;
+		$('#clear_date').click ( function () {
+			self[which] = { status:'empty' } ;
+			$('#dialog').modal('hide') ;
+			$('#other_dialog_buttons').html('');
+			self.updateDateButton(which) ;
+			return false ;
+		} ) ;
+		$('#dialog button.btn-primary').unbind('click') ;
+		$('#dialog button.btn-primary').click ( function () {
+			self[which].year = $('#dialog_year').val() ;
+			self[which].month = $('#dialog_month').val() ;
+			self[which].day = $('#dialog_day').val() ;
+			self[which].status = 'set' ;
+			$('#dialog').modal('hide') ;
+			$('#other_dialog_buttons').html('');
+			self.updateDateButton(which) ;
+			return false ;
+		} ) ;
+		$('#dialog').modal({show:true,keyboard:true}) ;
+	} ,
+	updateDateButton : function ( which ) {
+		var self = this ;
+		$('#'+which).unbind('click') ;
+		$('#'+which).click ( function () { self.dateButtonClick(which) } ) ;
+		var text = which=='birth'?'*':'&dagger;' ;
+		text += ' ' ;
+		if ( self[which].status == 'empty' ) {
+			text += "<b>?</b>" ;
+		} else if ( self[which].status == 'prop' ) {
+			text += "SET" ;
+		} else if ( self[which].status == 'set' ) {
+			text += self[which].year ;
+			if ( self[which].month != '' ) {
+				text += '-' + (self[which].month<10?'0':'') + self[which].month ;
+				if ( self[which].day != '' ) {
+					text += '-' + (self[which].day<10?'0':'') + self[which].day ;
+				}
+			}
+		}
+		$('#'+which).html ( text ) ;
+		self.sanityCheck() ;
+	} ,
+	sanityCheck : function () {
+		var self = this ;
+		if ( self.birth.status != 'set' || self.death.status != 'set' ) return ;
+		if ( self.birth.year*1 < self.death.year*1 ) return ; // OK
+		if ( self.birth.year*1 == self.death.year*1 && self.birth.month*1 < self.death.month*1 ) return ; // OK
+		if ( self.birth.year*1 == self.death.year*1 && self.birth.month*1 == self.death.month*1 && self.birth.day*1 <= self.death.day*1 ) return ; // OK
+		$('#swap').click() ; // Auto-swap
+	} ,
+	setDate : function ( day , month , year ) {
+//	console.log ( 'SETTING DATE',year,month,day ) ;
+		var self = this ;
+		var next = self.last_date_set == '' ? 'birth' : 'death' ;
+		if ( self[next].status == 'prop' ) next = next == 'death' ? 'birth' : 'death' ;
+		self[next].day = day ;
+		self[next].month = month ;
+		self[next].year = year ;
+		self[next].status = (day+month+year=='')?'empty':'set' ;
+		self.updateDateButton ( next ) ;
+		self.last_date_set = next ;
+	} ,
+	setDateInWikidata : function ( bd , which , q , callback ) {
+		var self = this ;
+		var year = (bd.year||'')+'' ;
+		var month = (bd.month||'')+'' ;
+		var day = (bd.day||'')+'' ;
+		var prec ; // Precision: 11=YMD, 10=YM, 9=Y
+		if ( day == '' && month == '' ) prec = 9 ;
+		else if ( day == '' ) prec = 10 ;
+		else prec = 11 ;
+		while ( year.length < 4 ) year = '0' + year ;
+		while ( month.length < 2 ) month = '0' + month ;
+		while ( day.length < 2 ) day = '0' + day ;
+		var time = "+0000000"+year+"-"+month+"-"+day+"T00:00:00Z" ;
+//		console.log ( which , time , prec ) ;
+		$.getJSON ( wdgame.widar_api , {
+			action:'set_date',
+			id:'Q'+q,
+			prop:(which=='birth')?'P569':'P570' ,
+			date:time,
+			prec:prec,
+			botmode:1
+		} , function ( d ) {
+			if ( d.error != 'OK' ) {
+				console.log ( d ) ;
+				return ;
+			}
+			callback() ;
+		} ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#yes').click ( function () {
+			if ( self.birth.status != 'set' && self.death.status != 'set' ) {
+				alert ( "No dates set!" ) ;
+				return ;
+			}
+			
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Setting date(s) for Q"+data.item+"...</div>" ) ;
+
+			function and_then () {
+//				console.log ( "DONE" ) ;
+				self.setItemStatus(data,'YES') ;
+			}
+			
+			var birth = $.extend ( true , {} , self.birth ) ;
+			var death = $.extend ( true , {} , self.death ) ;
+			
+			if ( birth.status == 'set' ) {
+				self.setDateInWikidata ( birth , 'birth' , data.item , function () {
+					if ( death.status == 'set' ) {
+						self.setDateInWikidata ( death , 'death' , data.item , and_then ) ;
+					} else {
+						and_then() ;
+					}
+				} ) ;
+			} else {
+				self.setDateInWikidata ( death , 'death' , data.item , and_then ) ;
+			}
+		} ) ;
+		$('#no').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			self.setItemStatus(data,'NO') ;

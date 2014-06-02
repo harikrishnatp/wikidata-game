@@ -1191,6 +1191,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 			text += "<b>?</b>" ;
 		} else if ( self[which].status == 'prop' ) {
 			text += "SET" ;
+			$('#'+which).addClass('btn-danger').removeClass('btn-info') ;
 		} else if ( self[which].status == 'set' ) {
 			text += self[which].year ;
 			if ( self[which].month != '' ) {

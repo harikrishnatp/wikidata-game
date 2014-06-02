@@ -1166,7 +1166,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 			$('#dialog').modal('hide') ;
 			$('#other_dialog_buttons').html('');
 			self.updateDateButton(which) ;
-			return false ;
+//			return false ;
 		} ) ;
 		$('#dialog button.btn-primary').unbind('click') ;
 		$('#dialog button.btn-primary').click ( function () {
@@ -1177,7 +1177,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 			$('#dialog').modal('hide') ;
 			$('#other_dialog_buttons').html('');
 			self.updateDateButton(which) ;
-			return false ;
+//			return false ;
 		} ) ;
 		$('#dialog').modal({show:true,keyboard:true}) ;
 	} ,

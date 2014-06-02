@@ -34,6 +34,7 @@ var wdgame = {
 	mode : '' ,
 	modes : {} ,
 	lang : 'en' ,
+	in_dialog : false ,
 	settings : {
 		whitelist:'',
 		blacklist:'',
@@ -90,6 +91,7 @@ var wdgame = {
 		var self = this ;
 		
 		$(window).keypress ( function ( e ) {
+			if ( self.in_dialog ) return ;
 			var code = e.keyCode || e.which;
 			var validCodes = { 49:0, 50:1, 51:2, 97:0, 115:1, 100:2, 1092:0, 1099:1, 1110:1, 1074:2}; // "1", "2", "3"; "a", "s", "d"; "ф", "ы"/"і", "в" (ru/uk layout)
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
@@ -99,6 +101,7 @@ var wdgame = {
 		} ) ;
 		
 		$(window).keyup ( function ( e ) {
+			if ( self.in_dialog ) return ;
 			var code = e.keyCode || e.which;
 			if ( typeof self.modes[self.last_mode] == 'undefined' ) return ;
 			var button = -1;
@@ -1161,15 +1164,18 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 		$('#dialog h4').html ( "Edit " + which + " date" ) ;
 		$('#dialog div.modal-body').html ( h ) ;
 		$('#dialog button.btn-primary').unbind('click') ;
-		$('#clear_date').click ( function () {
+		$('#clear_date').click ( function (e) {
+			e.preventDefault() ;
 			self[which] = { status:'empty' } ;
 			$('#dialog').modal('hide') ;
 			$('#other_dialog_buttons').html('');
 			self.updateDateButton(which) ;
-//			return false ;
+			wdgame.in_dialog = false ;
+			return false ;
 		} ) ;
 		$('#dialog button.btn-primary').unbind('click') ;
-		$('#dialog button.btn-primary').click ( function () {
+		$('#dialog button.btn-primary').click ( function (e) {
+			e.preventDefault() ;
 			self[which].year = $('#dialog_year').val() ;
 			self[which].month = $('#dialog_month').val() ;
 			self[which].day = $('#dialog_day').val() ;
@@ -1177,8 +1183,10 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 			$('#dialog').modal('hide') ;
 			$('#other_dialog_buttons').html('');
 			self.updateDateButton(which) ;
-//			return false ;
+			wdgame.in_dialog = false ;
+			return false ;
 		} ) ;
+		wdgame.in_dialog = true ;
 		$('#dialog').modal({show:true,keyboard:true}) ;
 	} ,
 	updateDateButton : function ( which ) {

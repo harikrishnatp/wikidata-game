@@ -1091,7 +1091,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						r = new RegExp('\\b('+name+') (\\d{1,2})t{0,1}h{0,1}\\,{0,1} (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1&nbsp;\$2,&nbsp;\$3</span>" ) ;
 						r = new RegExp('\\b(\\d{1,2}) de ('+name+') de (\\d{3,4})' ,'gi') ;
-                        h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1.&nbsp;de&nbsp;\$2&nbsp;\$3</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1&nbsp;de&nbsp;\$2&nbsp;de&nbsp;\$3</span>" ) ;
 						
 						// First three letters
 						r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name.substr(0,3)+') (\\d{3,4})' ,'gi') ;

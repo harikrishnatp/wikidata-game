@@ -12,5 +12,7 @@ echo "==NATIONALITY" >> run.txt
 ./update_nationality_candidates.php >> run.txt
 echo "==NO B/D DATE" >> run.txt
 ./update_people_no_date.php >> run.txt
+echo "==NO IMAGE" >> run.txt
+./update_no_image.php >> run.txt
 
 echo "==DONE!" >> run.txt

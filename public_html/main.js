@@ -847,7 +847,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 				t = t.replace ( /\b(il|elle|un|une|son|sa)\b/gi , "<span class='highlight'>\$1</span>" ) ; // FR
 				t = t.replace ( /\b(hij|ze|zij|zijn|hem|haar)\b/gi , "<span class='highlight'>\$1</span>" ) ; // NL
 				t = t.replace ( /\b(él|lo|un|ella|la|una)\b/gi , "<span class='highlight'>\$1</span>" ) ; // ES
-				t = t.replace ( /\b(ele|ela|um|uma)\b/gi , "<span class='highlight'>\$1</span>" ) ; // PT
+				t = t.replace ( /\b(ele|ela|(é|foi) (um|uma|o|a))\b/gi , "<span class='highlight'>\$1</span>" ) ; // PT
 				t = t.replace ( /\b(он|она|сын|дочь|племянник|племянница)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU
 				t = t.replace ( /(ский|ская)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU endings
 				t = t.replace ( /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , "<span class='highlight'>\$1</span>" ) ; // UK

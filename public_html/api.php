@@ -3,6 +3,7 @@
 require_once ( 'php/common.php' ) ;
 
 header('Content-type: application/json');
+//header('Content-type: text/plain'); // FOR TESTING
 
 // K=>V is table_name => mode_name
 $tables = array (
@@ -234,12 +235,14 @@ if ( $action == 'get_candidate' ) {
 	$qmode = ( $table != 'no_image' ) ? 1 : 2 ;
 	$cache_size = 20 ;
 	while ( isset ( $tables[$table] ) ) {
-		if ( count ( $cache ) == 0 ) {
+		while ( count ( $cache ) == 0 ) {
 			$r = rand() / getrandmax() ;
 			if ( $qmode == 1 ) $sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT $cache_size" ;
-			else $sql = "select * from no_image where status IS NULL AND id>=rand()*(select max(id) from no_image) order by id limit $cache_size" ;
+			else $sql = "SELECT * FROM no_image WHERE  random >= $r order by random limit 10" ;
+//			else $sql = "select * from no_image where status IS NULL AND id>=rand()*(select max(id) from no_image) order by id limit $cache_size" ;
 			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 			while($o = $result->fetch_object()) {
+				if ( isset($o->status) ) continue ;
 				$cache[] = $o ;
 			}
 			shuffle ( $cache ) ; // Because I can!

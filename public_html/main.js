@@ -1626,9 +1626,10 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 			if ( !i.hasClaims('P'+p) ) bh += "<li><a href='#' class='click2prop' p='"+p+"'>"+s+"</a></li>" ;
 		} ) ;
 		bh += '</ul></div>' ;
-		
 		bh += "</div>" ;
 		bh += "</div>" ;
+
+		self.file_candidates = 0 ;
 		
 		$.each ( data.candidates , function ( k , image ) {
 			var div_id = 'image_'+data.item+'_'+k ;

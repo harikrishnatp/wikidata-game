@@ -23,7 +23,7 @@ $dbu = openToolDB ( 'merge_candidates' ) ;
 
 $queries = array (
 	'claim[31:5] and noclaim[18]' , // People without image
-	'claim[105:7532] and noclaim[18]' , // Species without image
+	'claim[105:7432] and noclaim[18]' , // Species without image
 	'claim[131,625] and noclaim[18]' // Places without image; maybe P17 (country) as well?
 ) ;
 print "Getting candidates...\n" ;

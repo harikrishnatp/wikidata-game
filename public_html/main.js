@@ -28,6 +28,7 @@ var wdgame = {
 		nationality : '//upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Four_color_world_map.svg/120px-Four_color_world_map.svg.png' ,
 		disambig : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Disambiguation.svg/120px-Disambiguation.svg.png' ,
 		no_date : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Yin_and_Yang.svg/120px-Yin_and_Yang.svg.png' ,
+		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -373,8 +374,6 @@ var wdgame = {
 						h += "</a></div>" ;
 						$('#'+thumb_id).html ( h ) ;
 					} ) ;
-		//			https://commons.wikimedia.org/w/api.php?
-					// 
 				}
 				
 				if ( typeof server != 'undefined' ) { // Show preview
@@ -848,7 +847,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 				t = t.replace ( /\b(il|elle|un|une|son|sa)\b/gi , "<span class='highlight'>\$1</span>" ) ; // FR
 				t = t.replace ( /\b(hij|ze|zij|zijn|hem|haar)\b/gi , "<span class='highlight'>\$1</span>" ) ; // NL
 				t = t.replace ( /\b(él|lo|un|ella|la|una)\b/gi , "<span class='highlight'>\$1</span>" ) ; // ES
-				t = t.replace ( /\b(ele|ela|um|uma)\b/gi , "<span class='highlight'>\$1</span>" ) ; // PT
+				t = t.replace ( /\b(ele|ela|(é|foi) (um|uma|o|a))\b/gi , "<span class='highlight'>\$1</span>" ) ; // PT
 				t = t.replace ( /\b(он|она|сын|дочь|племянник|племянница)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU
 				t = t.replace ( /(ский|ская)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU endings
 				t = t.replace ( /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , "<span class='highlight'>\$1</span>" ) ; // UK
@@ -1419,7 +1418,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
  merge
 *********************************************************************************************************************************************/
 
-wdgame.modes['merge'] = $.extend ( true , {}, {
+wdgame.modes['merge'] = $.extend ( true , {} , {
 
 //	debug:true,
 	name : 'Merge items' ,
@@ -1572,6 +1571,189 @@ wdgame.modes['merge'] = $.extend ( true , {}, {
 	}
 
 } , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
+ no_image
+*********************************************************************************************************************************************/
+
+wdgame.modes['no_image'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'No image' ,
+	mysql_table : 'no_image' ,
+	loadingMessage : 'Looking for random item that could use an image...' ,
+	buttons : ['done','dunno'] ,
+	thumbsize : 120 ,
+	mobile_bottom : 1 ,
+	thumbs_done : {} ,
+	props : {
+//		Image:18,
+		Signature:109,
+		CoA:94,
+		Logo:154,
+		Flag:41,
+		Seal:158,
+		'Range map':181,
+		'Locator map':242,
+		Video:10,
+		Audio:51,
+		Pronounciation:443,
+		Voice:990
+	} ,
+	did_set_file : false,
+	file_candidates : 0 ,
+
+	addThumbnails : function ( data ) {
+		if ( !data.show ) return ;
+		var self = this ;
+		if ( typeof self.thumbs_done[data.item] != 'undefined' ) return ;
+		self.thumbs_done[data.item] = true ;
+		self.did_set_file = false ;
+		
+		var i = wdgame.wd.items['Q'+data.item] ;
+
+		var bh = '<div>' ;
+		bh += "<div class='btn-group mediabuttons'>" ;
+		if ( !i.hasClaims('P18') ) bh += "<button class='click2prop btn btn-primary btn-lg' p='18'>Image</button> " ;
+		
+		bh += '<div class="btn-group">'
+		bh += '<button type="button" class="btn btn-info btn-lg dropdown-toggle" data-toggle="dropdown">' ;
+		bh += 'Other <span class="caret"></span></button>' ;
+		bh += '<ul class="dropdown-menu" role="menu" style="font-size:'+(wdgame.is_horizontal?12:16)+'pt">' ;
+		$.each ( self.props , function ( s,p ) {
+			if ( p == 10 ) bh += '<li class="divider"></li>' ;
+			if ( !i.hasClaims('P'+p) ) bh += "<li><a href='#' class='click2prop' p='"+p+"'>"+s+"</a></li>" ;
+		} ) ;
+		bh += '</ul></div>' ;
+		bh += "</div>" ;
+		bh += "</div>" ;
+
+		self.file_candidates = 0 ;
+		
+		$.each ( data.candidates , function ( k , image ) {
+			var div_id = 'image_'+data.item+'_'+k ;
+			var mw = parseInt($('#head').width()) - self.thumbsize - 20 ;
+			var h = "<div class='thumb_container' id='" + div_id + "'>" ;
+			h += "<div class='thumb_img'><i>Loading...</i></div>" ;
+			h += "<div class='thumb_desc' style='max-width:"+mw+"px'><div><b>" + image.replace(/_/g,' ') + "</b></div>" ;
+			h += "<div class='thumb_desc_commons'><i>Loading...</i></div>" ;
+			h += bh ;
+			h += "</div>" ;
+			h += "</div>" ;
+			$('#data').after ( h ) ;
+			if ( !wdgame.is_horizontal && k+1 == data.candidates.length ) {
+				$('div.thumb_container:last').css({'margin-bottom':'70px'})
+			}
+			self.file_candidates++ ;
+		
+			$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+				action:'query',
+				titles:'File:'+image,
+				prop:'imageinfo',
+				format:'json',
+				iiprop:'url',
+				iiurlwidth:self.thumbsize,
+				iiurlheight:self.thumbsize
+			} , function ( d ) {
+				var ii ;
+				$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+					ii = v.imageinfo[0] ;
+				} ) ;
+				if ( typeof ii == 'undefined' ) return ; // Something's wrong
+				var h = "" ;
+				h += "<a target='_blank' href='"+ii.descriptionurl+"'>" ;
+				h += "<img border=0 src='" + ii.thumburl + "' />" ;
+				h += "</a>" ;
+				$('#'+div_id+' div.thumb_img').html ( h ) ;
+			} ) ;
+
+			$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+				action:'parse',
+				page:'File:'+image,
+				format:'json'
+			} , function ( d ) {
+				var nh = $('<div>').append ( $.parseHTML ( d.parse.text['*'] ) ) ;
+				var desc = $(nh.find('td.description')) ;
+				if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
+				else desc = desc.html() ;
+				var h = '' ;
+				h += "<div>" + desc + "</div>" ;
+				$('#'+div_id+' div.thumb_desc_commons').html ( h ) ;
+				$('#'+div_id+' div.mediabuttons .click2prop').click ( function () {
+					self.file_candidates-- ;
+					if ( self.file_candidates == 0 ) $('#done').click() ;
+					var o = $(this) ;
+					var p = o.attr('p') ;
+					var id = data.id + '_' + k ;
+					$('#run_status').append ( "<div id='"+id+"'>Setting file as P"+p+"for Q"+data.item+"...</div>" ) ;
+					$('#'+div_id+' div.mediabuttons').html("<div><i>Adding...</i></div>") ;
+					$.getJSON ( wdgame.widar_api , {
+						action:'set_string',
+						id:'Q'+data.item,
+						prop:'P'+p,
+						text:image.replace(/_/g,' '),
+						botmode:1
+					} , function ( d ) {
+						self.did_set_file = true ;
+						$('#run_status div[id='+id+']').remove() ;
+						$('#'+div_id+' div.mediabuttons').html("<div><i>ADDED!</i></div>") ;
+					} ) ;
+//						alert ( o.attr('p') + " : " + image ) ;
+				} ) ;
+			} ) ;
+
+		} ) ;
+		
+	
+	} ,
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This item has no image, but its Wikipedia articles do. There may also be suitable audio and video files. " ;
+		h += "Pick an item or file only if it is appropriate and specific for the item (e.g., a picture <i>of</i> an artist, not one <i>by</i> the artist)! " ;
+		h += "Click \"No more images\" if there are no more files to add.</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='done' class='btn btn-primary'>No more images</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+			self.addThumbnails ( data ) ;
+		} } ) ;
+		
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#done').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'></div>" ) ;
+			if ( self.did_set_file ) {
+				self.setItemStatus(data,'YES') ;
+			} else {
+				self.setItemStatus(data,'NO') ;
+			}
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+
 
 /********************************************************************************************************************************************
  startup

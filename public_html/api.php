@@ -11,6 +11,7 @@ $tables = array (
 	'potential_people' => 'person' ,
 	'potential_nationality' => 'nationality' ,
 	'people_no_date' => 'no_date' ,
+	'no_image' => 'no_image' ,
 	'potential_disambig' => 'disambig'
 ) ;
 
@@ -116,6 +117,15 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 			return false ;
 		}
 	}
+
+	if ( $table == 'no_image' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P18') ) { // Check for image
+			deleteGameRow ( $table , $x->id ) ;
+			$sql = "DELETE FROM image_candidates WHERE item=" . $x->item ;
+			if(!$result = $db->query($sql)) die('9 There was an error running the query [' . $db->error . ']');
+			return false ;
+		}
+	}
 	
 	if ( $table == 'people_no_date' ) {
 		if ( !doesItemExist($x->item) or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for person
@@ -162,7 +172,7 @@ function checkSettingLanguages ( $item ) {
 //	$out['log'][] = "Checking Q$item" ;
 	
 	$sql = "SELECT ips_site_id FROM wb_items_per_site WHERE ips_item_id=$item" ;
-	if(!$result = $dbwd->query($sql)) die('1 There was an error running the query [' . $db->error . ']');
+	if(!$result = $dbwd->query($sql)) die('1 There was an error running the query [' . $dbwd->error . ']');
 	$has_whitelist = false ;
 	$has_other_than_blacklist = false ;
 	while($o = $result->fetch_object()) {
@@ -180,17 +190,32 @@ function checkSettingLanguages ( $item ) {
 function checkUserConditions ( $table , $x ) { // Filters for user settings
 	global $user_settings , $out ;
 	
-//	$out['log'][] = "Checking user conditions for table $table" ;
-
 	if ( $table == 'item_pairs' ) {
 		if ( !checkSettingLanguages($x->item1) ) return false ;
 		if ( !checkSettingLanguages($x->item2) ) return false ;
-	} else { //	if ( $table == 'genderless_people' or $table == 'potential_people' ) {
+	} else {
 		if ( !checkSettingLanguages($x->item) ) return false ;
 	}
 
 	
 	return true ; // Default
+}
+
+
+function specialAdditionalData ( $table , $x ) {
+	global $out , $db ;
+	
+	if ( $table == 'no_image' ) {
+		$sql = "SELECT * FROM image_candidates WHERE item=" . $x->item ;
+		if(!$result = $db->query($sql)) die('x1 There was an error running the query [' . $db->error . ']');
+		$out['data']->candidates = array() ;
+		while($o = $result->fetch_object()) {
+			$out['data']->candidates[] = $o->image ;
+		}
+		if ( count ( $out['data']->candidates ) == 0 ) return false ; // Paranoia
+	}
+
+	return true ;
 }
 
 
@@ -205,16 +230,25 @@ if ( $action == 'get_candidate' ) {
 //	$out['log'][] = "$user => $uid" ;
 
 	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
-//$test = ( $table == 'genderless_people' and get_request('test','') == '1' ) ;
-	while ( 1 ) {
-		$r = rand() / getrandmax() ;
-		$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT 1" ;
-//		$sql = "SELECT * FROM $table WHERE item=8053636" ; // TESTING
-		if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
-		$x = $result->fetch_object() ;
+	$cache = array() ;
+	$qmode = ( $table != 'no_image' ) ? 1 : 2 ;
+	$cache_size = 20 ;
+	while ( isset ( $tables[$table] ) ) {
+		if ( count ( $cache ) == 0 ) {
+			$r = rand() / getrandmax() ;
+			if ( $qmode == 1 ) $sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT $cache_size" ;
+			else $sql = "select * from no_image where status IS NULL AND id>=rand()*(select max(id) from no_image) order by id limit $cache_size" ;
+			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
+			while($o = $result->fetch_object()) {
+				$cache[] = $o ;
+			}
+			shuffle ( $cache ) ; // Because I can!
+		}
+		$x = array_pop ( $cache ) ;
 		if ( !checkSpecialConditions ( $table , $x ) ) continue ;
 		if ( !checkUserConditions ( $table , $x ) ) continue ;
 		$out['data'] = $x ;
+		if ( !specialAdditionalData ( $table , $x ) ) continue ;
 		break ;
 	}
 

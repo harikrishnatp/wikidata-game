@@ -95,9 +95,20 @@ $sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='ite
 $dbu = openToolDB ( 'merge_candidates' ) ;
 print "Updating DB ( " . count ( $items ) . " items)...\n" ;
 
+function insertItems ( $items ) {
+	global $dbu ;
+	while ( count ( $items ) > 0 ) {
+		$i = array() ;
+		while ( count($i) < 10000 and count($items) > 0 ) $i[] = array_pop($items) ;
+		$sql = "INSERT IGNORE INTO no_image ( item ) VALUES (" . join ( '),(' , $i ) . ")" ;
+		if(!$result = $dbu->query($sql)) die('There was an error running the query [' . $dbu->error . '] '.$sql);
+	}
+}
+
 $a = array_keys ( $items ) ;
-$sql = "INSERT IGNORE INTO potential_disambig ( item ) VALUES (" . implode ( '),(' , $a ) . ")" ;
-if(!$result = $dbu->query($sql)) {} //die('4There was an error running the query [' . $db->error . ']'.$sql."\n");
+insertItems ( $a ) ;
+//$sql = "INSERT IGNORE INTO potential_disambig ( item ) VALUES (" . implode ( '),(' , $a ) . ")" ;
+//if(!$result = $dbu->query($sql)) {} //die('4There was an error running the query [' . $db->error . ']'.$sql."\n");
 
 $sql = "UPDATE potential_disambig SET random=rand() WHERE random IS NULL" ;
 if(!$result = $dbu->query($sql)) die('There was an error running the query [' . $db->error . '] '.$sql);

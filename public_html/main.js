@@ -324,7 +324,7 @@ var wdgame = {
 						}
 					}
 					h += "<div class='item_sitelink'>" + k + ": " ;
-					if ( typeof tmp_server != 'undefined' ) h += "<a target='_blank' href='//"+tmp_server+"/wiki/"+v.title.replace(/'/g,'&39;') + "'>" + v.title + "</a>" ;
+					if ( typeof tmp_server != 'undefined' ) h += "<a target='_blank' href='//"+tmp_server+"/wiki/"+v.title.replace(/'/g,'%23') + "'>" + v.title + "</a>" ;
 					else h += v.title ;
 					h += "</div>" ;
 				} ) ;
@@ -383,7 +383,7 @@ var wdgame = {
 							$(params.target+' div.site_preview').html(h).hide() ;
 						} else {
 							var lang = server.split('.').shift() ;
-							var h = "<div class='site_preview_title'><b>" + server + ": <a target='_blank' href='//" + server + "/wiki/" + page.replace(/'/g,'&39;') + "'>" + page.replace(/_/g,' ') + "</a></b></div>" ;
+							var h = "<div class='site_preview_title'><b>" + server + ": <a target='_blank' href='//" + server + "/wiki/" + page.replace(/'/g,'%23') + "'>" + page.replace(/_/g,' ') + "</a></b></div>" ;
 							h += "<div class='site_preview_text' lang='"+lang+"'>" + text + "</div>" ;
 							$(params.target+' div.site_preview').html ( h ) ;
 						}

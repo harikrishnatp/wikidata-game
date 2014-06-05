@@ -120,7 +120,7 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	}
 
 	if ( $table == 'no_image' ) {
-		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P18') ) { // Check for image
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P18') or doesItemHaveLink($x->item,'Q13406463') ) { // Check for image
 			deleteGameRow ( $table , $x->id ) ;
 			$sql = "DELETE FROM image_candidates WHERE item=" . $x->item ;
 			if(!$result = $db->query($sql)) die('9 There was an error running the query [' . $db->error . ']');

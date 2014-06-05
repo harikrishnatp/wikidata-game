@@ -179,7 +179,7 @@ var wdgame = {
 					if ( v == 'bot' ) self.user_is_bot = true ;
 					if ( v == 'sysop' ) self.user_is_admin = true ;
 				} ) ;
-				h = "<small>" + self.user_name + "</small>" ;
+				h = "<small><a title='Your user settings' href='?#mode=settings' onclick=\"wdgame.setMode('settings') ; wdgame.showSettingsScreen(); return false\">" + self.user_name + "</a></small>" ;
 			}
 			$('#widar_state').html ( h ) ;
 			if ( typeof callback != 'undefined' ) callback() ;

@@ -1197,6 +1197,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 			self[which].month = $('#dialog_month').val() ;
 			self[which].day = $('#dialog_day').val() ;
 			self[which].status = 'set' ;
+			if ( self[which].year*1==0 && self[which].month*1==0 && self[which].day*1==0 ) self[which] = { status:'empty' } ;
 			$('#dialog').modal('hide') ;
 			$('#other_dialog_buttons').html('');
 			self.updateDateButton(which) ;

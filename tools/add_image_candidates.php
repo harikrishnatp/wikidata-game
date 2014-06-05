@@ -52,7 +52,7 @@ function loadIconList () {
 
 $batch_size = 500 ;
 $iterations = 100 ;
-$min_dupes = 8 ; // Declare images "bad" if they are candidates for >= $min_dupes items
+$min_dupes = 6 ; // Declare images "bad" if they are candidates for >= $min_dupes items
 
 $db = openDB ( 'wikidata' , 'wikidata' ) ;
 $dbc = openDB ( 'commons' , 'wikimedia' ) ;

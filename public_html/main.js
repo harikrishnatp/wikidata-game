@@ -1155,8 +1155,8 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 		var h = '' ;
 		h += "<table class='table-striped'><tbody>" ;
 		h += "<tr><th>Year</th><td><input type='number' id='dialog_year' value='" + (self[which].year||'') + "'/></td></tr>" ;
-		h += "<tr><th>Month</th><td><input type='number' id='dialog_month' value='" + (self[which].month||'') + "'/> <small>(numeric)</small></td></tr>" ;
-		h += "<tr><th>Day</th><td><input type='number' id='dialog_day' value='" + (self[which].day||'') + "'/></td></tr>" ;
+		h += "<tr><th>Month</th><td><input type='number' id='dialog_month' min='1' max='12' value='" + (self[which].month||'') + "'/> <small>(numeric)</small></td></tr>" ;
+		h += "<tr><th>Day</th><td><input type='number' id='dialog_day' min='1' max='31' value='" + (self[which].day||'') + "'/></td></tr>" ;
 		h += "</tbody></table>" ;
 		h += "<p>Leave unknown fields empty</p>" ;
 		

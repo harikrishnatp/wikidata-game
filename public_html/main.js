@@ -76,8 +76,8 @@ var wdgame = {
 					var m = site.match ( /^(.+)wiki$/ ) ;
 					if ( m == null ) return ;
 					var lang = m[1].replace('_','-')  ;
-					if (lang in bad_lang_codes) {
-						lang = bad_lang_codes[lang] ;
+					if (lang in self.bad_lang_codes) {
+						lang = self.bad_lang_codes[lang] ;
 					} ;
 					var labels = i.getAliasesForLanguage(lang,true) ;
 					$.each ( labels , function ( k2 , v2 ) {
@@ -397,8 +397,8 @@ var wdgame = {
 						} else {
 							var lang = server.split('.').shift() ;
 							var h = "<div class='site_preview_title'><b>" + server + ": <a target='_blank' href='//" + server + "/wiki/" + page.replace(/'/g,'%23') + "'>" + page.replace(/_/g,' ') + "</a></b></div>" ;
-							if (lang in bad_lang_codes) {
-								lang = bad_lang_codes[lang] ;
+							if (lang in self.bad_lang_codes) {
+								lang = self.bad_lang_codes[lang] ;
 							} ;
 							h += "<div class='site_preview_text' lang='"+lang+"'>" + text + "</div>" ;
 							$(params.target+' div.site_preview').html ( h ) ;

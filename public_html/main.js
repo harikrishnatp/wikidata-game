@@ -65,7 +65,7 @@ var wdgame = {
 				$.each ( wl , function ( site , v ) {
 					var m = site.match ( /^(.+)wiki$/ ) ;
 					if ( m == null ) return ;
-					var lang = m[1] ;
+					var lang = m[1].replace('_','-')  ;
 					var labels = i.getAliasesForLanguage(lang,true) ;
 					$.each ( labels , function ( k2 , v2 ) {
 						if ( typeof self.months[lang] == 'undefined' ) self.months[lang] = {} ;
@@ -305,7 +305,7 @@ var wdgame = {
 					if ( m == null ) m = k.match(/^(.+)(wik.+)$/) ;
 					var tmp_server ;
 					if ( m != null ) {
-						var lang = m[1] ;
+						var lang = m[1].replace('_','-') ;
 						var project = m[2] ;
 						if ( project == 'wiki' ) project = 'wikipedia' ;
 						tmp_server = lang + '.' + project + '.org' ;

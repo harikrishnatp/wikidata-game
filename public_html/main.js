@@ -45,7 +45,13 @@ var wdgame = {
 	months : {} ,
 	bad_lang_codes : {
 		'no':'nb',
-		'bat-smg':'sgs'
+		'bat-smg':'sgs',
+		'simple':'en',
+		'be-x-old':'be-tarask',
+		'fiu-vro':'vro',
+		'zh-yue':'yue',
+		'zh-min-nan':'nan',
+		'zh-classical':'lzh'
 	} ,
 
 	initGames : function () {

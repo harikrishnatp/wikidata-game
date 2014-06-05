@@ -1606,7 +1606,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 	props : {
 //		Image:18,
 		Signature:109,
-		CoA:94,
+		'Coat of arms':94,
 		Logo:154,
 		Flag:41,
 		Seal:158,

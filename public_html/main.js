@@ -309,7 +309,8 @@ var wdgame = {
 				h += "<div>" + sub_h.join('') + "</div>" ; // Item props, links, string values
 				
 				h += "<div>" ; // Sitelinks
-				var best_lang_num = 999 ;
+				var max_lang_num = 999999 ;
+				var best_lang_num = max_lang_num ;
 				var server ;
 				var page ;
 				var langlist = self.settings.whitelist.replace(/\s/g,'').split(',').concat(self.wd.main_languages) ;
@@ -322,19 +323,20 @@ var wdgame = {
 						var project = m[2] ;
 						if ( project == 'wiki' ) project = 'wikipedia' ;
 						tmp_server = lang + '.' + project + '.org' ;
-						if ( project == 'wikipedia' ) {
-							if ( best_lang_num == 999 ) {
+//						if ( project == 'wikipedia' ) {
+							if ( best_lang_num == max_lang_num ) {
 								server = tmp_server ;
 								page = v.title ;
+								best_lang_num = max_lang_num - 1 ;
 							}
 							$.each ( langlist , function ( nml , ml ) {
 								if ( ml != lang ) return ;
 								if ( nml >= best_lang_num ) return ;
-								best_lang_num = nml ;
+								best_lang_num = (project == 'wikipedia') ? nml * 100 : nml ;
 								server = tmp_server ;
 								page = v.title ;
 							} ) ;
-						}
+//						}
 					}
 					h += "<div class='item_sitelink'>" + k + ": " ;
 					if ( typeof tmp_server != 'undefined' ) h += "<a target='_blank' href='//"+tmp_server+"/wiki/"+v.title.replace(/'/g,'%27') + "'>" + v.title + "</a>" ;

@@ -18,7 +18,7 @@ $tables = array (
 ) ;
 
 
-$db = openToolDB ( 'merge_candidates' ) ;
+$db = openToolDB ( 'merge_candidates' , 'p:tools-db' ) ;
 $dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
 $action = get_request ( 'action' , '' ) ;
 $user = $db->real_escape_string ( trim ( get_request ( 'user' , '' ) ) ) ;

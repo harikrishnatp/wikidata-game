@@ -230,6 +230,8 @@ function specialAdditionalData ( $table , $x ) {
 
 if ( $action == 'get_candidate' ) {
 
+	$max_attempts = 200 ;
+
 	$uid = getUserID($user) ;
 //	$out['log'][] = "$user => $uid" ;
 
@@ -237,7 +239,10 @@ if ( $action == 'get_candidate' ) {
 	$cache = array() ;
 	$qmode = ( $table != 'no_image' ) ? 1 : 2 ;
 	$cache_size = 20 ;
+	$cnt = 0 ;
 	while ( isset ( $tables[$table] ) ) {
+		$cnt++ ;
+		if ( $cnt > $max_attempts ) break ;
 		while ( count ( $cache ) == 0 ) {
 			$r = rand() / getrandmax() ;
 			if ( $qmode == 1 ) $sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT $cache_size" ;

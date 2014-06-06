@@ -332,7 +332,7 @@ var wdgame = {
 							$.each ( langlist , function ( nml , ml ) {
 								if ( ml != lang ) return ;
 								if ( nml >= best_lang_num ) return ;
-								best_lang_num = (project == 'wikipedia') ? nml * 100 : nml ;
+								best_lang_num = (project == 'wikipedia') ? nml : nml * 100 ;
 								server = tmp_server ;
 								page = v.title ;
 							} ) ;

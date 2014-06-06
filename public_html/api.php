@@ -314,7 +314,8 @@ if ( $action == 'get_candidate' ) {
 		$out['data'][$mode] = array() ;
 		$out['data'][$mode]['your_score'] = $us->$t ;
 
-		$sql = "SELECT count(*) AS cnt FROM $t WHERE status IS NULL" ;
+//		$sql = "SELECT count(*) AS cnt FROM $t WHERE status IS NULL" ;
+		$sql = "SELECT TABLE_ROWS AS cnt FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 's51999__merge_candidates' AND table_name='$t'" ;
 		if(!$result = $db->query($sql)) die('20 There was an error running the query [' . $db->error . '] '.$sql);
 		$x = $result->fetch_object() ;
 		$out['data'][$mode]['todo'] = $x->cnt ;

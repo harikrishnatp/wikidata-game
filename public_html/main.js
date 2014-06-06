@@ -1098,6 +1098,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 				var h = $('div.site_preview_text').html() ;
 				if ( typeof h != 'undefined' && typeof self.done_q[data.item] == 'undefined' ) {
 					self.done_q[data.item] = true ;
+					h = h.replace ( /\b(\d{3,4})[--](\d{3,4})\b/ , "\$1 - \$2" ) ; // To recognise dash-separated years
 //					console.log("HIGHLIGHTING");
 					$.each ( (wdgame.months[lang]||{}) , function ( name , num ) {
 						// Full name

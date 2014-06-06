@@ -1,8 +1,10 @@
 <?PHP
 
+ini_set('memory_limit','200M');
+set_time_limit ( 30 ) ; // Seconds
+
 require_once ( 'php/common.php' ) ;
 
-set_time_limit ( 30 ) ; // Seconds
 header('Content-type: application/json');
 //header('Content-type: text/plain'); // FOR TESTING
 

@@ -837,7 +837,18 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	mysql_table : 'genderless_people' ,
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
-
+	gender_marker : {
+		en : [ /\b(he|him|his|she|her)\b/gi ] ,
+		de : [ /\b(er|sie|sein|seines|ihr|ihres)\b/gi ] ,
+		fr : [ /\b(il|elle|un|une|son|sa)\b/gi ] ,
+		nl : [ /\b(hij|ze|zij|zijn|hem|haar)\b/gi ] ,
+		es : [ /\b(él|lo|un|ella|la|una)\b/gi ] ,
+		pt : [ / (ele|ela|(é|foi)( (um|uma|o|a))?)\b/gi ] ,
+		ru : [ /\b(он|она|сын|дочь|племянник|племянница)\b/gi , /(ский|ская)\b/gi ] ,
+		uk : [ /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , /(ський|ська)\b/gi ] ,
+		pl : [ /\b(on|był|syn|jego|ona|była|córka|jej)\b/gi ]
+	} ,
+	
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
@@ -859,19 +870,11 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 			if ( !data.show ) return ;
 			$('div.site_preview_text').each ( function () {
 				var o = $(this) ;
+				var lang = o.attr('lang') ;
 				var t = o.html() ;
-				t = t.replace ( /\b(he|him|his|she|her)\b/gi , "<span class='highlight'>\$1</span>" ) ; // EN
-				t = t.replace ( /\b(er|sie|sein|seines|ihr|ihres)\b/gi , "<span class='highlight'>\$1</span>" ) ; // DE
-				t = t.replace ( /\b(il|elle|un|une|son|sa)\b/gi , "<span class='highlight'>\$1</span>" ) ; // FR
-				t = t.replace ( /\b(hij|ze|zij|zijn|hem|haar)\b/gi , "<span class='highlight'>\$1</span>" ) ; // NL
-				t = t.replace ( /\b(él|lo|un|ella|la|una)\b/gi , "<span class='highlight'>\$1</span>" ) ; // ES
-				t = t.replace ( / (ele|ela|(é|foi)( (um|uma|o|a))?)\b/gi , " <span class='highlight'>\$1</span>" ) ; // PT
-				t = t.replace ( /\b(он|она|сын|дочь|племянник|племянница)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU
-				t = t.replace ( /(ский|ская)\b/gi , "<span class='highlight'>\$1</span>" ) ; // RU endings
-				t = t.replace ( /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , "<span class='highlight'>\$1</span>" ) ; // UK
-				t = t.replace ( /(ський|ська)\b/gi , "<span class='highlight'>\$1</span>" ) ; // UK endings
-				t = t.replace ( /\b(on|był|syn|jego|ona|była|córka|jej)\b/gi , "<span class='highlight'>\$1</span>" ) ; // PL
-				
+				$.each ( (self.gender_marker[lang]||[]) , function ( k , v ) {
+					t = t.replace ( v , "<span class='highlight'>\$1</span>" ) ;
+				} ) ;
 				o.html ( t ) ;
 			} ) ;
 		} } ) ;

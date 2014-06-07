@@ -75,7 +75,7 @@ while($o = $result->fetch_object()){
 if ( 1 ) {
 	print "Checking sv.wp ... " ;
 	$dbsv = openDB ( 'sv' , 'wikipedia' ) ;
-	$sql = 'select distinct page_title from page,templatelinks where page_id=tl_from and page_namespace=0 and tl_namespace=10 and tl_title in ("Efternamn","Fyrbokstavsförgrening","För","För_andra","Fördjupning","Förgrening","Förgrening_bas","Förnamn","Förväxlas","Huvudartikel","Hänvisning","Hänvisning_bas","Hänvisning2","Kategoriomdirigering","Mjuk_omdirigering","Namnförgrening","Olika_betydelser","Omdirigering","Robotskapad_förgrening","Se_även","Särskiljning_tal","Trebokstavsförgrening","Wiktionary-omdirigering")' ;
+	$sql = 'select distinct page_title from page,templatelinks where page_id=tl_from and page_namespace=0 and tl_namespace=10 and tl_title in ("Efternamn","Fyrbokstavsförgrening","Förgrening","Förgrening_bas","Förnamn","Namnförgrening","Robotskapad_förgrening","Trebokstavsförgrening")' ;
 	if(!$result = $dbsv->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
 	$svpages = array() ;
 	while($o = $result->fetch_object()){

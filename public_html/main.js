@@ -1706,7 +1706,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 					var o = $(this) ;
 					var p = o.attr('p') ;
 					var id = data.id + '_' + k ;
-					$('#run_status').append ( "<div id='"+id+"'>Setting file as P"+p+"for Q"+data.item+"...</div>" ) ;
+					$('#run_status').append ( "<div id='"+id+"'>Setting file as P"+p+" for Q"+data.item+"...</div>" ) ;
 					$('#'+div_id+' div.mediabuttons').html("<div><i>Adding...</i></div>") ;
 					$.getJSON ( wdgame.widar_api , {
 						action:'set_string',

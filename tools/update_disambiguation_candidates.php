@@ -7,25 +7,6 @@ ini_set('memory_limit','3500M');
 set_time_limit ( 60 * 60 ) ; // Seconds
 require_once ( '../public_html/php/common.php' ) ;
 
-/*
-$min_name_occurrence = 10 ; // Min occurrences in existing people
-$max = 0 ; // 0=deactivate
-
-function extractName ( $name ) {
-	$name = preg_replace ( '/^(death[ _]of[ _]|lord[ _])/i' , '' , $name ) ;
-	$name = str_replace ( '_' , ' ' , $name ) ;
-	if ( preg_match ( '/\b(saint|[au]nd|Mrs\.|Lady|discography)\b/' , $name ) ) return '' ;
-	if ( preg_match ( '/^\d/' , $name ) ) return '' ;
-	$name = explode ( ' ' , $name  ) ;
-	while ( count($name) > 1 ) {
-		if ( preg_match ( '/\.$/' , $name[0] ) ) array_shift ( $name ) ;
-		else break ;
-	}
-	if ( count ( $name ) < 2 ) return '' ;
-	return $name[0] ;
-}
-*/
-
 $db = openDB ( 'wikidata' , 'wikidata' ) ;
 $dbu = openToolDB ( 'merge_candidates' ) ;
 
@@ -40,20 +21,8 @@ while($o = $result->fetch_object()){
 
 $items = array() ; // Candidates
 
-function getFromCat ( $lang , $cat ) {
-	global $db , $items , $hadthat ;
-	$site = $lang . 'wiki' ;
-	print "Getting $site candidates ... " ;
-	$dbw = openDB ( $lang , 'wikipedia' ) ;
-	$pages = getPagesInCategory ( $dbw , $cat , 0 , 0 , true ) ;
-	$candidate_pages = array() ;
-	foreach ( $pages AS $p ) {
-		if ( preg_match ( '/^\d+[ _]/' , $p ) ) continue ; // No "XXXX in..."
-		$p = $dbw->real_escape_string ( str_replace ( '_' , ' ' , $p ) ) ;
-		$candidate_pages[] = $p ;
-	}
-
-	if ( count ( $candidate_pages ) == 0 ) return ;
+function checkCandidates ( $site , $candidate_pages ) {
+	global $db , $hadthat , $items ;
 	print count ( $candidate_pages ) . " candidate pages, checking ... " ;
 	$sql = "select ips_item_id FROM wb_items_per_site WHERE ips_site_id='$site' AND ips_site_page IN ('" . implode ( "','" , $candidate_pages ) . "') AND NOT EXISTS (SELECT * FROM pagelinks,wb_entity_per_page WHERE ips_item_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;
 	if(!$result = $db->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
@@ -67,13 +36,30 @@ function getFromCat ( $lang , $cat ) {
 	print "$cnt new items added.\n" ;
 }
 
+function getFromCat ( $lang , $cat ) {
+	global $db ;
+	$site = $lang . 'wiki' ;
+	print "Getting $site candidates ... " ;
+	$dbw = openDB ( $lang , 'wikipedia' ) ;
+	$pages = getPagesInCategory ( $dbw , $cat , 0 , 0 , true ) ;
+	$candidate_pages = array() ;
+	foreach ( $pages AS $p ) {
+		if ( preg_match ( '/^\d+[ _]/' , $p ) ) continue ; // No "XXXX in..."
+		$p = $dbw->real_escape_string ( str_replace ( '_' , ' ' , $p ) ) ;
+		$candidate_pages[] = $p ;
+	}
+
+	if ( count ( $candidate_pages ) == 0 ) return ;
+	checkCandidates ( $site , $candidate_pages ) ;
+}
+
 
 getFromCat ( 'es' , 'Wikipedia:Desambiguación' ) ;
 getFromCat ( 'it' , 'Disambigua' ) ;
 getFromCat ( 'en' , 'All set index articles' ) ;
 getFromCat ( 'en' , 'All disambiguation pages' ) ;
 getFromCat ( 'de' , 'Begriffsklärung' ) ;
-
+getFromCat ( 'sv' , 'Förgreningssidor' ) ;
 
 
 print "Items with \"Wikipedia disambiguation page\" as description but no \"instance of\"...\n" ;
@@ -84,6 +70,19 @@ while($o = $result->fetch_object()){
 	$items[$o->term_entity_id] = true ;
 }
 
+
+// sv.wikipedia
+if ( 1 ) {
+	print "Checking sv.wp ... " ;
+	$dbsv = openDB ( 'sv' , 'wikipedia' ) ;
+	$sql = 'select distinct page_title from page,templatelinks where page_id=tl_from and page_namespace=0 and tl_namespace=10 and tl_title in ("Efternamn","Fyrbokstavsförgrening","För","För_andra","Fördjupning","Förgrening","Förgrening_bas","Förnamn","Förväxlas","Huvudartikel","Hänvisning","Hänvisning_bas","Hänvisning2","Kategoriomdirigering","Mjuk_omdirigering","Namnförgrening","Olika_betydelser","Omdirigering","Robotskapad_förgrening","Se_även","Särskiljning_tal","Trebokstavsförgrening","Wiktionary-omdirigering")' ;
+	if(!$result = $dbsv->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
+	$svpages = array() ;
+	while($o = $result->fetch_object()){
+		$svpages[] = $dbsv->real_escape_string ( str_replace ( '_' , ' ' , $o->page_title ) ) ;
+	}
+	checkCandidates ( 'svwiki' , $svpages ) ;
+}
 
 
 /* MAYBE LATER
@@ -100,7 +99,7 @@ function insertItems ( $items ) {
 	while ( count ( $items ) > 0 ) {
 		$i = array() ;
 		while ( count($i) < 10000 and count($items) > 0 ) $i[] = array_pop($items) ;
-		$sql = "INSERT IGNORE INTO no_image ( item ) VALUES (" . join ( '),(' , $i ) . ")" ;
+		$sql = "INSERT IGNORE INTO potential_disambig ( item ) VALUES (" . join ( '),(' , $i ) . ")" ;
 		if(!$result = $dbu->query($sql)) die('There was an error running the query [' . $dbu->error . '] '.$sql);
 	}
 }

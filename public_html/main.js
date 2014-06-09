@@ -838,16 +838,16 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
-		en : [ /\b(he|him|his|she|her)\b/gi ] ,
 		de : [ /\b(er|sie|sein|seines|ihr|ihres)\b/gi ] ,
+		en : [ /\b(he|him|his|she|her)\b/gi ] ,
+		es : [ /\b(él|lo|un|ella|la|una)\b/gi ] ,
 		fr : [ /\b(il|elle|un|une|son|sa)\b/gi ] ,
 		nl : [ /\b(hij|ze|zij|zijn|hem|haar)\b/gi ] ,
-		es : [ /\b(él|lo|un|ella|la|una)\b/gi ] ,
+		pl : [ /\b(on|był|syn|jego|ona|była|córka|jej)\b/gi ] ,
 		pt : [ / (ele|ela|(é|foi)( (um|uma|o|a))?)\b/gi ] ,
 		ru : [ /\b(он|она|сын|дочь|племянник|племянница)\b/gi , /(ский|ская)\b/gi ] ,
 		sv : [ /\b(han|hon|henne|honom)\b/gi ] ,
-		uk : [ /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , /(ський|ська)\b/gi ] ,
-		pl : [ /\b(on|był|syn|jego|ona|była|córka|jej)\b/gi ]
+		uk : [ /\b(він|вона|син|дочка|племінник|племінниця)\b/gi , /(ський|ська)\b/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {

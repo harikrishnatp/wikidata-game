@@ -1109,7 +1109,11 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 
 					// Chinese
 					r = new RegExp('\\b(\\d{3,4})年(\\d{1,2})月(\\d{1,2})日','g') ;
-					h = h.replace ( r , "<span class='highlight' day='\$3' month='\$2' year='\$1'>\$1年\$2月\$3日</span>" ) ;
+					h = h.replace ( r , "<span class='highlight' day='\$3' month='\$2' year='\$1'>\$1年<span/>\$2月<span/>\$3日</span>" ) ;
+					r = new RegExp('\\b(\\d{3,4})年(\\d{1,2})月','g') ;
+					h = h.replace ( r , "<span class='highlight' day='' month='\$2' year='\$1'>\$1年<span/>\$2月</span>" ) ;
+					r = new RegExp('\\b(\\d{3,4})年([^<])','g') ;
+					h = h.replace ( r , "<span class='highlight' day='' month='' year='\$1'>\$1年</span>\$2" ) ;
 						
 
 //					console.log("HIGHLIGHTING");

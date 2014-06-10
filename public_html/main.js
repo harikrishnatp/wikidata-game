@@ -845,7 +845,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		fr : [ /(\b)(il|elle|un|une|son|sa)(\b)/gi ] ,
 		nl : [ /(\b)(hij|ze|zij|zijn|hem|haar)(\b)/gi ] ,
 		pl : [ /(\b)(on|był|syn|jego|ona|była|córka|jej)(\b)/gi ] ,
-		pt : [ /( )(ele|ela|(é|foi)( (um|uma|o|a))?)(\b)/gi ] ,
+		pt : [ /( )(ele|ela|(?:é|foi)(?: (?:um|uma|o|a))?)(\b)/gi ] ,
 		ru : [ /(\b)(он|она|сын|дочь|племянник|племянница)(\b)/gi , /()(ский|ская)(\b)/gi ] ,
 		sv : [ /(\b)(han|hon|henne|honom)(\b)/gi ] ,
 		uk : [ /(\b)(він|вона|син|дочка|племінник|племінниця)(\b)/gi , /()(ський|ська)(\b)/gi ]

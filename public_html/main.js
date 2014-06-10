@@ -1106,6 +1106,12 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 				if ( typeof h != 'undefined' && typeof self.done_q[data.item] == 'undefined' ) {
 					self.done_q[data.item] = true ;
 					h = h.replace ( /\b(\d{3,4})[--](\d{3,4})\b/ , "\$1 - \$2" ) ; // To recognise dash-separated years
+
+					// Chinese
+					r = new RegExp('\\b(\\d{3,4})年(\\d{1,2})月(\\d{1,2})日','g') ;
+					h = h.replace ( r , "<span class='highlight' day='\$3' month='\$2' year='\$1'>\$1年\$2月\$3日</span>" ) ;
+						
+
 //					console.log("HIGHLIGHTING");
 					$.each ( (wdgame.months[lang]||{}) , function ( name , num ) {
 						// Full name
@@ -1136,7 +1142,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 					}
 					
 					
-					h = h.replace ( new RegExp('\\b(\\d{3,4})\\b([^\'</-])','g') , "<span class='highlight' year='$1'>\$1</span>\$2" ) ;
+					h = h.replace ( new RegExp('\\b(\\d{3,4})\\b([^\'</-年])','g') , "<span class='highlight' year='$1'>\$1</span>\$2" ) ;
 
 					$('div.site_preview_text').html(h).css({'font-size':'11pt'}) ;
 					$('span.highlight').css({border:'1px solid #62A9FF',padding:'1px',margin:'1px',cursor:'pointer'}) ;

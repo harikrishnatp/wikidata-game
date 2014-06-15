@@ -848,8 +848,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(è(?: stata)? un'a)()/gi ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
-		pt : [ /(\s)(ele|ela|(?:é|foi)(?: (?:um|uma|o|a))?)(\s)/gi ,
-		       /([^\s]{3,})(ac[oa]|an[oa]|ora?|asc[oa]|átic[oa]|ári[oa]|eir[oa]|enh[oa]|ês|esa|eu|eia|in[oa]|ola?)([\s.,:;])/gi ] ,
+		pt : [ /(\s)(ele|ela|(?:é|foi)(?: (?:um|uma|o|a))?)(\s)/gi , // pronouns
+		       /([^\s]{3,})(ac[oa]|an[oa]|asc[oa]|átic[oa]|eir[oa]|enh[oa]|ês|esa|eu|eia|in[oa]|ola?)([\s.,:;])/gi , // demonym terminations
+		       /([^\s]{3,})(ora?|ári[oa]|ad[oa]|ic[oa]|log[oa])([\s.,:;])/gi ] , // profession terminations
 		ro : [ /(\s)(el|ea|(?:este|a fost)(?: (?:un|o))?)(\s)/gi ] ,
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
 		       /()(ский|ская)(\s)/gi ] ,

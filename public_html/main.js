@@ -841,14 +841,21 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		cz : [ /(\s)(byla?)(\s)/gi ] ,
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
-		es : [ /(\s)(él|lo|un|ella|la|una)(\s)/gi ] ,
-		fr : [ /(\s)(il|elle|un|une|son|sa)(\s)/gi ] ,
+		es : [ /(\s)(él|ella|(?:es|fue)(?: (?:uno?|una|el|lo|la))?)(\s)/gi ] ,
+		fr : [ /(\s)(il|elle|(?:est|fut)(?: (?:un|une|le|la|l'un|l'une))?|son|sa)(\s)/gi ] ,
+		gl : [ /(\s)(el|ela|(?:é|foi)(?: (?:un|unha|o|a))?)(\s)/gi ] ,
+		it : [ /(\s)(lui|lei|è(?: stato(?: un| il)?| stata(?: una| la)?)?)(\s)/gi ,
+		       /(\s)(è(?: stata)? un'a)()/gi ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
-		pt : [ /(\s)(ele|ela|(?:é|foi)(?: (?:um|uma|o|a))?)(\s)/gi ] ,
-		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi , /()(ский|ская)(\s)/gi ] ,
+		pt : [ /(\s)(ele|ela|(?:é|foi)(?: (?:um|uma|o|a))?)(\s)/gi ,
+		       /([^\s]{3,})(ac[oa]|an[oa]|ora?|asc[oa]|átic[oa]|ári[oa]|eir[oa]|enh[oa]|ês|esa|eu|eia|in[oa]|ola?)([\s.,:;])/gi ] ,
+		ro : [ /(\s)(el|ea|(?:este|a fost)(?: (?:un|o))?)(\s)/gi ] ,
+		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
+		       /()(ский|ская)(\s)/gi ] ,
 		sv : [ /(\s)(han|hon|henne|honom)(\s)/gi ] ,
-		uk : [ /(\s)(він|вона|син|дочка|племінник|племінниця)(\s)/gi , /()(ський|ська)(\s)/gi ]
+		uk : [ /(\s)(він|вона|син|дочка|племінник|племінниця)(\s)/gi ,
+		       /()(ський|ська)(\s)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {

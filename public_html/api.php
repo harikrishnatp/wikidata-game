@@ -306,10 +306,10 @@ if ( $action == 'get_candidate' ) {
 		if(!$result = $db->query($sql)) die('10 There was an error running the query [' . $db->error . ']');
 		if ( $db->affected_rows > 0 ) {
 			$ts2 = substr($ts,0,8) ;
-			$sql = "INSERT INGNORE INTO daily (`tablename`,`timestamp`,`cnt`) VALUES ('$table','$ts2',0)" ;
-			if(!$result = $db->query($sql)) die('10b There was an error running the query [' . $db->error . ']');
-			$sql = "UPDATE daily SET cnt=cnt+1 WHERE `tablename`='$table' AND `timestamp`='$ts2'" ;
-			if(!$result = $db->query($sql)) die('10c There was an error running the query [' . $db->error . ']');
+			$sql = "INSERT IGNORE INTO `daily` (`tablename`,`timestamp`,`cnt`) VALUES ('$table','$ts2',0)" ;
+			if(!$result = $db->query($sql)) die('10b There was an error running the query [' . $db->error . '] '.$sql);
+			$sql = "UPDATE `daily` SET cnt=cnt+1 WHERE `tablename`='$table' AND `timestamp`='$ts2'" ;
+			if(!$result = $db->query($sql)) die('10c There was an error running the query [' . $db->error . '] '.$sql);
 		}
 	}
 	inc_score ( $uid , $table ) ;

@@ -304,6 +304,10 @@ if ( $action == 'get_candidate' ) {
 	if ( $id > 0 and $uid > 0 and $status != '' ) {
 		$sql = "UPDATE $table SET status='$status',user=$uid,timestamp='$ts' WHERE id=$id AND status IS NULL" ;
 		if(!$result = $db->query($sql)) die('10 There was an error running the query [' . $db->error . ']');
+		if ( $db->affected_rows > 0 ) {
+			$sql = "UPDATE daily SET cnt=cnt+1 WHERE `tablename`='$table' AND `timestamp`='" . substr($ts,0,8) . "'" ;
+			if(!$result = $db->query($sql)) die('10b There was an error running the query [' . $db->error . ']');
+		}
 	}
 	inc_score ( $uid , $table ) ;
 

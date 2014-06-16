@@ -305,8 +305,11 @@ if ( $action == 'get_candidate' ) {
 		$sql = "UPDATE $table SET status='$status',user=$uid,timestamp='$ts' WHERE id=$id AND status IS NULL" ;
 		if(!$result = $db->query($sql)) die('10 There was an error running the query [' . $db->error . ']');
 		if ( $db->affected_rows > 0 ) {
-			$sql = "UPDATE daily SET cnt=cnt+1 WHERE `tablename`='$table' AND `timestamp`='" . substr($ts,0,8) . "'" ;
+			$ts2 = substr($ts,0,8) ;
+			$sql = "INSERT INGNORE INTO daily (`tablename`,`timestamp`,`cnt`) VALUES ('$table','$ts2',0)" ;
 			if(!$result = $db->query($sql)) die('10b There was an error running the query [' . $db->error . ']');
+			$sql = "UPDATE daily SET cnt=cnt+1 WHERE `tablename`='$table' AND `timestamp`='$ts2'" ;
+			if(!$result = $db->query($sql)) die('10c There was an error running the query [' . $db->error . ']');
 		}
 	}
 	inc_score ( $uid , $table ) ;

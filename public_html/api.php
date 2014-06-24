@@ -16,6 +16,7 @@ $tables = array (
 	'potential_nationality' => 'nationality' ,
 	'people_no_date' => 'no_date' ,
 	'no_image' => 'no_image' ,
+	'potential_new_pages' => 'no_item' ,
 	'potential_disambig' => 'disambig'
 ) ;
 
@@ -32,7 +33,7 @@ function doesItemExist ( $item ) { // numeric
 	global $dbwd ;
 	$ret = false ;
 	$sql = "select * from page WHERE page_namespace=0 AND page_title='Q$item'" ;
-	if(!$result = $dbwd->query($sql)) die('1 There was an error running the query [' . $db->error . ']');
+	if(!$result = $dbwd->query($sql)) die('1 There was an error running the query [' . $db->error . ']'.$sql);
 	while($o = $result->fetch_object()){ $ret = true ; }
 	return $ret ;
 }
@@ -157,6 +158,33 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 			return false ;
 		}
 	}
+
+	if ( $table == 'potential_new_pages' ) {
+		
+		// Has an item by now?
+		$site = $x->site ;
+		$t = $dbwd->real_escape_string ( $x->page ) ;
+		$sql = "SELECT count(*) AS cnt FROM wb_items_per_site WHERE ips_site_id='$site' AND ips_site_page='$t' LIMIT 1" ;
+		if(!$r2 = $dbwd->query($sql)) die('2 There was an error running the query [' . $dbwd->error . ']'.$sql);
+		$o2 = $r2->fetch_object() ;
+		if ( $o2->cnt > 0 ) {
+			setGameRowStatus ( $table , $x->id , 'WD_DONE' ) ;
+			return false ;
+		}
+		
+		// Does the page still exist?
+		if ( !preg_match('/^(.+)(wik[a-z]+)$/',$x->site,$l) ) return false ; // WTF?
+		if ( $l[2] == 'wiki' ) $l[2] = 'wikipedia' ;
+		$dbwp = openDB ( $l[1] , $l[2] ) ;
+		$t = $dbwp->real_escape_string ( str_replace ( ' ' , '_' , $x->page ) ) ;
+		$sql = "SELECT count(*) AS cnt FROM page WHERE page_namespace=0 and page_title='$t' LIMIT 1" ;
+		if(!$r2 = $dbwp->query($sql)) die('3 There was an error running the query [' . $dbwp->error . ']'.$sql);
+		$o2 = $r2->fetch_object() ;
+		if ( $o2->cnt == 0 ) {
+			setGameRowStatus ( $table , $x->id , 'DELETED' ) ;
+			return false ;
+		}
+	}
 	
 	return true ; // Default
 }
@@ -176,7 +204,7 @@ function checkSettingLanguages ( $item ) {
 //	$out['log'][] = "Checking Q$item" ;
 	
 	$sql = "SELECT ips_site_id FROM wb_items_per_site WHERE ips_item_id=$item" ;
-	if(!$result = $dbwd->query($sql)) die('1 There was an error running the query [' . $dbwd->error . ']');
+	if(!$result = $dbwd->query($sql)) die('1f There was an error running the query [' . $dbwd->error . ']'.$sql);
 	$has_whitelist = false ;
 	$has_other_than_blacklist = false ;
 	while($o = $result->fetch_object()) {
@@ -194,7 +222,12 @@ function checkSettingLanguages ( $item ) {
 function checkUserConditions ( $table , $x ) { // Filters for user settings
 	global $user_settings , $out ;
 	
-	if ( $table == 'item_pairs' ) {
+	if ( $table == 'potential_new_pages' ) {
+		preg_match('/^(.+)wik[a-z]+$/',$x->site,$l) ;
+		if ( in_array ( $l[1] , $whitelist ) ) return true ;
+		if ( !in_array ( $l[1] , $blacklist ) ) return true ;
+		return false ;
+	} else if ( $table == 'item_pairs' ) {
 		if ( !checkSettingLanguages($x->item1) ) return false ;
 		if ( !checkSettingLanguages($x->item2) ) return false ;
 	} else {
@@ -207,7 +240,7 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 
 
 function specialAdditionalData ( $table , $x ) {
-	global $out , $db ;
+	global $out , $db , $dbwd ;
 	
 	if ( $table == 'no_image' ) {
 		$sql = "SELECT * FROM image_candidates WHERE item=" . $x->item ;
@@ -217,6 +250,37 @@ function specialAdditionalData ( $table , $x ) {
 			$out['data']->candidates[] = $o->image ;
 		}
 		if ( count ( $out['data']->candidates ) == 0 ) return false ; // Paranoia
+	}
+
+	if ( $table == 'potential_new_pages' ) {
+		$candidates = array() ;
+		$t = $dbwd->real_escape_string ( $x->page ) ;
+		
+		$t = preg_replace ( '/\s*\(.+$/' , '' , $t ) ;
+
+		$sql_base = "SELECT DISTINCT term_entity_id FROM wb_terms WHERE term_entity_type='item' AND term_type IN ('label','alias') AND " ;
+		$sql = "$sql_base term_text='$t'" ;
+		if(!$result = $dbwd->query($sql)) die('x1 There was an error running the query [' . $dbwd->error . ']');
+		while($o = $result->fetch_object()) {
+			$candidates['Q'.$o->term_entity_id] = 1 ;
+		}
+		
+		$t2 = explode ( ' ' , $t ) ;
+		if ( count ( $t2 ) > 1 and count($candidates) == 0 ) {
+			$t3 = array() ;
+			foreach ( $t2 AS $part ) {
+				if ( strlen ( $part ) < 4 ) continue ;
+				$t3[] = "(term_text = \"" . $part . "\")" ;
+			}
+			$sql = "$sql_base " . implode ( " OR " , $t3 ) . " LIMIT 20" ;
+			if(!$result = $dbwd->query($sql)) die('x1 There was an error running the query [' . $dbwd->error . ']');
+			while($o = $result->fetch_object()) {
+				$candidates['Q'.$o->term_entity_id] = 1 ;
+			}
+		}
+
+
+		$out['data']->candidates = array_keys($candidates) ;
 	}
 
 	return true ;

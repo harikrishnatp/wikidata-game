@@ -29,6 +29,7 @@ var wdgame = {
 		disambig : '//upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Disambiguation.svg/120px-Disambiguation.svg.png' ,
 		no_date : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Yin_and_Yang.svg/120px-Yin_and_Yang.svg.png' ,
 		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
+		no_item : '//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nuvola_Red_Plus.svg/120px-Nuvola_Red_Plus.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -1494,12 +1495,21 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 		
 		if ( data.show ) {
 			$.get ( '/bene/rfddone/open.dat' , function ( d ) {
-				if ( d*1 < 250 ) return ;
+				self.pending = d*1 ;
+				if ( self.pending < 250 ) return ;
 				var h = '' ;
-				h += "<div class='alert alert-" + (d>300?'danger':'warning') + " fade in'>" ;
-				h += "There are ~" + d + " requests on <a href='//www.wikidata.org/wiki/Wikidata:Requests_for_deletions' target='_blank'>RfD</a> at the moment. Admins are a little busy cleaning up your merged items. Maybe try another game for a while?" ;
+				h += "<div class='alert alert-" + (self.pending>300?'danger':'warning') + " fade in'>" ;
+				if ( self.pending > 400 ) {
+					h += "There are ~" + d + " requests on <a href='//www.wikidata.org/wiki/Wikidata:Requests_for_deletions' target='_blank'>RfD</a> at the moment. Please try another game for now!" ;
+				} else {
+					h += "There are ~" + d + " requests on <a href='//www.wikidata.org/wiki/Wikidata:Requests_for_deletions' target='_blank'>RfD</a> at the moment. Admins are a little busy cleaning up your merged items. Maybe try another game for a while?" ;
+				}
 				h += "</div>" ;
-				$('#main').prepend ( h ) ;
+				if ( self.pending > 400 ) {
+					$('#main').html ( h ) ;
+				} else {
+					$('#main').prepend ( h ) ;
+				}
 			} ) ;
 		}
 		
@@ -1783,6 +1793,65 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 				wdgame.showNextScreen() ;
 			} ) ;
 		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+
+
+/********************************************************************************************************************************************
+ no_item
+*********************************************************************************************************************************************/
+
+//wdgame.modes['no_item'] = $.extend ( true , {}, {
+wdgame.dummy = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'No item' ,
+	mysql_table : 'potential_new_pages' ,
+	loadingMessage : 'Looking for articles that could use an item...' ,
+	buttons : ['person','dunno','no_person'] ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This article has no item. Find an existing one, or create a new one.</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
+//		h += "<button id='person' class='btn btn-success'>Person</button> " ;
+//		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+//		h += "<button id='no_person' class='btn btn-primary'>Not a person</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+/*		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+		} } ) ;*/
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+/*		$('#person').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'>Marking Q"+data.item+" as person...</div>" ) ;
+			wdgame.addStatementItem ( data.item , 'P31' , 'Q5' , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#no_person').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;*/
 	}
 
 } , wdgame_generic ) ;

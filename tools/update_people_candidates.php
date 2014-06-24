@@ -40,17 +40,21 @@ $j = json_decode ( file_get_contents ( "$wdq_internal_url?q=claim[31:5]" ) ) ;
 if ( !isset ( $j->items ) or count ( $j->items ) == 0 ) exit ( 0 ) ; // Paranoia
 
 print "Getting their names...\n" ;
-$valid_name = array() ;
-$sql = "select term_text FROM wb_terms where term_type='label' and term_entity_type='item' and term_entity_id in (" . join(',',$j->items) . ")" ;
-if ( $max > 0 ) $sql .= " LIMIT $max" ;
-if(!$result = $db->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
-while($o = $result->fetch_object()){
-	$name = extractName ( $o->term_text ) ;
-	if ( $name == '' ) continue ;
-	if ( isset($valid_name[$name]) ) $valid_name[$name]++ ;
-	else $valid_name[$name] = 1 ;
-}
 
+$valid_name = array() ;
+while ( count ( $j->items ) > 0 ) {
+	$i2 = array() ;
+	while ( count($j->items) > 0 and count($i2) < 10000 ) $i2[] = array_pop ( $j->items ) ;
+	$sql = "select term_text FROM wb_terms where term_type='label' and term_entity_type='item' and term_entity_id in (" . join(',',$i2) . ")" ;
+	if ( $max > 0 ) $sql .= " LIMIT $max" ;
+	if(!$result = $db->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
+	while($o = $result->fetch_object()){
+		$name = extractName ( $o->term_text ) ;
+		if ( $name == '' ) continue ;
+		if ( isset($valid_name[$name]) ) $valid_name[$name]++ ;
+		else $valid_name[$name] = 1 ;
+	}
+}
 
 print "Checking new names...\n" ;
 $to_add = array() ;

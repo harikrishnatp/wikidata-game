@@ -1016,6 +1016,9 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	mysql_table : 'potential_people' ,
 	loadingMessage : 'Looking for random item that could be a person...' ,
 	buttons : ['person','dunno','no_person'] ,
+	person_marker : {
+		en : [ /(\b)(he|she|born|died|who|actor|actress)(\b)/gi ]
+	} ,
 
 	getPageStructure : function ( data ) {
 		var self = this ;
@@ -1035,6 +1038,15 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 		var self = this ;
 		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
 			self.getAndShow ( false ) ;
+			$('div.site_preview_text').each ( function () {
+				var o = $(this) ;
+				var lang = o.attr('lang') ;
+				var t = o.html() ;
+				$.each ( (self.person_marker[lang]||[]) , function ( k , v ) {
+					t = t.replace ( v , "$1<span class='highlight'>\$2</span>$3" ) ;
+				} ) ;
+				o.html ( t ) ;
+			} ) ;
 		} } ) ;
 	} ,
 	addButtonTriggers : function ( data ) {

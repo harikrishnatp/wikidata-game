@@ -843,21 +843,21 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue)(?: (?:uno?|una|el|lo|la))?)(\s)/gi ] ,
-		fr : [ /(\s)(il|elle|(?:est|fut)(?: (?:un|une|le|la|l'un|l'une))?|son|sa)(\s)/gi ] ,
+		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: (?:un|une|le|la|l'un|l'une))?|son|sa)(\s)/gi ] ,
 		gl : [ /(\s)(el|ela|(?:é|foi)(?: (?:un|unha|o|a))?)(\s)/gi ] ,
 		it : [ /(\s)(lui|lei|è(?: stato(?: un| il)?| stata(?: una| la)?)?)(\s)/gi ,
 		       /(\s)(è(?: stata)? un'a)()/gi ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
-		pt : [ /(\s)(ele|ela|(?:é|foi)(?: (?:um|uma|o|a))?)(\s)/gi , // pronouns
-		       /([^\s]{3,})(ac[oa]|an[oa]|asc[oa]|átic[oa]|eir[oa]|enh[oa]|ês|esa|eu|eia|in[oa]|ola?)([\s.,:;])/gi , // demonym terminations
-		       /([^\s]{3,})(ora?|ári[oa]|ad[oa]|ic[oa]|log[oa])([\s.,:;])/gi ] , // profession terminations
+		pt : [ /(\s)(ele|ela|(?:é|foi) (?:um|uma|o|a|filh[oa]))(\s)/gi , // pronouns
+		       /(\s)([^\s]{3,}(?:ac[oa]|an[oa]|asc[oa]|enh[oa]|ês|ina|ola))([\s.,:;])/gi , // demonym terminations
+		       /(\s)([^\s]{3,}(?:ora?|ári[oa]|log[oa]))([\s.,:;])/gi ] , // profession terminations
 		ro : [ /(\s)(el|ea|(?:este|a fost)(?: (?:un|o))?)(\s)/gi ] ,
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
-		       /()(ский|ская)(\s)/gi ] ,
+		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,
 		sv : [ /(\s)(han|hon|henne|honom)(\s)/gi ] ,
 		uk : [ /(\s)(він|вона|син|дочка|племінник|племінниця)(\s)/gi ,
-		       /()(ський|ська)(\s)/gi ]
+		       /(\s)([^\s]+(?:ський|ська))(\s)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {

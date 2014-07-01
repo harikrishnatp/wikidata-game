@@ -844,7 +844,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue|era)(?: uno?| una| el| lo| la)?(?: hij[oa])?)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:és|ora?|an[oa])|española?)([\s.,:;])/g ] ,
-		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: une?| le| la)?|son|sa)(\s)/gi ,
+		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: un(?: homme)?| une(?: femme)| le| la)?|son|sa)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}aise?)([\s.,:;])/g ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ] ,
 		gl : [ /(\s)(el|ela|(?:é|foi|era)(?: un| unha| o| a)?)(\s)/gi,

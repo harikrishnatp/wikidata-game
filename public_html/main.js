@@ -843,17 +843,19 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue)(?: uno?| una| el| lo| la)?(?: hij[oa])?)(\s)/gi ,
-		       /(\s)([^\s]{3,}(?:és|ora?|an[oa]))([\s.,:;])/gi ] ,
-		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: un| une| le| la| l'un| l'une)?|son|sa)(\s)/gi ] ,
-		gl : [ /(\s)(el|ela|(?:é|foi)(?: un| unha| o| a)?)(\s)/gi ] ,
+		       /(\s)([^\sA-Z]{3,}(?:és|ora?|an[oa])|española?)([\s.,:;])/g ] ,
+		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: un| une| le| la| l'un| l'une)?|son|sa)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}aise?)(\s)/g ] ,
+		gl : [ /(\s)(el|ela|(?:é|foi)(?: un| unha| o| a)?|galeg[oa])(\s)/gi ] ,
 		it : [ /(\s)(lui|lei|è(?: stat[oa])?(?: un| il| una| la))(\s)/gi ,
-		       /(\s)(è(?: stata)? un'a)()/gi ] ,
+		       /(\s)(è(?: stata)? un'a)()/gi , 
+		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)(\s)/g ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
 		pt : [ /(\s)(ele|ela|(?:é|foi) (?:um|uma|o|a|filh[oa]))(\s)/gi , // pronouns
-		       /(\s)([^\s]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/gi , // demonym terminations
-		       /(\s)([^\s]{3,}(?:ora?|log[oa]))([\s.,:;])/gi ] , // profession terminations
-		ro : [ /(\s)(el|ea|(?:este|a fost)(?: un(?: om)?| o)?)(\s)/gi ] ,
+		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonym terminations
+		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // profession terminations
+		ro : [ /(\s)(el|ea|(?:este|a fost)(?: un(?: om)?| o)?|română?)(\s)/gi ] ,
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
 		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,
 		sv : [ /(\s)(han|hon|henne|honom)(\s)/gi ] ,

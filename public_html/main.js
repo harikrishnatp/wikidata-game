@@ -858,7 +858,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonym terminations
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // profession terminations
 		ro : [ /(\s)(el|ea|(?:este|a fost)(?: un(?:ul|a| om)?| o)?)(\s)/gi,
-		       /(\s)(română?)([\s.,:;])/g ] ,
+		       /(\s)(român|româncă)([\s.,:;])/g ] ,
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
 		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,
 		sv : [ /(\s)(han|hon|henne|honom)(\s)/gi ] ,

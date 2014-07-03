@@ -41,6 +41,7 @@ var wdgame = {
 	settings : {
 		whitelist:'',
 		blacklist:'',
+		image_instance:'',
 		whitelist_exclusive:false ,
 		direct_delete:false
 	} ,
@@ -515,6 +516,11 @@ var wdgame = {
 			
 			if ( self.user_is_admin ) h += "<tr><th>Delete</th><td><label><input type='checkbox' id='direct_delete' "+(self.settings.direct_delete?'checked':'')+" /> Delete directly after merging</label></td></tr>" ;
 			
+			h += "<tr><th>Image instance</th><td><input type='text' id='image_instance' placeholder='5 for Q5=human etc.' value='" ;
+			h += (self.settings.image_instance||'') ;
+			h += "' /> <small>only suggest images for items with a link to Qxxx; this can slow down your game experience!</small></td></tr>" ;
+			
+			
 			h += "<tr><td style='text-align:center' colspan=2>" ;
 			h += "<button class='btn btn-success' id='save_settings'>Save</button> " ;
 			h += "<button class='btn btn-default' id='cancel'>Cancel</button>" ;
@@ -530,12 +536,15 @@ var wdgame = {
 				self.showMainScreen() ;
 			} ) ;
 			$('#save_settings').click ( function () {
-				$.each ( ['blacklist','whitelist'] , function ( k , v ) {
+				$.each ( ['blacklist','whitelist','image_instance'] , function ( k , v ) {
 					self.settings[v] = $('#'+v).val() ;
 				} ) ;
 				$.each ( ['whitelist_exclusive','direct_delete'] , function ( k , v ) {
 					self.settings[v] = $('#'+v).is(':checked') ? true : false ;
 				} ) ;
+
+				self.settings.image_instance = self.settings.image_instance.replace(/\D/g,'') ;
+
 				$.get ( self.api , {
 					action:'set_settings',
 					user:self.user_name ,

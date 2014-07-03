@@ -238,6 +238,8 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 	} else if ( $table == 'item_pairs' ) {
 		if ( !checkSettingLanguages($x->item1) ) return false ;
 		if ( !checkSettingLanguages($x->item2) ) return false ;
+	} else if ( $table == 'no_image' ) {
+		if ( isset($user_settings->image_instance) and $user_settings->image_instance != '' and !doesItemHaveLink($x->item,'Q'.$user_settings->image_instance) ) return false ;
 	} else {
 		if ( !checkSettingLanguages($x->item) ) return false ;
 	}

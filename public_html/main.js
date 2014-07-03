@@ -1100,7 +1100,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 wdgame.modes['no_date'] = $.extend ( true , {}, {
 
 //	debug:true,
-	name : 'No date' ,
+	name : 'Date' ,
 	mysql_table : 'people_no_date' ,
 	loadingMessage : 'Looking for a person item with no/missing dates...' ,
 	buttons : ['yes','dunno','no'] ,
@@ -1494,6 +1494,7 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 	mobile_bottom : 150 ,
 	hard_replace : {
 		'Q482980' : 'Q36180' ,
+		'Q19546' : '' , // Pope
 		'Q121594' : '' // Professor
 	} ,
 
@@ -1531,6 +1532,7 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 			var q = 'Q'+v ;
 			if ( typeof self.hard_replace[q] != 'undefined' ) q = self.hard_replace[q] ;
 			if ( q == '' ) return ;
+			if ( -1 != $.inArray ( q , occs ) ) return ;
 			occs.push ( q ) ;
 		} ) ;
 		wdgame.loadItemSummary ( {q:data.item , qs:occs , target:data.show?'#data':'#nope' , callback:function () {
@@ -1794,7 +1796,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 wdgame.modes['no_image'] = $.extend ( true , {}, {
 
 //	debug:true,
-	name : 'No image' ,
+	name : 'Image' ,
 	mysql_table : 'no_image' ,
 	loadingMessage : 'Looking for random item that could use an image...' ,
 	buttons : ['done','dunno'] ,
@@ -1902,18 +1904,28 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 					var id = data.id + '_' + k ;
 					$('#run_status').append ( "<div id='"+id+"'>Setting file as P"+p+" for Q"+data.item+"...</div>" ) ;
 					$('#'+div_id+' div.mediabuttons').html("<div><i>Adding...</i></div>") ;
-					$.getJSON ( wdgame.widar_api , {
-						action:'set_string',
-						id:'Q'+data.item,
-						prop:'P'+p,
-						text:image.replace(/_/g,' '),
-						botmode:1
-					} , function ( d ) {
-						self.did_set_file = true ;
-						$('#run_status div[id='+id+']').remove() ;
-						$('#'+div_id+' div.mediabuttons').html("<div><i>ADDED!</i></div>") ;
-					} ) ;
-//						alert ( o.attr('p') + " : " + image ) ;
+					
+					function setImageWidar () {
+						$.getJSON ( wdgame.widar_api , {
+							action:'set_string',
+							id:'Q'+data.item,
+							prop:'P'+p,
+							text:image.replace(/_/g,' '),
+							botmode:1
+						} , function ( d ) {
+							if ( d.error != 'OK' ) {
+								$('#'+div_id+' div.mediabuttons').html("Trying again...") ;
+								setImageWidar() ;
+								return ;
+							}
+							self.did_set_file = true ;
+							$('#run_status div[id='+id+']').remove() ;
+							$('#'+div_id+' div.mediabuttons').html("<div><i>ADDED!</i></div>") ;
+						} ) ;
+					}
+					
+					setImageWidar() ;
+					
 				} ) ;
 			} ) ;
 

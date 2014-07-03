@@ -14,6 +14,7 @@ $tables = array (
 	'item_pairs' => 'merge' ,
 	'potential_people' => 'person' ,
 	'potential_nationality' => 'nationality' ,
+	'potential_occupation' => 'occupation' ,
 	'people_no_date' => 'no_date' ,
 	'no_image' => 'no_image' ,
 	'potential_new_pages' => 'no_item' ,
@@ -111,6 +112,13 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	
 	if ( $table == 'potential_nationality' ) {
 		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P27') ) { // Check for nationality link
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+	}
+	
+	if ( $table == 'potential_occupation' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P106') or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for nationality link
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		}

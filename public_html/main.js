@@ -30,6 +30,7 @@ var wdgame = {
 		no_date : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Yin_and_Yang.svg/120px-Yin_and_Yang.svg.png' ,
 		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		no_item : '//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nuvola_Red_Plus.svg/120px-Nuvola_Red_Plus.svg.png' ,
+		occupation : '//upload.wikimedia.org/wikipedia/commons/thumb/f/fb/HSLegal.svg/120px-HSLegal.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -793,6 +794,10 @@ var wdgame_generic = {
 			table:self.mysql_table
 		} , function ( d ) {
 			data = d.data ;
+			if ( typeof data == 'undefined' ) { // Something's wrong
+				//console.log ( self , d ) ;
+				return ;
+			}
 //			data = { id:604155 , item:48632 } ; // TESTING
 			if ( typeof self.had_id[data.id] != 'undefined' ) return self.getAndShow ( show ) ;
 			self.had_id[data.id] = true ;
@@ -1460,6 +1465,142 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
 		$('#not_that_country').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
+ occupation
+*********************************************************************************************************************************************/
+
+wdgame.modes['occupation'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'Occupation' ,
+	mysql_table : 'potential_occupation' ,
+	loadingMessage : 'Looking for a person with no occupation...' ,
+	buttons : ['done','dunno','no_occ'] ,
+	mobile_bottom : 150 ,
+	hard_replace : {
+		'Q482980' : 'Q36180'
+	} ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This person has no occupation property. The game offers occupations linked from the Wikipedia articles. If the correct occupation is not offered, click \"not listed\" even if the occupation is in the article text.</div>" ;
+/*
+		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
+			h += "<div class='alert alert-warning fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
+			h += "</div>" ;
+		}
+*/
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div id='occupation'></div>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='done' class='btn btn-success'>Done</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='no_occ' class='btn btn-primary'>Not listed</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+//		$.cookie('occupation_warning', 'seen', { expires: 3650 });
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		var occs = [] ;
+		$.each ( data.occupation.split(',') , function ( k , v ) {
+			var q = 'Q'+v ;
+			if ( typeof self.hard_replace[q] != 'undefined' ) q = self.hard_replace[q] ;
+			occs.push ( q ) ;
+		} ) ;
+		wdgame.loadItemSummary ( {q:data.item , qs:occs , target:data.show?'#data':'#nope' , callback:function () {
+			if ( data.show ) {
+				self.occ_candidates = 0 ;
+				self.did_set_occ = false ;
+				var h = "<div class='btn-group' style='margin-bottom:10px'>" ;
+				$.each ( occs , function ( dummy , q ) {
+					h += "<button occ='" + q + "' class='btn btn-default btn-large btn-occ'>" ;
+					h += wdgame.wd.items[q].getLabel() ;
+					h += "</button>" ;
+					self.occ_candidates++ ;
+				} ) ;
+				h += "</div>" ;
+				$('#occupation').html ( h ) ;
+				
+				function setOcc ( o ) {
+					var q = o.attr('occ') ;
+					var p = 'P106' ;
+					var id = data.id + '_' + q ;
+					o.off('click');
+					$('#run_status').append ( "<div id='"+id+"'>Setting " + o.text() + " as occupation for Q"+data.item+"...</div>" ) ;
+					o.html("<div><i>Adding...</i></div>") ;
+					
+					function setOccWidar () {
+						$.getJSON ( wdgame.widar_api , {
+							action:'set_claims',
+							ids:'Q'+data.item,
+							prop:p,
+							target:q,
+							botmode:1
+						} , function ( d ) {
+							if ( d.error != 'OK' ) {
+								$('#run_status div[id='+id+']').html("Trying again...") ;
+								setOccWidar() ;
+								return ;
+							}
+							$('#run_status div[id='+id+']').remove() ;
+							o.html("<div><i>ADDED!</i></div>") ;
+						} ) ;
+					}
+					
+					setOccWidar() ;
+				}
+
+				$('#occupation button.btn-occ').click ( function () {
+					var o = $(this) ;
+//					if ( self.did_set_occ ) setTimeout ( function() { setOcc(o) } , 2000 ) ;
+//					else setOcc ( o ) ;
+					setOcc ( o ) ;
+					self.occ_candidates-- ;
+					self.did_set_occ = true ;
+					if ( self.occ_candidates == 0 ) $('#done').click() ;
+				} ) ;
+
+			}
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#done').click ( function () {
+			if ( !self.did_set_occ ) {
+				alert ( "No occupation was set!" ) ;
+				return ;
+			}
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'DONE') ;
+//			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#no_occ').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			self.setItemStatus(data,'NO') ;

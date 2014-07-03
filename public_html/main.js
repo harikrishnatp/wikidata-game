@@ -856,11 +856,12 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		cz : [ /(\s)(byla?)(\s)/gi ] ,
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
-		es : [ /(\s)(él|ella|(?:es|fue|era)(?: uno?| una| el| lo| la)?(?: hij[oa])?)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:és|ora?|an[oa])|española?)([\s.,:;])/g ] ,
-		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: un(?: homme)?| une(?: femme)| le| la)?|son|sa)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}aise?)([\s.,:;])/g ,
-		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ] ,
+		es : [ /(\s)(él|ella|(?:es|fue|era)(?: uno?| una| el| lo| la)?(?: hij[oa])?)(\s)/gi , // pronouns
+		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:és|an[oa])|española?)([\s.,:;])/ ] , // demonyms
+		fr : [ /(\s)(il|elle|(?:est|était|fut)(?: un(?: homme)?| une(?: femme)?| le| la)|son|sa|née?)(\s)/gi ,
+		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
+		       /(\s)([^\sA-Z]{3,}aise?)([\s.,:;])/g ] ,
 		gl : [ /(\s)(el|ela|(?:é|foi|era)(?: un| unha| o| a)?)(\s)/gi,
 		       /(\s)(galeg[oa])([\s.,:;])/g ] ,
 		it : [ /(\s)(lui|lei|è(?: stat[oa])?(?: un| il| una| la))(\s)/gi ,
@@ -868,9 +869,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
-		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:um|uma|o|a|filh[oa]))(\s)/gi , // pronouns
-		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonym terminations
-		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // profession terminations
+ 		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:um|uma|o|a|filh[oa]))(\s)/gi , // pronouns
+		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonyms
+		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // professions
 		ro : [ /(\s)(el|ea|(?:este|a fost)(?: un(?:ul|a| om)?| o)?)(\s)/gi,
 		       /(\s)(român|româncă)([\s.,:;])/g ] ,
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,

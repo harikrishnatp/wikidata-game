@@ -1883,9 +1883,14 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 			} , function ( d ) {
 				var ii ;
 				$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+					if ( typeof v == 'undefined' ) return ;
+					if ( typeof v.imageinfo == 'undefined' ) return ;
 					ii = v.imageinfo[0] ;
 				} ) ;
-				if ( typeof ii == 'undefined' ) return ; // Something's wrong
+				if ( typeof ii == 'undefined' ) { // Something's wrong
+					$('#'+div_id+' div.thumb_img').html ( "Problem with image" ) ;
+					return ;
+				}
 				var h = "" ;
 				h += "<a target='_blank' href='"+ii.descriptionurl+"'>" ;
 				h += "<img border=0 src='" + ii.thumburl + "' />" ;

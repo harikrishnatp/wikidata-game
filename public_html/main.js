@@ -856,24 +856,29 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		cz : [ /(\s)(byla?)(\s)/gi ] ,
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
-		es : [ /(\s)(él|ella|(?:es|fue|era)(?: uno?| una| el| lo| la)?(?: hij[oa])?)(\s)/gi , // pronouns
+		es : [ /(\s)(él|ella|(?:es|fue|era) (?:uno?|una|el|lo|la))(\s)/gi , // pronouns
+		       /(\s)(coñocid[oa]|nacid[oa]|hij[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|an[oa])|española?)([\s.,:;])/ ] , // demonyms
 		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|son|sa|née?)(\s)/gi ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
-		       /(\s)([^\sA-Z]{3,}aise?)([\s.,:;])/g ] ,
-		gl : [ /(\s)(el|ela|(?:é|foi|era)(?: un| unha| o| a)?)(\s)/gi,
+		       /(\s)([^\sA-Z]{3,}(?:[ao]ise?|aine?|eur|euse))([\s.,:;])/g ] ,
+		gl : [ /(\s)(el|ela|(?:é|foi|era) (?:o|a|un|unha))(\s)/gi ,
+		       /(\s)(coñecid[oa]|na(?:ci)?d[oa]|fill[oa])(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
 		       /(\s)(galeg[oa])([\s.,:;])/g ] ,
-		it : [ /(\s)(lui|lei|è(?: stat[oa])?(?: un[oa]?| il| la))(\s)/gi ,
-		       /(\s)(è(?: stata)? un'a)()/gi , 
+		it : [ /(\s)(lui|lei|(?:era|fu|è(?: stat[oa])?) (?:un[oa]?|il|la))(\s)/gi ,
+		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
+		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
- 		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:um|uma|o|a|filh[oa]))(\s)/gi , // pronouns
+ 		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:o|a|uma?))(\s)/gi , // pronouns
+		       /(\s)(conhecid[oa]|nascid[oa]|filh[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonyms
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // professions
-		ro : [ /(\s)(el|ea|(?:este|a fost)(?: un(?:ul|a| om)?| o)?)(\s)/gi,
-		       /(\s)(român|româncă)([\s.,:;])/g ] ,
+		ro : [ /(\s)(el|ea|(?:este|a fost) (?:un(?:ul|a| om)?|o))(\s)/gi,
+		       /(\s)(român|româncă|[^\sA-Z]{3,}ă)([\s.,:;])/g ] ,
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
 		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,
 		sv : [ /(\s)(han|hon|henne|honom)(\s)/gi ] ,

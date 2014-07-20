@@ -159,6 +159,10 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 			$sql = "UPDATE item_pairs SET status='DIS' WHERE id=" . $x->id ;
 			if(!$result = $db->query($sql)) die('8 There was an error running the query [' . $db->error . ']');
 			return false ;
+		} else if ( doesItemHaveLink($x->item1,'Q1077333') or doesItemHaveLink($x->item2,'Q1077333') ) { // Whitelist "administrative territorial entity of Thailand"
+			$sql = "UPDATE item_pairs SET status='WHITE' WHERE id=" . $x->id ;
+			if(!$result = $db->query($sql)) die('9 There was an error running the query [' . $db->error . ']');
+			return false ;
 		}
 		
 		if ( doesItemHaveLink($x->item1,'Q'.$x->item2) or doesItemHaveLink($x->item2,'Q'.$x->item1) ) { // Items link to each other

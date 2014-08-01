@@ -1957,6 +1957,13 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 	getPageStructure : function ( data ) {
 		var self = this ;
 		var h = '' ;
+
+		if ( typeof $.cookie('image_warning') == 'undefined' ) {
+			h += "<div class='alert alert-danger fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<b>Please be careful!</b>. Pick only images that show the item subject. Only add more than one image if it is really necessary!" ;
+			h += "</div>" ;
+		}
 		h += "<div>This item has no image, but its Wikipedia articles do. There may also be suitable audio and video files. " ;
 		h += "Pick an item or file only if it is appropriate and specific for the item (e.g., a picture <i>of</i> an artist, not one <i>by</i> the artist)! " ;
 		h += "Click \"No more images\" if there are no more files to add.</div>" ;
@@ -1968,6 +1975,10 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+		$.cookie('image_warning', 'seen', { expires: 3650 });
 	} ,
 	showSections : function ( data ) {
 		var self = this ;

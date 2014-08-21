@@ -1679,7 +1679,9 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 	showSections : function ( data ) {
 		var self = this ;
 		var summary_loaded = 0 ;
-		
+
+/*		
+		// Was RfD count check. Not needed anymore since redirects are possible.
 		if ( data.show ) {
 			$.get ( '/bene/rfddone/open.dat' , function ( d ) {
 				self.pending = d*1 ;
@@ -1699,6 +1701,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 				}
 			} ) ;
 		}
+*/
 		
 		function summaryLoaded () {
 			summary_loaded++ ;
@@ -1746,57 +1749,37 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 				return ;
 			}
 
+/*
 			if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
 				$('#run_status div[id='+data.id+']').html ( "Directly deleting Q"+data.item2 ) ;
 			} else {
 				$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
 			}
-			var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
-			
-			function nukeIt () {
-				if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
-				
-					// Delete item directly
-					$.getJSON ( wdgame.widar_api , {
-						action:'delete',
-						reason:reason,
-						page:'Q'+data.item2,
-						botmode:1
-					} , function ( d2 ) {
-						if ( d2.error != 'OK' ) {
-							$('#run_status div[id='+data.id+']').html ( "DELETION FAILED:<br/>"+d2.error+"<br/>Not trying again." ) ;
-							return ;
-						}
-						self.setItemStatus(data,'SAME') ;
-					} ) ;
-					
-				
-				} else {
+*/			
 
-					var text = "{{rfd links|Q"+data.item2+"|Merged with [[Q"+data.item1+"]], via The Game}}" ;
-					text += "\n\nMerged with [[Q"+data.item1+"]], via The Game  --~~~~\n" ;
-			
-					// Request deletion
-					$.getJSON ( wdgame.widar_api , {
-						action:'append',
-						page:'Wikidata:Requests for deletions',
-						header:'[[Q'+data.item2+']]',
-						summary:reason,
-						text:text,
-						section:'new',
-						botmode:1
-					} , function ( d2 ) {
-						if ( d2.error != 'OK' ) {
-							$('#run_status div[id='+data.id+']').html ( "DELETION REQUEST FAILED:<br/>"+d2.error+"<br/>Re-trying..." ) ;
-							nukeIt() ; // Again...
-							return ;
-						}
-						self.setItemStatus(data,'SAME') ;
-					} ) ;
-				}
-			}
-			
-			nukeIt() ;
+
+			$('#run_status div[id='+data.id+']').html ( "Redirecting Q"+data.item1+" to Q"+data.item2 ) ;
+			var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
+
+
+//			setTimeout ( function () {
+				var params = {
+					action:'create_redirect',
+					from:'Q'+data.item2,
+					to:'Q'+data.item1,
+					botmode:1
+				} ;
+//				console.log ( params ) ;
+				$.getJSON ( wdgame.widar_api , params , function ( d2 ) {
+//					console.log ( d2 ) ;
+					if ( d2.error != 'OK' ) {
+						$('#run_status div[id='+data.id+']').html ( "REDIRECT FAILED:<br/>"+d2.error+"<br/>Not trying again." ) ;
+						return ;
+					}
+					self.setItemStatus(data,'SAME') ;
+				} ) ;
+
+//			} , 2000 ) ;
 			
 		} ) ;
 		wdgame.showNextScreen() ;

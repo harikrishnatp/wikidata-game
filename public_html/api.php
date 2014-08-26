@@ -27,6 +27,7 @@ $dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
 $action = get_request ( 'action' , '' ) ;
 $user = $db->real_escape_string ( trim ( get_request ( 'user' , '' ) ) ) ;
 $user_settings = array() ;
+$item = intval( get_request ( 'item' , 0 ) ) ;
 
 $out = array ( 'status' => 'OK' ) ;
 
@@ -340,6 +341,22 @@ if ( $action == 'get_candidate' ) {
 		if ( !specialAdditionalData ( $table , $x ) ) continue ;
 		break ;
 	}
+
+} else if ( $action == 'get_potential_occupations' ) {
+
+        if ( $item ) {
+                $sql = "SELECT occupation FROM potential_occupation WHERE status IS NULL AND item = $item LIMIT 1";
+                $result = $db->query( $sql );
+                if ( !$result ) die( '11 There was an error running the query [' . $db->error . '] '.$sql );
+                $x = $result->fetch_array();
+                if ( $x ) {
+                        $out['data'] = "$x[0]";
+                } else {
+                        $out['data'] = false;
+                }
+        } else {
+                $out['status'] = 'Invalid input';
+        }
 
 } else if ( $action == 'get_settings' ) {
 

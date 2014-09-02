@@ -860,7 +860,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñocid[oa]|nacid[oa]|hij[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|an[oa])|española?)([\s.,:;])/ ] , // demonyms
-		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|son|sa|née?)(\s)/gi ,
+		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|née?)(\s)/gi ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]ise?|aine?|eur|euse))([\s.,:;])/g ] ,
 		gl : [ /(\s)(el|ela|(?:é|foi|era) (?:o|a|un|unha))(\s)/gi ,

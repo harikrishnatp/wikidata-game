@@ -259,7 +259,7 @@ var wdgame = {
 				h += "<div class='item_label'>" ;
 				if ( typeof params.highlight_label != 'undefined' && params.highlight_label == k ) h += "<b>" + k + "</b>" ;
 				else h += k ;
-				// h += " (" + labels[k] + "&times;)" ; // Not a "real" count, but weighted
+				// h += " (" + labels[k] + "×)" ; // Not a "real" count, but weighted
 				h += "</div>" ;
 			} ) ;
 			h += "</div>" ; // Title
@@ -576,7 +576,7 @@ var wdgame = {
 					h += "<td>" + v.timestamp.replace(/^(....)(..)(..)(..)(..)(..)/,'$1-$2-$3 $4:$5:$6') + "</td>" ;
 					h += "<td>" + v.mode + "</td>" ;
 					if ( v.mode == 'merge' ) {
-						h += "<td>" + qlink(v.item1) + "&Rarr;" + qlink(v.item2) + "</td>" ;
+						h += "<td>" + qlink(v.item1) + "↠" + qlink(v.item2) + "</td>" ;
 					} else {
 						h += "<td>" + qlink(v.item) + "</td>" ;
 					}
@@ -853,7 +853,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
-		cz : [ /(\s)(byla?)(\s)/gi ] ,
+		cz : [ /(\s)(byla?|[^\s]+[cs]k[áý])(\s)/gi ] ,
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue|era) (?:uno?|una|el|lo|la))(\s)/gi , // pronouns
@@ -1053,7 +1053,15 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random item that could be a person...' ,
 	buttons : ['person','dunno','no_person'] ,
 	person_marker : {
-		en : [ /(\b)(he|she|born|died|who|actor|actress)(\b)/gi ]
+		cs : [ /(\b)(básník|fotbalistk?a|hokejistk?a|kněz|novinář(?:ka)?|politi(?:k|čka)|publicistk?a|řiditel(?:ka)?|spisovatel(?:ka)?|učitel(?:ka)?)(\b)/gi ] ,
+		de : [ /(\b)((?:fußball|schau)spieler(?:in)?)(\b)/gi ] ,
+		en : [ /(\b)(he|him|she|her|born|died|who)(\b)/gi , // BASIC
+		       /(\b)(founder|journalist|judge|lawyer|nurse|officer|politician)(\b)/gi , // MISCELLANEOUS
+		       /(\b)(scholar|teacher)(\b)/gi , // SCHOOL
+		       /(\b)(inventor|scientist)(\b)/gi , // SCIENCE
+		       /(\b)(athlete|boxer|fencer|footballer|(?:football |hockey )?player|referee|runner|tennist)(\b)/gi , // SPORTS
+		       /(\b)(actor|actress|author|architect|director|guitarist|musician|poet|producer|singer|violinist|writer)(\b)/gi ] , // ARTISTS
+		sk : [ /(\b)(básník|futbalistk?a|hokejistk?a|kňaz|novinár(?:ka)?|poetka|politi(?:k|čka)|publicistk?a|riaditeľ(?:ka)?|spisovateľ(?:ka)?|učiteľ(?:ka)?)(\b)/gi ] ,
 	} ,
 
 	getPageStructure : function ( data ) {
@@ -1132,10 +1140,10 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 
 		h += "<div class='btn-group'" + (!wdgame.is_horizontal?' style="margin-bottom:3px;"':'') + ">" ;
 		h += "<button id='birth' class='btn btn-info' title='Click here to edit birth date'>*</button>" ;
-		h += "<button id='swap' class='btn btn-default' title='Click here to swap birth and death date'>&hArr;</button>" ;
-		h += "<button id='death' class='btn btn-info' title='Click here to edit death date'>&dagger;</button>" ;
+		h += "<button id='swap' class='btn btn-default' title='Click here to swap birth and death date'>⇔</button>" ;
+		h += "<button id='death' class='btn btn-info' title='Click here to edit death date'>†</button>" ;
 		h += "</div>" ;
-		h += wdgame.is_horizontal ? ' &nbsp; ' : '<br/>' ;
+		h += wdgame.is_horizontal ? '   ' : '<br/>' ;
 		h += "<div class='btn-group'>" ;
 		h += "<button id='yes' class='btn btn-success'>Accept</button> " ;
 		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
@@ -1169,21 +1177,21 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 					$.each ( (wdgame.months[lang]||{}) , function ( name , num ) {
 						// Full name
 						var r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name+') (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1.&nbsp;\$2&nbsp;\$3</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1. \$2 \$3</span>" ) ;
 						r = new RegExp('\\b('+name+') (\\d{1,2})t{0,1}h{0,1}\\,{0,1} (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1&nbsp;\$2,&nbsp;\$3</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1 \$2, \$3</span>" ) ;
 						r = new RegExp('\\b(\\d{1,2}) de ('+name+') de (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1&nbsp;de&nbsp;\$2&nbsp;de&nbsp;\$3</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1 de \$2 de \$3</span>" ) ;
 						
 						// First three letters
 						r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name.substr(0,3)+') (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1.&nbsp;\$2&nbsp;\$3</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1. \$2 \$3</span>" ) ;
 						r = new RegExp('\\b('+name.substr(0,3)+') (\\d{1,2})\\,{0,1} (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1&nbsp;\$2,&nbsp;\$3</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1 \$2, \$3</span>" ) ;
 						
 						// Just month
 						r = new RegExp('\\b('+name+') (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' month='"+num+"' year='\$2'>\$1&nbsp;\$2</span>" ) ;
+						h = h.replace ( r , "<span class='highlight' month='"+num+"' year='\$2'>\$1 \$2</span>" ) ;
 					} ) ;
 					
 					for ( var num = 1 ; num <= 12 ; num++ ) {
@@ -1278,7 +1286,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 		var self = this ;
 		$('#'+which).unbind('click') ;
 		$('#'+which).click ( function () { self.dateButtonClick(which) } ) ;
-		var text = which=='birth'?'*':'&dagger;' ;
+		var text = which=='birth'?'*':'†' ;
 		text += ' ' ;
 		if ( self[which].status == 'empty' ) {
 			text += "<b>?</b>" ;
@@ -1415,7 +1423,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 
 		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
 			h += "<div class='alert alert-warning fade in'>" ;
-			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
 			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
 			h += "</div>" ;
 		}
@@ -1522,7 +1530,7 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 /*
 		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
 			h += "<div class='alert alert-warning fade in'>" ;
-			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
 			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
 			h += "</div>" ;
 		}
@@ -1657,7 +1665,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 		
 		if ( typeof $.cookie('merge_warning') == 'undefined' ) {
 			h += "<div class='alert alert-danger fade in'>" ;
-			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
 			h += "<b>Please be careful!</b> Merging two items is tough to revert, so please merge only if you are absolutely sure the two items refer to the exact same topic." ;
 			h += "</div>" ;
 		}
@@ -1944,7 +1952,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 
 		if ( typeof $.cookie('image_warning') == 'undefined' ) {
 			h += "<div class='alert alert-danger fade in'>" ;
-			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
 			h += "<b>Please be careful!</b>. Pick only images that show the item subject. Only add more than one image if it is really necessary!" ;
 			h += "</div>" ;
 		}

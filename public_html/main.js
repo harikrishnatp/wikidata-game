@@ -879,7 +879,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // professions
 		ro : [ /(\s)(el|ea|(?:este|a fost) (?:un(?:ul|a| om)?|o))(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
-		       /(\s)(român(?:că)?)([\s.,:;])/g , // demonyms
+		       /(\s)(român|românc?ă)([\s.,:;])/g , // demonyms
 		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] , // professions
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
 		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,

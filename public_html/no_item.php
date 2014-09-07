@@ -103,7 +103,7 @@ foreach ( $articles AS $a ) {
 	print "<div><a style='font-weight:bold' target='_blank' href='//$language.$project.org/wiki/" . urlencode(str_replace(' ','_',$a->page)) . "'>" . $a->page . "</a>" ;
 	print " | <a href='https://www.wikidata.org/w/index.php?search=" . urlencode($a->page) . "' target='_blank'>Search manually</a>" ;
 	print " | <a href='https://www.google.co.uk/?#q=" . urlencode($a->page) . "++site%3Awikidata.org' target='_blank'>Search Google</a>" ;
-	print " | <a href='https://www.wikidata.org/w/index.php?title=Special:NewItem&site=$site&page=" . urlencode($a->page) . "' target='_blank'>Create new item</a>" ;
+	print " | <a href='https://www.wikidata.org/w/index.php?title=Special:NewItem&site=$site&page=" . urlencode($a->page) . "&label=" . urlencode(preg_replace('/\s*\(.*$/','',$a->page)) . "' target='_blank'>Create new item</a>" ;
 	print "</div>" ;
 	
 	print getIntro ( $language , $project , $a->page , '#A8CFFF' ) ;

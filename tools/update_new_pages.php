@@ -28,6 +28,7 @@ foreach ( $sites AS $site => $con ) {
 	$dbwp = openDB ( $con[0] , $con[1] ) ;
 	$sql = "select page_title from page where page_namespace=0 AND page_touched<$now AND page_is_redirect=0" ;
 	if ( $site == 'enwiki' ) $sql .= " AND NOT EXISTS (SELECT * from pagelinks WHERE pl_from=page_id AND pl_namespace=4 AND pl_title='Soft_redirect')" ;
+	if ( $site == 'dewiki' ) $sql .= " AND NOT EXISTS (SELECT * from categorylinks WHERE cl_from=page_id AND cl_to='Wikipedia:Falschschreibung')" ;
 //	$sql .= " LIMIT 50000" ; // TESTING
 	if(!$result = $dbwp->query($sql)) die('1 There was an error running the query [' . $db->error . ']'.$sql);
 	while($o = $result->fetch_object()){

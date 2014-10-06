@@ -854,6 +854,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
 		cz : [ /(\s)(byla?|[^\s]+[cs]k[áý])(\s)/gi ] ,
+		da : [ /(\s)(han|ham|hun|henne)(\s)/gi ] ,
 		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue|era) (?:uno?|una|el|lo|la))(\s)/gi , // pronouns
@@ -872,6 +873,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
 		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
+		no : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
+		nb : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
+		nn : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
  		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:o|a|uma?))(\s)/gi , // pronouns
 		       /(\s)(conhecid[oa]|nascid[oa]|filh[oa])(\s)/gi ,

@@ -864,6 +864,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|née?)(\s)/gi ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]ise?|aine?|eur|euse))([\s.,:;])/g ] ,
+		fy : [ /(\s)(hy|him|hja|sy|har|syn)(\s)/gi ] ,
 		gl : [ /(\s)(el|ela|(?:é|foi|era) (?:o|a|un|unha))(\s)/gi ,
 		       /(\s)(coñecid[oa]|na(?:ci)?d[oa]|fill[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
@@ -872,7 +873,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
-		nl : [ /(\s)(hij|ze|zij|zijn|hem|haar)(\s)/gi ] ,
+		nl : [ /(\s)(hij|hem|zijn|zij|ze|haar)(\s)/gi ] ,
 		no : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
 		nb : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
 		nn : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
@@ -1065,6 +1066,18 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 		       /(\b)(inventor|scientist)(\b)/gi , // SCIENCE
 		       /(\b)(athlete|boxer|fencer|footballer|(?:football |hockey )?player|referee|runner|tennist)(\b)/gi , // SPORTS
 		       /(\b)(actor|actress|author|architect|director|guitarist|musician|poet|producer|singer|violinist|writer)(\b)/gi ] , // ARTISTS
+		fy : [ /(\b)(hy|him|sy|har|dy)(\b)/gi , // BASIS
+		       /(\b)(oprjochter|sjoernalist|rjochter|advokaat|ferpleger|ferpleechster|ferpleechkundige|agint|amtner|politikus)(\b)/gi , // FERSKILLENDE
+		       /(\b)(gelearde|learaar|dosint|learkrêft)(\b)/gi , // SKOALLE
+		       /(\b)(útfiner|wittenskipper)(\b)/gi , // WITTENSKIP
+		       /(\b)(atleet|sporter|sportman|sportfrou|bokser|skermer|fuotballer|(?:fuotbal|hockey)?spiler|skiedsrjochter|hurdrinner|tennisser)(\b)/gi , // SPORT
+		       /(\b)(akteur|aktrise|arsjitekt|regisseur|gitarist|muzikant|dichter|produsint|sjonger|sjongeres|sjongster|fioelist|skriuwer)(\b)/gi ] , // ARTYSTEN
+		nl : [ /(\b)(hij|hem|zij|haar|geboren|overleden|die)(\b)/gi , // BASIS
+		       /(\b)(oprichter|journalist|rechter|advocaat|verpleger|verpleegster|verpleegkundige|agent|ambtenaar|politicus)(\b)/gi , // DIVERSE
+		       /(\b)(geleerde|leraar|lerares|docent|leerkracht)(\b)/gi , // SCHOOL
+		       /(\b)(uitvinder|wetenschapper)(\b)/gi , // WETENSCHAP
+		       /(\b)(atleet|sporter|sportman|sportvrouw|boxer|schermer|voetbal|(?:voetbal|hockey)?speler|scheidsrechter|hardloper|tennisser)(\b)/gi , // SPORT
+		       /(\b)(acteur|actrice|architect|regisseur|gitarist|muzikant|dichter|producent|zanger|zangeres|violist|schrijver)(\b)/gi ] , // ARTIESTEN
 		sk : [ /(\b)(básník|futbalistk?a|hokejistk?a|kňaz|novinár(?:ka)?|poetka|politi(?:k|čka)|publicistk?a|riaditeľ(?:ka)?|spisovateľ(?:ka)?|učiteľ(?:ka)?)(\b)/gi ] ,
 	} ,
 
@@ -1456,6 +1469,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 			'France' : ['French'] ,
 			'Germany' : ['German','Deutsch','Deutsche'] ,
 			'Italy' : ['Italian'] ,
+			'Netherlands' : ['The Netherlands','Dutch','Netherlandish','Nederland','Nederlands'] ,
 			'Norway' : ['Norwegian'] ,
 			'Philippines' : ['Filipino','Philippine','Filipina'] ,
 			'Portugal' : ['Portuguese'] ,
@@ -1465,7 +1479,7 @@ wdgame.modes['nationality'] = $.extend ( true , {}, {
 			'Turkey' : ['Turkish'] ,
 			'Ukraine' : ['Ukrainian'] ,
 			'United Kingdom' : ['England','English','British','Scottish','UK'] ,
-			'United States of America' : ['U.S.','US','American','United States'] ,
+			'United States of America' : ['U.S.','US','U.S.A.','USA','American','United States'] ,
 			"People's Republic of China" : ['China','Chinese']
 		}
 		var qn = 'Q'+data.nationality ;

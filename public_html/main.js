@@ -514,7 +514,7 @@ var wdgame = {
 			h += "<tr><th>Prefer languages</th><td><input type='text' class='span3' id='whitelist' value='" + self.settings.whitelist + "' title='"+hint+"' placeholder='"+hint+"' /><br/>" ;
 			h += "<label><input type='checkbox' id='whitelist_exclusive' "+(self.settings.whitelist_exclusive?'checked':'')+"/> Only use these languages</label> <small>(This can slow down your game experience!)</small></td></tr>" ;
 			
-			if ( self.user_is_admin ) h += "<tr><th>Delete</th><td><label><input type='checkbox' id='direct_delete' "+(self.settings.direct_delete?'checked':'')+" /> Delete directly after merging</label></td></tr>" ;
+		//	if ( self.user_is_admin ) h += "<tr><th>Delete</th><td><label><input type='checkbox' id='direct_delete' "+(self.settings.direct_delete?'checked':'')+" /> Delete directly after merging</label></td></tr>" ;
 			
 			h += "<tr><th>Image instance</th><td><input type='text' id='image_instance' placeholder='5 for Q5=human etc.' value='" ;
 			h += (self.settings.image_instance||'') ;

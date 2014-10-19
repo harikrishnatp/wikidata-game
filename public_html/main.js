@@ -1536,9 +1536,10 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 	buttons : ['done','dunno','no_occ'] ,
 	mobile_bottom : 150 ,
 	hard_replace : {
-		'Q482980' : 'Q36180' ,
+		'Q482980' : 'Q36180' , // Writer
 		'Q19546' : '' , // Pope
-		'Q121594' : '' // Professor
+		'Q121594' : '' , // Professor
+		'Q216541' : 'Q378622' // Racing driver
 	} ,
 
 	getPageStructure : function ( data ) {

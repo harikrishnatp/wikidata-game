@@ -869,6 +869,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecid[oa]|na(?:ci)?d[oa]|fill[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
 		       /(\s)(galeg[oa])([\s.,:;])/g ] ,
+		is : [ /(\b)(fædd|fæddur)(\b)/gi ,
+		       /(\b)(\w+(?:son|dóttir))(\b)/gi ] ,
 		it : [ /(\s)(lui|lei|(?:era|fu|è(?: stat[oa])?) (?:un[oa]?|il|la))(\s)/gi ,
 		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
@@ -1072,6 +1074,8 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 		       /(\b)(útfiner|wittenskipper)(\b)/gi , // WITTENSKIP
 		       /(\b)(atleet|sporter|sportman|sportfrou|bokser|skermer|fuotballer|(?:fuotbal|hockey)?spiler|skiedsrjochter|hurdrinner|tennisser)(\b)/gi , // SPORT
 		       /(\b)(akteur|aktrise|arsjitekt|regisseur|gitarist|muzikant|dichter|produsint|sjonger|sjongeres|sjongster|fioelist|skriuwer)(\b)/gi ] , // ARTYSTEN
+		is : [ /(\b)(fædd|fæddur)(\b)/gi ,
+			   /(\b)(\w+(son|dóttir))(\b)/gi ] ,
 		nl : [ /(\b)(hij|hem|zij|haar|geboren|overleden|die)(\b)/gi , // BASIS
 		       /(\b)(oprichter|journalist|rechter|advocaat|verpleger|verpleegster|verpleegkundige|agent|ambtenaar|politicus)(\b)/gi , // DIVERSE
 		       /(\b)(geleerde|leraar|lerares|docent|leerkracht)(\b)/gi , // SCHOOL

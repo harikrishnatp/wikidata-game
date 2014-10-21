@@ -31,6 +31,7 @@ var wdgame = {
 		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		no_item : '//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nuvola_Red_Plus.svg/120px-Nuvola_Red_Plus.svg.png' ,
 		occupation : '//upload.wikimedia.org/wikipedia/commons/thumb/f/fb/HSLegal.svg/120px-HSLegal.svg.png' ,
+		commonscat : '//upload.wikimedia.org/wikipedia/commons/b/ba/Blueseed-concept-vessel-thumbnails.jpg' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -60,11 +61,29 @@ var wdgame = {
 	initGames : function () {
 		var self = this ;
 		// Start pre-caching
+		var table2key = {} ;
 		$.each ( self.modes , function ( k , v ) {
 			v.mode = k ; // So the object knows its key
 			v.data_cache = [] ;
 			v.init() ;
+			table2key[v.mysql_table] = k ;
 		} ) ;
+
+
+		$.get ( wdgame.api , {
+			user:self.user_name ,
+			action:'get_candidate' ,
+			table:'all'
+		} , function ( d ) {
+			console.log ( table2key ) ;
+			$.each ( d.data , function ( table , data ) {
+				var k = table2key[table] ;
+				console.log ( k , table ) ;
+				if ( typeof self.modes[k] == 'undefined' ) return ;
+				self.modes[k].processCandidatesFromAPI ( data , false ) ;
+			} ) ;
+		} , 'json' ) ;
+
 	} ,
 	
 	// Loading month names, including aliases, from ALL languages. Cool!
@@ -768,6 +787,21 @@ var wdgame_generic = {
 			$('#'+v).attr({disabled:'disabled'}) ;
 		} ) ;
 	} ,
+	
+	processCandidatesFromAPI : function ( d , show ) {
+		var self = this ;
+		var data = d.data ;
+		if ( typeof data == 'undefined' ) { // Something's wrong
+			//console.log ( self , d ) ;
+			return ;
+		}
+//			data = { id:604155 , item:48632 } ; // TESTING
+		if ( typeof self.had_id[data.id] != 'undefined' ) return self.getAndShow ( show ) ;
+		self.had_id[data.id] = true ;
+		data.show = show ;
+		if ( !show ) self.data_cache.push ( data ) ;
+		self.showItem ( data ) ;
+	} ,
 
 	getAndShow : function ( show ) {
 		var self = this ;
@@ -802,17 +836,7 @@ var wdgame_generic = {
 			action:'get_candidate' ,
 			table:self.mysql_table
 		} , function ( d ) {
-			data = d.data ;
-			if ( typeof data == 'undefined' ) { // Something's wrong
-				//console.log ( self , d ) ;
-				return ;
-			}
-//			data = { id:604155 , item:48632 } ; // TESTING
-			if ( typeof self.had_id[data.id] != 'undefined' ) return self.getAndShow ( show ) ;
-			self.had_id[data.id] = true ;
-			data.show = show ;
-			if ( !show ) self.data_cache.push ( data ) ;
-			self.showItem ( data ) ;
+			self.processCandidatesFromAPI ( d , show ) ;
 		} , 'json' ) ;
 	} ,
 
@@ -835,7 +859,7 @@ var wdgame_generic = {
 		
 		// Pre-cache one item, fill rest of cache with dummies
 		while ( self.data_cache.length + 1 < self.data_cache_size ) self.data_cache.push ( { id:0 } ) ;
-		self.getAndShow ( false ) ;
+//		self.getAndShow ( false ) ;
 	} ,
 	
 	the_end : true

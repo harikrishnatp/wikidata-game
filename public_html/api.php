@@ -5,8 +5,13 @@ set_time_limit ( 30 ) ; // Seconds
 
 require_once ( 'php/common.php' ) ;
 
+header("Connection: close");
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Content-type: application/json');
 //header('Content-type: text/plain'); // FOR TESTING
+
+$start_time = microtime(true) ;
 
 // K=>V is table_name => mode_name
 $tables = array (
@@ -18,11 +23,12 @@ $tables = array (
 	'people_no_date' => 'no_date' ,
 	'no_image' => 'no_image' ,
 	'potential_new_pages' => 'no_item' ,
+	'potential_commonscat' => 'commonscat' ,
 	'potential_disambig' => 'disambig'
 ) ;
 
 
-$db = openToolDB ( 'merge_candidates' , 'p:tools-db' ) ;
+$db = openToolDB ( 'merge_candidates' , 'p:tools-db' ) ; # p::tools-db for persistent connection
 $dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
 $action = get_request ( 'action' , '' ) ;
 $user = $db->real_escape_string ( trim ( get_request ( 'user' , '' ) ) ) ;
@@ -301,6 +307,44 @@ function specialAdditionalData ( $table , $x ) {
 	return true ;
 }
 
+function getCandidatesFromTable ( $table ) {
+	global $db , $tables ;
+	$ret = false ;
+	$max_attempts = 150 ;
+	$cache = array() ;
+	$cache_size = 10 ;
+	$cnt = 0 ;
+	while ( isset ( $tables[$table] ) ) { // Pre-defined table names only, no need to escape
+		$cnt++ ;
+//		if ( $cnt > $max_attempts ) break ;
+		while ( count ( $cache ) == 0 ) {
+			$r = rand() / getrandmax() ;
+			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r LIMIT $cache_size" ; // ORDER BY random 
+			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
+			while($o = $result->fetch_object()) {
+				if ( isset($o->status) ) continue ;
+				$cache[] = $o ;
+			}
+			shuffle ( $cache ) ; // Because I can!
+		}
+		foreach ( $cache AS $k => $v ) {
+			if ( !checkUserConditions ( $table , $v ) ) continue ;
+			if ( !checkSpecialConditions ( $table , $v ) ) continue ;
+			if ( !specialAdditionalData ( $table , $v ) ) continue ;
+			$ret = $v ;
+			break ;
+		}
+/*		
+		$x = array_pop ( $cache ) ;
+		if ( !checkSpecialConditions ( $table , $x ) ) continue ;
+		if ( !checkUserConditions ( $table , $x ) ) continue ;
+		$ret = $x ;
+		if ( !specialAdditionalData ( $table , $x ) ) continue ;
+*/
+		if ( $ret !== false ) break ;
+	}
+	return $ret ;
+}
 
 
 /********************************************************************************************************************************************
@@ -309,37 +353,21 @@ function specialAdditionalData ( $table , $x ) {
 
 if ( $action == 'get_candidate' ) {
 
-	$max_attempts = 200 ;
 
 	$uid = getUserID($user) ;
 //	$out['log'][] = "$user => $uid" ;
 
-	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
-	$cache = array() ;
-	$qmode = ( $table != 'no_image' ) ? 1 : 2 ;
-	$cache_size = 20 ;
-	$cnt = 0 ;
-	while ( isset ( $tables[$table] ) ) {
-		$cnt++ ;
-		if ( $cnt > $max_attempts ) break ;
-		while ( count ( $cache ) == 0 ) {
-			$r = rand() / getrandmax() ;
-			if ( $qmode == 1 ) $sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random LIMIT $cache_size" ;
-			else $sql = "SELECT * FROM no_image WHERE  random >= $r order by random limit 10" ;
-//			else $sql = "select * from no_image where status IS NULL AND id>=rand()*(select max(id) from no_image) order by id limit $cache_size" ;
-			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
-			while($o = $result->fetch_object()) {
-				if ( isset($o->status) ) continue ;
-				$cache[] = $o ;
-			}
-			shuffle ( $cache ) ; // Because I can!
+//	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
+	$table = get_request ( 'table' , '' ) ;
+	if ( $table == 'all' ) {
+		$tk = array ( 'potential_people' , 'potential_nationality' , 'potential_occupation' , 'people_no_date' , 'potential_commonscat' ) ;
+	// EXPENSIVE:  'no_image' , 'item_pairs', 'genderless_people'  , 'potential_disambig' ) ;
+
+		foreach ( $tk AS $table ) {
+			$out['data'][$table] = getCandidatesFromTable ( $table ) ;
 		}
-		$x = array_pop ( $cache ) ;
-		if ( !checkSpecialConditions ( $table , $x ) ) continue ;
-		if ( !checkUserConditions ( $table , $x ) ) continue ;
-		$out['data'] = $x ;
-		if ( !specialAdditionalData ( $table , $x ) ) continue ;
-		break ;
+	} else {
+		$out['data'] = getCandidatesFromTable ( $table ) ;
 	}
 
 } else if ( $action == 'get_potential_occupations' ) {
@@ -350,7 +378,7 @@ if ( $action == 'get_candidate' ) {
                 if ( !$result ) die( '11 There was an error running the query [' . $db->error . '] '.$sql );
                 $x = $result->fetch_array();
                 if ( $x ) {
-                        $out['data'] = "$x[0]";
+                        $out['data'] = $x[0];
                 } else {
                         $out['data'] = false;
                 }
@@ -452,6 +480,7 @@ if ( $action == 'get_candidate' ) {
 	$out['status'] = "Unknown action $action" ;
 }
 
+$out['elapsed'] = microtime(true) - $start_time ;
 print json_encode ( $out ) ;
 
 ?>

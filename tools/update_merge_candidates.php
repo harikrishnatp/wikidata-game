@@ -6,7 +6,7 @@ ini_set('display_errors', 'On');
 require_once ( '../public_html/php/common.php' ) ;
 
 $min_label_length = 4 ;
-$max_num_dupes = 4 ;
+$max_num_dupes = 5 ;
 
 $db = openDB ( 'wikidata' , 'wikidata' ) ;
 $dbu = openToolDB ( 'merge_candidates' ) ;
@@ -18,11 +18,15 @@ while( $line = fgets( $f ) ) {
 	list ( $label , $all_items ) = explode ( "\t" , $line ) ;
 	if ( strlen ( $label ) < $min_label_length or $label == 'null' ) continue ;
 	if ( preg_match ( '/^.{0,1}\d+$/' , $label ) ) continue ; // Number-ish
-	$all_items = explode ( '|' , $all_items ) ;
+	$all_items = explode ( '|' , trim($all_items) ) ;
+	
+	while ( count($all_items) > 0 and trim($all_items[count($all_items)-1]) == '' ) array_pop ( $all_items ) ;
+	
+	if ( count ( $all_items ) == 0 ) continue ;
 	
 	$sql = "select DISTINCT epp_entity_id from wb_entity_per_page,pagelinks WHERE epp_entity_id IN (" . implode(',',$all_items) . ") AND epp_page_id=pl_from AND pl_namespace=0 AND pl_title IN ($wp_types)" ;
 //	print "$sql\n" ;
-	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	if(!$result = $db->query($sql)) die('#1: There was an error running the query [' . $db->error . ']'."\n$sql\n\n");
 	$bad = array() ;
 	while($o = $result->fetch_object()){
 		$bad[$o->epp_entity_id] = 1 ;

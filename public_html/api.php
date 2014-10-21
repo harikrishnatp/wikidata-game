@@ -243,8 +243,8 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 	
 	if ( $table == 'potential_new_pages' ) {
 		preg_match('/^(.+)wik[a-z]+$/',$x->site,$l) ;
-		if ( in_array ( $l[1] , $whitelist ) ) return true ;
-		if ( !in_array ( $l[1] , $blacklist ) ) return true ;
+		if ( in_array ( $l[1] , $user_settings->whitelist ) ) return true ;
+		if ( !in_array ( $l[1] , $user_settings->blacklist ) ) return true ;
 		return false ;
 	} else if ( $table == 'item_pairs' ) {
 		if ( !checkSettingLanguages($x->item1) ) return false ;
@@ -312,14 +312,14 @@ function getCandidatesFromTable ( $table ) {
 	$ret = false ;
 	$max_attempts = 150 ;
 	$cache = array() ;
-	$cache_size = 10 ;
+	$cache_size = 100 ;
 	$cnt = 0 ;
 	while ( isset ( $tables[$table] ) ) { // Pre-defined table names only, no need to escape
 		$cnt++ ;
 //		if ( $cnt > $max_attempts ) break ;
 		while ( count ( $cache ) == 0 ) {
 			$r = rand() / getrandmax() ;
-			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r LIMIT $cache_size" ; // ORDER BY random 
+			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random  LIMIT $cache_size" ; // 
 			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 			while($o = $result->fetch_object()) {
 				if ( isset($o->status) ) continue ;
@@ -342,6 +342,7 @@ function getCandidatesFromTable ( $table ) {
 		if ( !specialAdditionalData ( $table , $x ) ) continue ;
 */
 		if ( $ret !== false ) break ;
+		break ;
 	}
 	return $ret ;
 }
@@ -361,7 +362,8 @@ if ( $action == 'get_candidate' ) {
 	$table = get_request ( 'table' , '' ) ;
 	if ( $table == 'all' ) {
 		$tk = array ( 'potential_people' , 'potential_nationality' , 'potential_occupation' , 'people_no_date' , 'potential_commonscat' ) ;
-	// EXPENSIVE:  'no_image' , 'item_pairs', 'genderless_people'  , 'potential_disambig' ) ;
+	// EXPENSIVE:  'no_image' , 'item_pairs', 'genderless_people'  ,  ) ;
+	// DONE : 'potential_disambig'
 
 		foreach ( $tk AS $table ) {
 			$out['data'][$table] = getCandidatesFromTable ( $table ) ;

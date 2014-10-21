@@ -854,9 +854,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
 		cz : [ /(\s)(byla?|[^\s]+[cs]k[áý])(\s)/gi ] ,
-		da : [ /(\s)(han|ham|hun|henne)(\s)/gi ] ,
-		de : [ /(\s)(er|sie|sein|seines|ihr|ihres)(\s)/gi ] ,
-		en : [ /(\s)(he|him|his|she|her)(\s)/gi ] ,
+		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue|era) (?:uno?|una|el|lo|la))(\s)/gi , // pronouns
 		       /(\s)(coñocid[oa]|nacid[oa]|hij[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
@@ -864,7 +862,6 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|née?)(\s)/gi ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]ise?|aine?|eur|euse))([\s.,:;])/g ] ,
-		fy : [ /(\s)(hy|him|hja|sy|har|syn)(\s)/gi ] ,
 		gl : [ /(\s)(el|ela|(?:é|foi|era) (?:o|a|un|unha))(\s)/gi ,
 		       /(\s)(coñecid[oa]|na(?:ci)?d[oa]|fill[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
@@ -875,10 +872,6 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
-		nl : [ /(\s)(hij|hem|zijn|zij|ze|haar)(\s)/gi ] ,
-		no : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
-		nb : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
-		nn : [ /(\s)(han|hun|ham|henne|ho|hu)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
  		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:o|a|uma?))(\s)/gi , // pronouns
 		       /(\s)(conhecid[oa]|nascid[oa]|filh[oa])(\s)/gi ,
@@ -890,9 +883,30 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] , // professions
 		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
 		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,
-		sv : [ /(\s)(han|hon|henne|honom)(\s)/gi ] ,
 		uk : [ /(\s)(він|вона|син|дочка|племінник|племінниця)(\s)/gi ,
 		       /(\s)([^\s]+(?:ський|ська))(\s)/gi ]
+	} ,
+	gender_male_marker : {
+		da : [ /(\s)(han|ham)(\s)/gi ] ,
+		de : [ /(\s)(er|ihn)(\s)/gi ] ,
+		en : [ /(\s)(he|him|his)(\s)/gi ] ,
+		fy : [ /(\s)(hy|him)(\s)/gi ] ,
+		nl : [ /(\s)(hij|hem|zijn)(\s)/gi ] ,
+		no : [ /(\s)(han|ham)(\s)/gi ] ,
+		nb : [ /(\s)(han|ham)(\s)/gi ] ,
+		nn : [ /(\s)(han|ham)(\s)/gi ] ,
+		sv : [ /(\s)(han|honom)(\s)/gi ]
+	} ,
+	gender_female_marker : {
+		da : [ /(\s)(hun|henne)(\s)/gi ] ,
+		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
+		en : [ /(\s)(she|her|hers)(\s)/gi ] ,
+		fy : [ /(\s)(sy|har)(\s)/gi ] ,
+		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
+		no : [ /(\s)(hun|henne)(\s)/gi ] ,
+		nb : [ /(\s)(hun|henne)(\s)/gi ] ,
+		nn : [ /(\s)(hun|henne)(\s)/gi ] ,
+		sv : [ /(\s)(hon|henne)(\s)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {
@@ -920,6 +934,12 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 				var t = o.html() ;
 				$.each ( (self.gender_marker[lang]||[]) , function ( k , v ) {
 					t = t.replace ( v , "$1<span class='highlight'>\$2</span>$3" ) ;
+				} ) ;
+				$.each ( (self.gender_male_marker[lang]||[]) , function ( k , v ) {
+					t = t.replace ( v , "$1<span class='highlightM'>\$2</span>$3" ) ;
+				} ) ;
+				$.each ( (self.gender_female_marker[lang]||[]) , function ( k , v ) {
+					t = t.replace ( v , "$1<span class='highlightF'>\$2</span>$3" ) ;
 				} ) ;
 				o.html ( t ) ;
 			} ) ;

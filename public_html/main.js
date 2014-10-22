@@ -13,6 +13,7 @@ var wdgame = {
 	user_is_bot : false ,
 	user_is_admin : false ,
 	is_horizontal : true ,
+	init_individual_games : true ,
 	widar_api : '/widar/index.php?callback=?' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
@@ -69,7 +70,8 @@ var wdgame = {
 			table2key[v.mysql_table] = k ;
 		} ) ;
 
-/*
+		if ( self.init_individual_games ) return ;
+		
 		$.get ( wdgame.api , {
 			user:self.user_name ,
 			action:'get_candidate' ,
@@ -82,7 +84,7 @@ var wdgame = {
 				self.modes[k].processCandidatesFromAPI ( data , false ) ;
 			} ) ;
 		} , 'json' ) ;
-*/
+
 	} ,
 	
 	// Loading month names, including aliases, from ALL languages. Cool!
@@ -858,7 +860,7 @@ var wdgame_generic = {
 		
 		// Pre-cache one item, fill rest of cache with dummies
 		while ( self.data_cache.length + 1 < self.data_cache_size ) self.data_cache.push ( { id:0 } ) ;
-		self.getAndShow ( false ) ;
+		if ( wdgame.init_individual_games ) self.getAndShow ( false ) ;
 	} ,
 	
 	the_end : true
@@ -2138,27 +2140,12 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 
 //	debug:true,
 	name : 'Commons category' ,
-	mysql_table : 'commonscat' ,
+	mysql_table : 'potential_commonscat' ,
 	loadingMessage : 'Looking for random item that could use an image...' ,
 	buttons : ['cat','dunno','nocat'] ,
 	thumbsize : 120 ,
 	mobile_bottom : 1 ,
 	thumbs_done : {} ,
-	props : {
-//		Image:18,
-		Signature:109,
-		'Coat of arms':94,
-		Logo:154,
-		Flag:41,
-		Seal:158,
-		'Range map':181,
-		'Locator map':242,
-		Video:10,
-		Audio:51,
-		Pronounciation:443,
-		Voice:990
-	} ,
-	did_set_file : false,
 	file_candidates : 0 ,
 
 	addThumbnails : function ( data ) {
@@ -2283,7 +2270,7 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 		var self = this ;
 		var h = '' ;
 
-		if ( typeof $.cookie('caommonscat_warning') == 'undefined' ) {
+		if ( typeof $.cookie('commonscat_warning') == 'undefined' ) {
 			h += "<div class='alert alert-danger fade in'>" ;
 			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
 			h += "<b>Please be careful!</b>. Only assign a Commons category is you are really sure it is the correct one!" ;
@@ -2303,10 +2290,11 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 	} ,
 	onAlertClose : function () {
 		var self = this ;
-		$.cookie('caommonscat_warning', 'seen', { expires: 3650 });
+		$.cookie('commonscat_warning', 'seen', { expires: 3650 });
 	} ,
 	showSections : function ( data ) {
 		var self = this ;
+		console.log ( data ) ;
 		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
 			self.getAndShow ( false ) ;
 			self.addThumbnails ( data ) ;
@@ -2315,15 +2303,16 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 	} ,
 	addButtonTriggers : function ( data ) {
 		var self = this ;
-		$('#done').click ( function () {
+		$('#cat').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
-			$('#run_status').append ( "<div id='"+data.id+"'></div>" ) ;
-			if ( self.did_set_file ) {
-				self.setItemStatus(data,'YES') ;
-			} else {
-				self.setItemStatus(data,'NO') ;
-			}
+			$('#run_status').append ( "<div id='"+data.id+"'>Adding category to Q"+data.item+"</div>" ) ;
+//			wdgame.addStatementItem ( data.item , 'P31' , 'Q5' , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#nocat').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+//			self.setItemStatus(data,'NO') ;
 		} ) ;
 		$('#dunno').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;

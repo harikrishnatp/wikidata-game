@@ -215,6 +215,23 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	return true ; // Default
 }
 
+function getUserLanguageConditions ( $field ) {
+	global $user_settings , $db , $dbwd , $out ;
+	$whitelist = array() ;
+	$blacklist = array() ;
+	$whitelist_exclusive = false ;
+	if ( isset($user_settings->whitelist) ) $whitelist = explode ( ',' , preg_replace('/\s/','',trim($user_settings->whitelist)) ) ;
+	if ( isset($user_settings->blacklist) ) $blacklist = explode ( ',' , preg_replace('/\s/','',trim($user_settings->blacklist)) ) ;
+	if ( isset($user_settings->whitelist_exclusive) ) $whitelist_exclusive = $user_settings->whitelist_exclusive ;
+	if ( count($whitelist) + count($blacklist) == 0 ) return '' ; // No filters, OK!
+
+	$ret = array() ;
+	foreach ( $whitelist AS $w ) $ret[] = " $field LIKE '%," . $db->real_escape_string($w) . ",%'" ;
+	foreach ( $blacklist AS $w ) $ret[] = " $field NOT LIKE '%," . $db->real_escape_string($w) . ",%'" ;
+	
+	return " (" . implode(" AND ",$ret) . ") " ;
+}
+
 
 function checkSettingLanguages ( $item ) {
 	global $user_settings , $db , $dbwd , $out ;
@@ -254,8 +271,8 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 		if ( !in_array ( $l[1] , $user_settings->blacklist ) ) return true ;
 		return false ;
 	} else if ( $table == 'item_pairs' ) {
-		if ( !checkSettingLanguages($x->item1) ) return false ;
-		if ( !checkSettingLanguages($x->item2) ) return false ;
+//		if ( !checkSettingLanguages($x->item1) ) return false ;
+//		if ( !checkSettingLanguages($x->item2) ) return false ;
 	} else if ( $table == 'no_image' ) {
 		if ( isset($user_settings->image_instance) and $user_settings->image_instance != '' and !doesItemHaveLink($x->item,'Q'.$user_settings->image_instance) ) return false ;
 	} else {
@@ -319,21 +336,26 @@ function getCandidatesFromTable ( $table ) {
 	$ret = false ;
 	$max_attempts = 150 ;
 	$cache = array() ;
-	$cache_size = 100 ;
-	$cnt = 0 ;
+	$cache_size = 1000 ;
+	if ( in_array($table,array('no_image','potential_commonscat','potential_occupation')) ) $cache_size = 20 ;
+
 	while ( isset ( $tables[$table] ) ) { // Pre-defined table names only, no need to escape
-		$cnt++ ;
-//		if ( $cnt > $max_attempts ) break ;
 		while ( count ( $cache ) == 0 ) {
 			$r = rand() / getrandmax() ;
-			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r ORDER BY random  LIMIT $cache_size" ; // 
+			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r" ;
+			
+			if ( $table == 'item_pairs' ) $sql .= " AND " . getUserLanguageConditions('language_subset') ;
+			
+			$sql .= " ORDER BY random LIMIT $cache_size" ; // 
+//			print "$sql\n" ;
+			
 			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);
 			while($o = $result->fetch_object()) {
 				if ( isset($o->status) ) continue ;
 				$cache[] = $o ;
 			}
-			shuffle ( $cache ) ; // Because I can!
 		}
+		shuffle ( $cache ) ; // Because I can!
 		foreach ( $cache AS $k => $v ) {
 			if ( !checkUserConditions ( $table , $v ) ) continue ;
 			if ( !checkSpecialConditions ( $table , $v ) ) continue ;
@@ -341,15 +363,9 @@ function getCandidatesFromTable ( $table ) {
 			$ret = $v ;
 			break ;
 		}
-/*		
-		$x = array_pop ( $cache ) ;
-		if ( !checkSpecialConditions ( $table , $x ) ) continue ;
-		if ( !checkUserConditions ( $table , $x ) ) continue ;
-		$ret = $x ;
-		if ( !specialAdditionalData ( $table , $x ) ) continue ;
-*/
+
 		if ( $ret !== false ) break ;
-		break ;
+//		break ; // TESTING FIXME
 	}
 	return $ret ;
 }

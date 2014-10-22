@@ -13,7 +13,7 @@ var wdgame = {
 	user_is_bot : false ,
 	user_is_admin : false ,
 	is_horizontal : true ,
-	init_individual_games : true ,
+	init_individual_games : false ,
 	widar_api : '/widar/index.php?callback=?' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
@@ -2156,6 +2156,13 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 		self.did_set_file = false ;
 		
 		var i = wdgame.wd.items['Q'+data.item] ;
+		
+		var h = "<div class='lead'>Commons category candidate:<br/>" ;
+		h += "<a href='//commons.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat)+"' target='_blank'>" + data.commonscat.replace(/_/g,' ') + "</a></div>" ;
+		
+		$('#data').after ( h ) ;
+
+		return ;
 
 		var bh = '<div>' ;
 		bh += "<div class='btn-group mediabuttons'>" ;

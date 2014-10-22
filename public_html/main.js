@@ -32,7 +32,7 @@ var wdgame = {
 		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		no_item : '//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nuvola_Red_Plus.svg/120px-Nuvola_Red_Plus.svg.png' ,
 		occupation : '//upload.wikimedia.org/wikipedia/commons/thumb/f/fb/HSLegal.svg/120px-HSLegal.svg.png' ,
-		commonscat : '//upload.wikimedia.org/wikipedia/commons/b/ba/Blueseed-concept-vessel-thumbnails.jpg' ,
+		commonscat : '//upload.wikimedia.org/wikipedia/commons/thumb/5/53/Red-black%2C_but_not_AVL_tree.svg/120px-Red-black%2C_but_not_AVL_tree.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
 	wikipedia_text_cache : {} ,
@@ -77,7 +77,6 @@ var wdgame = {
 			action:'get_candidate' ,
 			table:'all'
 		} , function ( d ) {
-			console.log ( table2key ) ;
 			$.each ( d.data , function ( table , data ) {
 				var k = table2key[table] ;
 				if ( typeof self.modes[k] == 'undefined' ) return ;
@@ -198,7 +197,7 @@ var wdgame = {
 		} , function ( d ) {
 			
 			var h = '' ;
-			if ( d.error != 'OK' || typeof (d.result||{}).error != 'undefined' ) {
+			if ( d.error != 'OK' || d.result == null || typeof (d.result||{}).error != 'undefined' ) {
 	//			h += "<div><a title='You need to authorise WiDaR to edit on your behalf if you want this tool to edit Wikidata.' target='_blank' href='/widar/index.php?action=authorize'>WiDaR</a><br/>not authorised.</div>" ;
 			} else {
 				self.is_logged_into_widar = true ;
@@ -720,6 +719,18 @@ var wdgame = {
 			ids:'Q'+(item+'').replace(/\D/g,''),
 			prop:'P'+(prop+'').replace(/\D/g,''),
 			target:'Q'+(target+'').replace(/\D/g,''),
+			botmode:1
+		} , function ( d ) {
+			if ( typeof callback != 'undefined' ) callback() ;
+		} ) ;
+	} ,
+
+	addStatementString : function ( item , prop , text , callback ) {
+		$.getJSON ( wdgame.widar_api , {
+			action:'set_string',
+			id:'Q'+(item+'').replace(/\D/g,''),
+			prop:'P'+(prop+'').replace(/\D/g,''),
+			text:text,
 			botmode:1
 		} , function ( d ) {
 			if ( typeof callback != 'undefined' ) callback() ;
@@ -2143,135 +2154,24 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 	mysql_table : 'potential_commonscat' ,
 	loadingMessage : 'Looking for random item that could use an image...' ,
 	buttons : ['cat','dunno','nocat'] ,
-	thumbsize : 120 ,
 	mobile_bottom : 1 ,
-	thumbs_done : {} ,
-	file_candidates : 0 ,
 
 	addThumbnails : function ( data ) {
 		if ( !data.show ) return ;
 		var self = this ;
-		if ( typeof self.thumbs_done[data.item] != 'undefined' ) return ;
-		self.thumbs_done[data.item] = true ;
-		self.did_set_file = false ;
 		
 		var i = wdgame.wd.items['Q'+data.item] ;
 		
+		var url1 = "//commons.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat) ;
+		var url2 = "//commons.m.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat) ;
+
 		var h = "<div class='lead'>Commons category candidate:<br/>" ;
-		h += "<a href='//commons.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat)+"' target='_blank'>" + data.commonscat.replace(/_/g,' ') + "</a></div>" ;
+		h += "<a href='"+url1+"' target='_blank'>" + data.commonscat.replace(/_/g,' ') + "</a></div>" ;
 		
+		h += "<div style='margin-bottom:60px;border-top:3px solid #DDD'>" ;
+		h += "<iframe style='width:100%;height:300px;' src='" + url2 + "#mw-category-media'></iframe>" ;
+		h += "</div>" ;
 		$('#data').after ( h ) ;
-
-		return ;
-
-		var bh = '<div>' ;
-		bh += "<div class='btn-group mediabuttons'>" ;
-		if ( !i.hasClaims('P18') ) bh += "<button class='click2prop btn btn-primary btn-lg' p='18'>Image</button> " ;
-		
-		bh += '<div class="btn-group">'
-		bh += '<button type="button" class="btn btn-info btn-lg dropdown-toggle" data-toggle="dropdown">' ;
-		bh += 'Other <span class="caret"></span></button>' ;
-		bh += '<ul class="dropdown-menu" role="menu" style="font-size:'+(wdgame.is_horizontal?12:16)+'pt">' ;
-		$.each ( self.props , function ( s,p ) {
-			if ( p == 10 ) bh += '<li class="divider"></li>' ;
-			if ( !i.hasClaims('P'+p) ) bh += "<li><a href='#' class='click2prop' p='"+p+"'>"+s+"</a></li>" ;
-		} ) ;
-		bh += '</ul></div>' ;
-		bh += "</div>" ;
-		bh += "</div>" ;
-
-		self.file_candidates = 0 ;
-		
-		$.each ( data.candidates , function ( k , image ) {
-			var div_id = 'image_'+data.item+'_'+k ;
-			var mw = parseInt($('#head').width()) - self.thumbsize - 20 ;
-			var h = "<div class='thumb_container' id='" + div_id + "'>" ;
-			h += "<div class='thumb_img'><i>Loading...</i></div>" ;
-			h += "<div class='thumb_desc' style='max-width:"+mw+"px'><div><b>" + image.replace(/_/g,' ') + "</b></div>" ;
-			h += "<div class='thumb_desc_commons'><i>Loading...</i></div>" ;
-			h += bh ;
-			h += "</div>" ;
-			h += "</div>" ;
-			$('#data').after ( h ) ;
-			if ( !wdgame.is_horizontal && k+1 == data.candidates.length ) {
-				$('div.thumb_container:last').css({'margin-bottom':'70px'})
-			}
-			self.file_candidates++ ;
-		
-			$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
-				action:'query',
-				titles:'File:'+image,
-				prop:'imageinfo',
-				format:'json',
-				iiprop:'url',
-				iiurlwidth:self.thumbsize,
-				iiurlheight:self.thumbsize
-			} , function ( d ) {
-				var ii ;
-				$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
-					if ( typeof v == 'undefined' ) return ;
-					if ( typeof v.imageinfo == 'undefined' ) return ;
-					ii = v.imageinfo[0] ;
-				} ) ;
-				if ( typeof ii == 'undefined' ) { // Something's wrong
-					$('#'+div_id+' div.thumb_img').html ( "Problem with image" ) ;
-					return ;
-				}
-				var h = "" ;
-				h += "<a target='_blank' href='"+ii.descriptionurl+"'>" ;
-				h += "<img border=0 src='" + ii.thumburl + "' />" ;
-				h += "</a>" ;
-				$('#'+div_id+' div.thumb_img').html ( h ) ;
-			} ) ;
-
-			$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
-				action:'parse',
-				page:'File:'+image,
-				format:'json'
-			} , function ( d ) {
-				var nh = $('<div>').append ( $.parseHTML ( d.parse.text['*'] ) ) ;
-				var desc = $(nh.find('td.description')) ;
-				if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
-				else desc = desc.html() ;
-				var h = '' ;
-				h += "<div>" + desc + "</div>" ;
-				$('#'+div_id+' div.thumb_desc_commons').html ( h ) ;
-				$('#'+div_id+' div.mediabuttons .click2prop').click ( function () {
-					self.file_candidates-- ;
-					if ( self.file_candidates == 0 ) $('#done').click() ;
-					var o = $(this) ;
-					var p = o.attr('p') ;
-					var id = data.id + '_' + k ;
-					$('#run_status').append ( "<div id='"+id+"'>Setting file as P"+p+" for Q"+data.item+"...</div>" ) ;
-					$('#'+div_id+' div.mediabuttons').html("<div><i>Adding...</i></div>") ;
-					
-					function setImageWidar () {
-						$.getJSON ( wdgame.widar_api , {
-							action:'set_string',
-							id:'Q'+data.item,
-							prop:'P'+p,
-							text:image.replace(/_/g,' '),
-							botmode:1
-						} , function ( d ) {
-							if ( d.error != 'OK' ) {
-								$('#'+div_id+' div.mediabuttons').html("Trying again...") ;
-								setImageWidar() ;
-								return ;
-							}
-							self.did_set_file = true ;
-							$('#run_status div[id='+id+']').remove() ;
-							$('#'+div_id+' div.mediabuttons').html("<div><i>ADDED!</i></div>") ;
-						} ) ;
-					}
-					
-					setImageWidar() ;
-					
-				} ) ;
-			} ) ;
-
-		} ) ;
-		
-	
 	} ,
 	getPageStructure : function ( data ) {
 		var self = this ;
@@ -2284,13 +2184,13 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 			h += "</div>" ;
 		}
 		h += "<div>This item has no Commons category assigned, but there is one with the exact same name. Is this category about the item? " ;
-		h += "Click \"No more images\" if there are no more files to add.</div>" ;
+		h += "Click \"No category\" if this is not the category you are looking for!</div>" ;
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<div class='btn-group'>" ;
 		h += "<button id='cat' class='btn btn-success'>Category</button> " ;
 		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
-		h += "<button id='nocat' class='btn btn-primary'>Not the category</button> " ;
+		h += "<button id='nocat' class='btn btn-primary'>No category</button> " ;
 		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
@@ -2301,7 +2201,7 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 	} ,
 	showSections : function ( data ) {
 		var self = this ;
-		console.log ( data ) ;
+//		console.log ( data ) ;
 		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
 			self.getAndShow ( false ) ;
 			self.addThumbnails ( data ) ;
@@ -2314,12 +2214,12 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			$('#run_status').append ( "<div id='"+data.id+"'>Adding category to Q"+data.item+"</div>" ) ;
-//			wdgame.addStatementItem ( data.item , 'P31' , 'Q5' , function () { self.setItemStatus(data,'YES') } ) ;
+			wdgame.addStatementString ( data.item , 'P373' , data.commonscat.replace(/_/g,' ') , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
 		$('#nocat').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
-//			self.setItemStatus(data,'NO') ;
+			self.setItemStatus(data,'NO') ;
 		} ) ;
 		$('#dunno').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;

@@ -69,7 +69,7 @@ var wdgame = {
 			table2key[v.mysql_table] = k ;
 		} ) ;
 
-
+/*
 		$.get ( wdgame.api , {
 			user:self.user_name ,
 			action:'get_candidate' ,
@@ -78,12 +78,11 @@ var wdgame = {
 			console.log ( table2key ) ;
 			$.each ( d.data , function ( table , data ) {
 				var k = table2key[table] ;
-				console.log ( k , table ) ;
 				if ( typeof self.modes[k] == 'undefined' ) return ;
 				self.modes[k].processCandidatesFromAPI ( data , false ) ;
 			} ) ;
 		} , 'json' ) ;
-
+*/
 	} ,
 	
 	// Loading month names, including aliases, from ALL languages. Cool!
@@ -859,7 +858,7 @@ var wdgame_generic = {
 		
 		// Pre-cache one item, fill rest of cache with dummies
 		while ( self.data_cache.length + 1 < self.data_cache_size ) self.data_cache.push ( { id:0 } ) ;
-//		self.getAndShow ( false ) ;
+		self.getAndShow ( false ) ;
 	} ,
 	
 	the_end : true

@@ -2074,7 +2074,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 
 
 /********************************************************************************************************************************************
- no_item
+ no_item TODO
 *********************************************************************************************************************************************/
 
 //wdgame.modes['no_item'] = $.extend ( true , {}, {
@@ -2129,6 +2129,211 @@ wdgame.dummy = $.extend ( true , {}, {
 
 } , wdgame_generic ) ;
 
+
+/********************************************************************************************************************************************
+ commonscat
+*********************************************************************************************************************************************/
+
+wdgame.modes['commonscat'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'Commons category' ,
+	mysql_table : 'commonscat' ,
+	loadingMessage : 'Looking for random item that could use an image...' ,
+	buttons : ['cat','dunno','nocat'] ,
+	thumbsize : 120 ,
+	mobile_bottom : 1 ,
+	thumbs_done : {} ,
+	props : {
+//		Image:18,
+		Signature:109,
+		'Coat of arms':94,
+		Logo:154,
+		Flag:41,
+		Seal:158,
+		'Range map':181,
+		'Locator map':242,
+		Video:10,
+		Audio:51,
+		Pronounciation:443,
+		Voice:990
+	} ,
+	did_set_file : false,
+	file_candidates : 0 ,
+
+	addThumbnails : function ( data ) {
+		if ( !data.show ) return ;
+		var self = this ;
+		if ( typeof self.thumbs_done[data.item] != 'undefined' ) return ;
+		self.thumbs_done[data.item] = true ;
+		self.did_set_file = false ;
+		
+		var i = wdgame.wd.items['Q'+data.item] ;
+
+		var bh = '<div>' ;
+		bh += "<div class='btn-group mediabuttons'>" ;
+		if ( !i.hasClaims('P18') ) bh += "<button class='click2prop btn btn-primary btn-lg' p='18'>Image</button> " ;
+		
+		bh += '<div class="btn-group">'
+		bh += '<button type="button" class="btn btn-info btn-lg dropdown-toggle" data-toggle="dropdown">' ;
+		bh += 'Other <span class="caret"></span></button>' ;
+		bh += '<ul class="dropdown-menu" role="menu" style="font-size:'+(wdgame.is_horizontal?12:16)+'pt">' ;
+		$.each ( self.props , function ( s,p ) {
+			if ( p == 10 ) bh += '<li class="divider"></li>' ;
+			if ( !i.hasClaims('P'+p) ) bh += "<li><a href='#' class='click2prop' p='"+p+"'>"+s+"</a></li>" ;
+		} ) ;
+		bh += '</ul></div>' ;
+		bh += "</div>" ;
+		bh += "</div>" ;
+
+		self.file_candidates = 0 ;
+		
+		$.each ( data.candidates , function ( k , image ) {
+			var div_id = 'image_'+data.item+'_'+k ;
+			var mw = parseInt($('#head').width()) - self.thumbsize - 20 ;
+			var h = "<div class='thumb_container' id='" + div_id + "'>" ;
+			h += "<div class='thumb_img'><i>Loading...</i></div>" ;
+			h += "<div class='thumb_desc' style='max-width:"+mw+"px'><div><b>" + image.replace(/_/g,' ') + "</b></div>" ;
+			h += "<div class='thumb_desc_commons'><i>Loading...</i></div>" ;
+			h += bh ;
+			h += "</div>" ;
+			h += "</div>" ;
+			$('#data').after ( h ) ;
+			if ( !wdgame.is_horizontal && k+1 == data.candidates.length ) {
+				$('div.thumb_container:last').css({'margin-bottom':'70px'})
+			}
+			self.file_candidates++ ;
+		
+			$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+				action:'query',
+				titles:'File:'+image,
+				prop:'imageinfo',
+				format:'json',
+				iiprop:'url',
+				iiurlwidth:self.thumbsize,
+				iiurlheight:self.thumbsize
+			} , function ( d ) {
+				var ii ;
+				$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+					if ( typeof v == 'undefined' ) return ;
+					if ( typeof v.imageinfo == 'undefined' ) return ;
+					ii = v.imageinfo[0] ;
+				} ) ;
+				if ( typeof ii == 'undefined' ) { // Something's wrong
+					$('#'+div_id+' div.thumb_img').html ( "Problem with image" ) ;
+					return ;
+				}
+				var h = "" ;
+				h += "<a target='_blank' href='"+ii.descriptionurl+"'>" ;
+				h += "<img border=0 src='" + ii.thumburl + "' />" ;
+				h += "</a>" ;
+				$('#'+div_id+' div.thumb_img').html ( h ) ;
+			} ) ;
+
+			$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+				action:'parse',
+				page:'File:'+image,
+				format:'json'
+			} , function ( d ) {
+				var nh = $('<div>').append ( $.parseHTML ( d.parse.text['*'] ) ) ;
+				var desc = $(nh.find('td.description')) ;
+				if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
+				else desc = desc.html() ;
+				var h = '' ;
+				h += "<div>" + desc + "</div>" ;
+				$('#'+div_id+' div.thumb_desc_commons').html ( h ) ;
+				$('#'+div_id+' div.mediabuttons .click2prop').click ( function () {
+					self.file_candidates-- ;
+					if ( self.file_candidates == 0 ) $('#done').click() ;
+					var o = $(this) ;
+					var p = o.attr('p') ;
+					var id = data.id + '_' + k ;
+					$('#run_status').append ( "<div id='"+id+"'>Setting file as P"+p+" for Q"+data.item+"...</div>" ) ;
+					$('#'+div_id+' div.mediabuttons').html("<div><i>Adding...</i></div>") ;
+					
+					function setImageWidar () {
+						$.getJSON ( wdgame.widar_api , {
+							action:'set_string',
+							id:'Q'+data.item,
+							prop:'P'+p,
+							text:image.replace(/_/g,' '),
+							botmode:1
+						} , function ( d ) {
+							if ( d.error != 'OK' ) {
+								$('#'+div_id+' div.mediabuttons').html("Trying again...") ;
+								setImageWidar() ;
+								return ;
+							}
+							self.did_set_file = true ;
+							$('#run_status div[id='+id+']').remove() ;
+							$('#'+div_id+' div.mediabuttons').html("<div><i>ADDED!</i></div>") ;
+						} ) ;
+					}
+					
+					setImageWidar() ;
+					
+				} ) ;
+			} ) ;
+
+		} ) ;
+		
+	
+	} ,
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+
+		if ( typeof $.cookie('caommonscat_warning') == 'undefined' ) {
+			h += "<div class='alert alert-danger fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
+			h += "<b>Please be careful!</b>. Only assign a Commons category is you are really sure it is the correct one!" ;
+			h += "</div>" ;
+		}
+		h += "<div>This item has no Commons category assigned, but there is one with the exact same name. Is this category about the item? " ;
+		h += "Click \"No more images\" if there are no more files to add.</div>" ;
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='cat' class='btn btn-success'>Category</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='nocat' class='btn btn-primary'>Not the category</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+		$.cookie('caommonscat_warning', 'seen', { expires: 3650 });
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		wdgame.loadItemSummary ( {q:data.item , target:data.show?'#data':'#nope' , callback:function () {
+			self.getAndShow ( false ) ;
+			self.addThumbnails ( data ) ;
+		} } ) ;
+		
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#done').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			$('#run_status').append ( "<div id='"+data.id+"'></div>" ) ;
+			if ( self.did_set_file ) {
+				self.setItemStatus(data,'YES') ;
+			} else {
+				self.setItemStatus(data,'NO') ;
+			}
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
 
 
 

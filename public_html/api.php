@@ -146,6 +146,13 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 			return false ;
 		}
 	}
+
+	if ( $table == 'potential_commonscat' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P373') ) { // Check for commonc category [or doesItemHaveLink($x->item,'Q13406463')]
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+	}
 	
 	if ( $table == 'people_no_date' ) {
 		if ( !doesItemExist($x->item) or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for person

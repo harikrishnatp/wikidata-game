@@ -268,9 +268,9 @@ function specialAdditionalData ( $table , $x ) {
 		if(!$result = $db->query($sql)) die('x1 There was an error running the query [' . $db->error . ']');
 		$out['data']->candidates = array() ;
 		while($o = $result->fetch_object()) {
-			$out['data']->candidates[] = $o->image ;
+			$x->candidates[] = $o->image ;
 		}
-		if ( count ( $out['data']->candidates ) == 0 ) return false ; // Paranoia
+		if ( count ( $x->candidates ) == 0 ) return false ; // Paranoia
 	}
 
 	if ( $table == 'potential_new_pages' ) {
@@ -301,7 +301,7 @@ function specialAdditionalData ( $table , $x ) {
 		}
 
 
-		$out['data']->candidates = array_keys($candidates) ;
+		$x->candidates = array_keys($candidates) ;
 	}
 
 	return true ;

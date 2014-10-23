@@ -334,7 +334,7 @@ function specialAdditionalData ( $table , $x ) {
 function getCandidatesFromTable ( $table ) {
 	global $db , $tables ;
 	$ret = false ;
-	$max_attempts = 150 ;
+	$max_attempts = 5 ;
 	$cache = array() ;
 	$cache_size = 1000 ;
 	if ( in_array($table,array('no_image','potential_commonscat','potential_occupation')) ) $cache_size = 20 ;
@@ -365,6 +365,10 @@ function getCandidatesFromTable ( $table ) {
 		}
 
 		if ( $ret !== false ) break ;
+		
+		$max_attempts-- ;
+		if ( $max_attempts <= 0 ) break ; // Well, you had your chance...
+		
 //		break ; // TESTING FIXME
 	}
 	return $ret ;

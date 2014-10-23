@@ -80,7 +80,7 @@ var wdgame = {
 			$.each ( d.data , function ( table , data ) {
 				var k = table2key[table] ;
 				if ( typeof self.modes[k] == 'undefined' ) return ;
-				self.modes[k].processCandidatesFromAPI ( data , false ) ;
+				self.modes[k].processCandidatesFromAPI ( { data:data } , false ) ;
 			} ) ;
 		} , 'json' ) ;
 
@@ -804,7 +804,8 @@ var wdgame_generic = {
 		var self = this ;
 		var data = d.data ;
 		if ( typeof data == 'undefined' ) { // Something's wrong
-			//console.log ( self , d ) ;
+			console.log ( "RELOADING" , self.mysql_table , d ) ;
+			self.getCandidate ( show ) ;
 			return ;
 		}
 //			data = { id:604155 , item:48632 } ; // TESTING
@@ -843,6 +844,12 @@ var wdgame_generic = {
 		}
 
 		if ( show ) $('#main').html ( "<i>" + self.loadingMessage + "</i>" ) ;
+		
+		self.getCandidate ( show ) ;
+	} ,
+	
+	getCandidate : function ( show ) {
+		var self = this ;
 		$.get ( wdgame.api , {
 			user:wdgame.user_name ,
 			action:'get_candidate' ,

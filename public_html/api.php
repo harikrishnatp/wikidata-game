@@ -340,7 +340,7 @@ function getCandidatesFromTable ( $table ) {
 	if ( in_array($table,array('no_image','potential_commonscat','potential_occupation')) ) $cache_size = 20 ;
 
 	while ( isset ( $tables[$table] ) ) { // Pre-defined table names only, no need to escape
-		while ( count ( $cache ) == 0 ) {
+		while ( $max_attempts > 0 and count ( $cache ) == 0 ) {
 			$r = rand() / getrandmax() ;
 			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r" ;
 			
@@ -354,6 +354,7 @@ function getCandidatesFromTable ( $table ) {
 				if ( isset($o->status) ) continue ;
 				$cache[] = $o ;
 			}
+			$max_attempts-- ;
 		}
 		shuffle ( $cache ) ; // Because I can!
 		foreach ( $cache AS $k => $v ) {
@@ -366,11 +367,11 @@ function getCandidatesFromTable ( $table ) {
 
 		if ( $ret !== false ) break ;
 		
-		$max_attempts-- ;
 		if ( $max_attempts <= 0 ) break ; // Well, you had your chance...
 		
 //		break ; // TESTING FIXME
 	}
+//	if ( false != $ret ) $ret['attempts_left'] = $max_attempts ;
 	return $ret ;
 }
 

@@ -896,7 +896,11 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
-		cz : [ /(\s)(byla?|[^\s]+[cs]k[áý])(\s)/gi ] ,
+	//	cs : [ /(\s)()(\b)/gi ] ,
+	//	pl : [ /(\s)()(\b)/gi ] ,
+	//	ru : [ /(\s)()(\b)/gi ] ,
+	//	sk : [ /(\s)()(\b)/gi ] ,
+	//	uk : [ /(\s)()(\b)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
 		es : [ /(\s)(él|ella|(?:es|fue|era) (?:uno?|una|el|lo|la))(\s)/gi , // pronouns
 		       /(\s)(coñocid[oa]|nacid[oa]|hij[oa])(\s)/gi ,
@@ -909,13 +913,10 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecid[oa]|na(?:ci)?d[oa]|fill[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
 		       /(\s)(galeg[oa])([\s.,:;])/g ] ,
-		is : [ /(\b)(fædd|fæddur)(\b)/gi ,
-		       /(\b)(\w+(?:son|dóttir))(\b)/gi ] ,
 		it : [ /(\s)(lui|lei|(?:era|fu|è(?: stat[oa])?) (?:un[oa]?|il|la))(\s)/gi ,
 		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
-		pl : [ /(\s)(on|był|syn|jego|ona|była|córka|jej)(\s)/gi ] ,
  		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:o|a|uma?))(\s)/gi , // pronouns
 		       /(\s)(conhecid[oa]|nascid[oa]|filh[oa])(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonyms
@@ -923,33 +924,41 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		ro : [ /(\s)(el|ea|(?:este|a fost) (?:un(?:ul|a| om)?|o))(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
 		       /(\s)(român|românc?ă)([\s.,:;])/g , // demonyms
-		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] , // professions
-		ru : [ /(\s)(он|она|сын|дочь|племянник|племянница)(\s)/gi ,
-		       /(\s)([^\s]+(?:ский|ская))(\s)/gi ] ,
-		uk : [ /(\s)(він|вона|син|дочка|племінник|племінниця)(\s)/gi ,
-		       /(\s)([^\s]+(?:ський|ська))(\s)/gi ]
+		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] // professions
 	} ,
 	gender_male_marker : {
-		da : [ /(\s)(han|ham)(\s)/gi ] ,
-		de : [ /(\s)(er|ihn)(\s)/gi ] ,
-		en : [ /(\s)(he|him|his)(\s)/gi ] ,
-		fy : [ /(\s)(hy|him)(\s)/gi ] ,
-		nl : [ /(\s)(hij|hem|zijn)(\s)/gi ] ,
-		no : [ /(\s)(han|ham)(\s)/gi ] ,
-		nb : [ /(\s)(han|ham)(\s)/gi ] ,
-		nn : [ /(\s)(han|ham)(\s)/gi ] ,
-		sv : [ /(\s)(han|honom)(\s)/gi ]
+		cs : [ /(\s)(byl|[^\s]+[cs]ký|syn(?:em)?)(\b)/gi ] ,
+		da : [ /(\s)(han|ham)(\b)/gi ] ,
+		de : [ /(\s)(er|ihn)(\b)/gi ] ,
+		en : [ /(\s)(he|him|his)(\b)/gi ] ,
+		fy : [ /(\s)(hy|him)(\b)/gi ] ,
+		is : [ /(\s)(fæddur|\w+son)(\b)/gi ] ,
+		nl : [ /(\s)(hij|hem|zijn)(\b)/gi ] ,
+		no : [ /(\s)(han|ham)(\b)/gi ] ,
+		nb : [ /(\s)(han|ham)(\b)/gi ] ,
+		nn : [ /(\s)(han|ham)(\b)/gi ] ,
+		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
+		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
+		sk : [ /(\s)(bol|[cs]k[yý])(\b)/gi ] ,
+		sv : [ /(\s)(han|honom)(\b)/gi ] ,
+		uk : [ /(\s)(він|син|племінник|[^\s]+ський)(\b)/gi ]
 	} ,
 	gender_female_marker : {
-		da : [ /(\s)(hun|henne)(\s)/gi ] ,
-		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
-		en : [ /(\s)(she|her|hers)(\s)/gi ] ,
-		fy : [ /(\s)(sy|har)(\s)/gi ] ,
-		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
-		no : [ /(\s)(hun|henne)(\s)/gi ] ,
-		nb : [ /(\s)(hun|henne)(\s)/gi ] ,
-		nn : [ /(\s)(hun|henne)(\s)/gi ] ,
-		sv : [ /(\s)(hon|henne)(\s)/gi ]
+		cs : [ /(\s)(byla|[^\s]+[cs]ká|dcer(?:a|ou))(\b)/gi ] ,
+		da : [ /(\s)(hun|henne)(\b)/gi ] ,
+		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
+		en : [ /(\s)(she|her|hers)(\b)/gi ] ,
+		fy : [ /(\s)(sy|har)(\b)/gi ] ,
+		is : [ /(\s)(fædd|\w+dóttir)(\b)/ ] ,
+		nl : [ /(\s)(zij|ze|haar)(\b)/gi ] ,
+		no : [ /(\s)(hun|henne)(\b)/gi ] ,
+		nb : [ /(\s)(hun|henne)(\b)/gi ] ,
+		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
+		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
+		ru : [ /(\s)(она|дочь|племянница|[^\s]+ская)(\b)/gi ] ,
+		sk : [ /(\s)(bola|[^\s]+[cs]k[aá])(\b)/gi ] ,
+		sv : [ /(\s)(hon|henne)(\b)/gi ] ,
+		uk : [ /(\s)(вона|дочка|племінниця|[^\s]+ська)(\b)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {

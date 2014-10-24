@@ -2169,8 +2169,8 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 		
 		var i = wdgame.wd.items['Q'+data.item] ;
 		
-		var url1 = "//commons.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat) ;
-		var url2 = "//commons.m.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat) ;
+		var url1 = "//commons.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat).replace(/'/g, "&#39;") ;
+		var url2 = "//commons.m.wikimedia.org/wiki/Category:"+encodeURIComponent(data.commonscat).replace(/'/g, "&#39;") ;
 
 		var h = "<div class='lead'>Commons category candidate:<br/>" ;
 		h += "<a href='"+url1+"' target='_blank'>" + data.commonscat.replace(/_/g,' ') + "</a></div>" ;

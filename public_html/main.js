@@ -940,7 +940,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nn : [ /(\s)(han|ham)(\b)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
 		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
-		sk : [ /(\s)(bol|[^\s]+[cs]k[yý])(\b)/gi , // he was, -ian, son
+		sk : [ /(\s)(bol|[^\s]+[cs]k[yý]|syn)(\b)/gi , // he was, -ian, son
 			   /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\b)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|[^\s]+ський)(\b)/gi ]

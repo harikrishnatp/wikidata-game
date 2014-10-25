@@ -148,7 +148,7 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	}
 
 	if ( $table == 'potential_commonscat' ) {
-		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P373') ) { // Check for commonc category [or doesItemHaveLink($x->item,'Q13406463')]
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P373') or doesItemHaveLink($x->item,'Q4167410') ) { // Check for commonc category/disambig
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		}

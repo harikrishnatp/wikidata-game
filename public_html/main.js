@@ -927,7 +927,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] // professions
 	} ,
 	gender_male_marker : {
-		cs : [ /(\s)(byl|[^\s]+[cs]ký|syn(?:em)?)(\b)/gi ] ,
+		cs : [ /(\s)(byl|[^\s]+[cs]ký|syn(?:em)?)(\b)/gi , // he was, -ian, son
+			   /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)/gi ] , // professions
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
 		en : [ /(\s)(he|him|his)(\b)/gi ] ,
@@ -939,12 +940,14 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nn : [ /(\s)(han|ham)(\b)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
 		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
-		sk : [ /(\s)(bol|[cs]k[yý])(\b)/gi ] ,
+		sk : [ /(\s)(bol|[^\s]+[cs]k[yý]|syn)(\b)/gi , // he was, -ian, son
+			   /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\b)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|[^\s]+ський)(\b)/gi ]
 	} ,
 	gender_female_marker : {
-		cs : [ /(\s)(byla|[^\s]+[cs]ká|dcer(?:a|ou))(\b)/gi ] ,
+		cs : [ /(\s)(byla|[^\s]+[cs]ká|dcer(?:a|ou))(\b)/gi , // she was, -ian, daughter
+			   /(\s)(fotbalistka|historička|hokejistka|novinářka|politička|publicistka|řiditelka|spisovatelka|učitelka)(\b)/gi ] , // professions
 		da : [ /(\s)(hun|henne)(\b)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
 		en : [ /(\s)(she|her|hers)(\b)/gi ] ,
@@ -956,7 +959,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
 		ru : [ /(\s)(она|дочь|племянница|[^\s]+ская)(\b)/gi ] ,
-		sk : [ /(\s)(bola|[^\s]+[cs]k[aá])(\b)/gi ] ,
+		sk : [ /(\s)(bola|[^\s]+[cs]k[aá]|dcéra)(\b)/gi , // she was, -ian, daughter
+			   /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)(\b)/gi ] , // professions
 		sv : [ /(\s)(hon|henne)(\b)/gi ] ,
 		uk : [ /(\s)(вона|дочка|племінниця|[^\s]+ська)(\b)/gi ]
 	} ,
@@ -1134,7 +1138,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random item that could be a person...' ,
 	buttons : ['person','dunno','no_person'] ,
 	person_marker : {
-		cs : [ /(\b)(básník|fotbalistk?a|hokejistk?a|kněz|novinář(?:ka)?|politi(?:k|čka)|publicistk?a|řiditel(?:ka)?|spisovatel(?:ka)?|učitel(?:ka)?)(\b)/gi ] ,
+		cs : [ /(\b)(básník|fotbalistk?a|histori(?:k|čka)|hokejistk?a|kněz|novinář(?:ka)?|politi(?:k|čka)|publicistk?a|řiditel(?:ka)?|spisovatel(?:ka)?|učitel(?:ka)?)(\b)/gi ] ,
 		de : [ /(\b)((?:fußball|schau)spieler(?:in)?)(\b)/gi ] ,
 		en : [ /(\b)(he|him|she|her|born|died|who)(\b)/gi , // BASIC
 		       /(\b)(founder|journalist|judge|lawyer|nurse|officer|politician)(\b)/gi , // MISCELLANEOUS

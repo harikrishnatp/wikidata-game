@@ -1281,7 +1281,16 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1 \$2, \$3</span>" ) ;
 						r = new RegExp('\\b(\\d{1,2}) de ('+name+') de (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1 de \$2 de \$3</span>" ) ;
-						
+							// Esperanto
+						r = new RegExp('\\b(\\d{1,2})-an de ('+name+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1-an de \$2 \$3</span>" ) ;
+							// French, 1st
+						r = new RegExp('\\b1er ('+name+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='1' month='"+num+"' year='\$2'>1er \$1 \$2</span>" ) ;
+							// Italian, 1st
+						r = new RegExp('\\b1º ('+name+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='1' month='"+num+"' year='\$2'>1º \$1 \$2</span>" ) ;
+
 						// First three letters
 						r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name.substr(0,3)+') (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1. \$2 \$3</span>" ) ;

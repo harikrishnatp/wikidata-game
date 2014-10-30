@@ -226,8 +226,16 @@ function getUserLanguageConditions ( $field ) {
 	if ( count($whitelist) + count($blacklist) == 0 ) return '' ; // No filters, OK!
 
 	$ret = array() ;
-	foreach ( $whitelist AS $w ) $ret[] = " $field LIKE '%," . $db->real_escape_string($w) . ",%'" ;
-	foreach ( $blacklist AS $w ) $ret[] = " $field NOT LIKE '%," . $db->real_escape_string($w) . ",%'" ;
+	foreach ( $whitelist AS $w ) {
+		if ( $w == '' ) continue ;
+		$ret[] = " $field LIKE '%," . $db->real_escape_string($w) . ",%'" ;
+	}
+	foreach ( $blacklist AS $w ) {
+		if ( $w == '' ) continue ;
+		$ret[] = " $field NOT LIKE '%," . $db->real_escape_string($w) . ",%'" ;
+	}
+	
+	if ( count($ret) == 0 ) $ret[] = '1=1' ;
 	
 	return " (" . implode(" AND ",$ret) . ") " ;
 }
@@ -332,7 +340,7 @@ function specialAdditionalData ( $table , $x ) {
 }
 
 function getCandidatesFromTable ( $table ) {
-	global $db , $tables ;
+	global $db , $tables , $out ;
 	$ret = false ;
 	$max_attempts = 5 ;
 	$cache = array() ;
@@ -347,6 +355,7 @@ function getCandidatesFromTable ( $table ) {
 			if ( $table == 'item_pairs' ) $sql .= " AND " . getUserLanguageConditions('language_subset') ;
 			
 			$sql .= " ORDER BY random LIMIT $cache_size" ; // 
+//			$out['sql'] = $sql ;
 //			print "$sql\n" ;
 			
 			if(!$result = $db->query($sql)) die('11 There was an error running the query [' . $db->error . '] '.$sql);

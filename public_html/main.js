@@ -902,10 +902,6 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	//	sk : [ /(\s)()(\b)/gi ] ,
 	//	uk : [ /(\s)()(\b)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
-		es : [ /(\s)(él|ella|(?:es|fue|era) (?:uno?|una|el|lo|la))(\s)/gi , // pronouns
-		       /(\s)(coñocid[oa]|nacid[oa]|hij[oa])(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g , // professions
-		       /(\s)([^\sA-Z]{3,}(?:és|an[oa])|española?)([\s.,:;])/ ] , // demonyms
 		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|née?)(\s)/gi ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]ise?|aine?|eur|euse))([\s.,:;])/g ] ,
@@ -932,6 +928,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
 		en : [ /(\s)(he|him|his)(\b)/gi ] ,
+		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|coñocido|nacido|hijo)(\s)/gi , // pronouns 
+		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/ ] , // demonyms
 		fy : [ /(\s)(hy|him)(\b)/gi ] ,
 		is : [ /(\s)(fæddur|\w+son)(\b)/gi ] ,
 		nl : [ /(\s)(hij|hem|zijn)(\b)/gi ] ,
@@ -951,6 +950,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(hun|henne)(\b)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
 		en : [ /(\s)(she|her|hers)(\b)/gi ] ,
+		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|coñocida|nacida|hija)(\s)/gi , // pronouns 
+		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/ ] , // demonyms
 		fy : [ /(\s)(sy|har)(\b)/gi ] ,
 		is : [ /(\s)(fædd|\w+dóttir)(\b)/ ] ,
 		nl : [ /(\s)(zij|ze|haar)(\b)/gi ] ,

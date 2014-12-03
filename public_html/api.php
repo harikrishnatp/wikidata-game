@@ -27,9 +27,14 @@ $tables = array (
 	'potential_disambig' => 'disambig'
 ) ;
 
+$mysql_timeout_min = 5 ;
 
 $db = openToolDB ( 'merge_candidates' , 'p:tools-db' ) ; # p::tools-db for persistent connection
 $dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
+
+$db->options ( MYSQLI_OPT_CONNECT_TIMEOUT , 60*$mysql_timeout_min ) ;
+$dbwd->options ( MYSQLI_OPT_CONNECT_TIMEOUT , 60*$mysql_timeout_min ) ;
+
 $action = get_request ( 'action' , '' ) ;
 $user = $db->real_escape_string ( trim ( get_request ( 'user' , '' ) ) ) ;
 $user_settings = array() ;

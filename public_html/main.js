@@ -1781,14 +1781,14 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 		var self = this ;
 		var h = '' ;
 		h += "<div>This person has no \"educated at\" (alma mater) property. The game offers universities linked from the Wikipedia articles. If the correct university is not offered, click \"not listed\" even if the university is in the article text.</div>" ;
-/*
-		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
+
+		if ( typeof $.cookie('alma_mater_warning') == 'undefined' ) {
 			h += "<div class='alert alert-warning fade in'>" ;
 			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
-			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
+			h += "<b>Please be careful!</b> This game is to determine where the person was <i>educated</i>, <b>not</b> where he/she worked. When in doubt, use <tt>Not sure</tt>!" ;
 			h += "</div>" ;
 		}
-*/
+
 		h += "<div id='data' class='item_container'></div>" ;
 		h += "<div class='decision'>" ;
 		h += "<div id='alma_mater'></div>" ;
@@ -1802,7 +1802,7 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 	} ,
 	onAlertClose : function () {
 		var self = this ;
-//		$.cookie('alma_mater_warning', 'seen', { expires: 3650 });
+		$.cookie('alma_mater_warning', 'seen', { expires: 3650 });
 	} ,
 	showSections : function ( data ) {
 		var self = this ;

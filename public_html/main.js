@@ -32,6 +32,7 @@ var wdgame = {
 		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		no_item : '//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nuvola_Red_Plus.svg/120px-Nuvola_Red_Plus.svg.png' ,
 		occupation : '//upload.wikimedia.org/wikipedia/commons/thumb/f/fb/HSLegal.svg/120px-HSLegal.svg.png' ,
+		alma_mater : '//upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Oxygen480-categories-applications-education-university.svg/120px-Oxygen480-categories-applications-education-university.svg.png' ,
 		commonscat : '//upload.wikimedia.org/wikipedia/commons/thumb/5/53/Red-black%2C_but_not_AVL_tree.svg/120px-Red-black%2C_but_not_AVL_tree.svg.png' ,
 		red_flag : '//upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag-red.svg/20px-Flag-red.svg.png'
 	} ,
@@ -1734,6 +1735,147 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 		$('#done').click ( function () {
 			if ( !self.did_set_occ ) {
 				alert ( "No occupation was set!" ) ;
+				return ;
+			}
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'DONE') ;
+//			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#no_occ').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+/********************************************************************************************************************************************
+ alma_mater
+*********************************************************************************************************************************************/
+
+wdgame.modes['alma_mater'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'alma_mater' ,
+	mysql_table : 'potential_alma_mater' ,
+	loadingMessage : 'Looking for a person with no alma mater...' ,
+	buttons : ['done','dunno','no_occ'] ,
+	mobile_bottom : 150 ,
+	hard_replace : {
+/*		'Q482980' : 'Q36180' , // Writer
+		'Q19546' : '' , // Pope
+		'Q121594' : '' , // Professor
+		'Q216541' : 'Q378622' // Racing driver
+*/	} ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This person has no \"educated at\" (alma mater) property. The game offers universities linked from the Wikipedia articles. If the correct university is not offered, click \"not listed\" even if the university is in the article text.</div>" ;
+/*
+		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
+			h += "<div class='alert alert-warning fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
+			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
+			h += "</div>" ;
+		}
+*/
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div id='alma_mater'></div>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='done' class='btn btn-success'>Done</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='no_occ' class='btn btn-primary'>Not listed</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+//		$.cookie('alma_mater_warning', 'seen', { expires: 3650 });
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		var occs = [] ;
+		$.each ( data.alma_mater.split(',') , function ( k , v ) {
+			var q = 'Q'+v ;
+			if ( typeof self.hard_replace[q] != 'undefined' ) q = self.hard_replace[q] ;
+			if ( q == '' ) return ;
+			if ( -1 != $.inArray ( q , occs ) ) return ;
+			occs.push ( q ) ;
+		} ) ;
+		wdgame.loadItemSummary ( {q:data.item , qs:occs , target:data.show?'#data':'#nope' , callback:function () {
+			if ( data.show ) {
+				self.occ_candidates = 0 ;
+				self.did_set_occ = false ;
+				var h = "<div class='btn-group' style='margin-bottom:10px'>" ;
+				$.each ( occs , function ( dummy , q ) {
+					h += "<button occ='" + q + "' class='btn btn-default btn-large btn-occ'>" ;
+					h += wdgame.wd.items[q].getLabel() ;
+					h += "</button>" ;
+					self.occ_candidates++ ;
+				} ) ;
+				h += "</div>" ;
+				$('#alma_mater').html ( h ) ;
+				
+				function setOcc ( o ) {
+					var q = o.attr('occ') ;
+					var p = 'P69' ;
+					var id = data.id + '_' + q ;
+					o.off('click');
+					$('#run_status').append ( "<div id='"+id+"'>Setting " + o.text() + " as alma_mater for Q"+data.item+"...</div>" ) ;
+					o.html("<div><i>Adding...</i></div>") ;
+					
+					function setOccWidar () {
+						$.getJSON ( wdgame.widar_api , {
+							action:'set_claims',
+							ids:'Q'+data.item,
+							prop:p,
+							target:q,
+							botmode:1
+						} , function ( d ) {
+							if ( d.error != 'OK' ) {
+								$('#run_status div[id='+id+']').html("Trying again...") ;
+								setOccWidar() ;
+								return ;
+							}
+							$('#run_status div[id='+id+']').remove() ;
+							o.html("<div><i>ADDED!</i></div>") ;
+						} ) ;
+					}
+					
+					setOccWidar() ;
+				}
+
+				$('#alma_mater button.btn-occ').click ( function () {
+					var o = $(this) ;
+//					if ( self.did_set_occ ) setTimeout ( function() { setOcc(o) } , 2000 ) ;
+//					else setOcc ( o ) ;
+					setOcc ( o ) ;
+					self.occ_candidates-- ;
+					self.did_set_occ = true ;
+					if ( self.occ_candidates == 0 ) $('#done').click() ;
+				} ) ;
+
+			}
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#done').click ( function () {
+			if ( !self.did_set_occ ) {
+				alert ( "No alma_mater was set!" ) ;
 				return ;
 			}
 			self.highlightButton ( $(this).attr('id') ) ;

@@ -347,7 +347,7 @@ function specialAdditionalData ( $table , $x ) {
 function getCandidatesFromTable ( $table ) {
 	global $db , $tables , $out ;
 	$ret = false ;
-	$max_attempts = 5 ;
+	$max_attempts = 10 ;
 	$cache = array() ;
 	$cache_size = 1000 ;
 	if ( in_array($table,array('no_image','potential_commonscat','potential_occupation')) ) $cache_size = 20 ;
@@ -381,8 +381,10 @@ function getCandidatesFromTable ( $table ) {
 
 		if ( $ret !== false ) break ;
 		
+		$cache = array() ;
 		if ( $max_attempts <= 0 ) break ; // Well, you had your chance...
 		
+//		print "$table\t$max_attempts\n" ; myflush();
 //		break ; // TESTING FIXME
 	}
 //	if ( false != $ret ) $ret['attempts_left'] = $max_attempts ;

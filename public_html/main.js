@@ -925,7 +925,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	} ,
 	gender_male_marker : {
 		cs : [ /(\s)(byl|[^\s]+[cs]ký|syn(?:em)?)(\b)/gi , // he was, -ian, son
-			   /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)/gi ] , // professions
+			   /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)(\b)/gi ] , // professions
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
 		en : [ /(\s)(he|him|his)(\b)/gi ] ,

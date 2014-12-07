@@ -924,7 +924,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] // professions
 	} ,
 	gender_male_marker : {
-		cs : [ /(\s)(byl|[^\s]+[cs]ký|syn(?:em)?)(\b)/gi , // he was, -ian, son
+		cs : [ /(\s)(byl|[^\sA-Z]{2,}[cs]ký|syn(?:em)?|bývalý)(\b)/gi , // he was, -ian, son, former
 			   /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)(\b)/gi ] , // professions
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
@@ -940,13 +940,13 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nn : [ /(\s)(han|ham)(\b)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
 		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
-		sk : [ /(\s)(bol|[^\s]+[cs]k[yý]|syn)(\b)/gi , // he was, -ian, son
+		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\b)/gi , // he was, -ian, son, former
 			   /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\b)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|[^\s]+ський)(\b)/gi ]
 	} ,
 	gender_female_marker : {
-		cs : [ /(\s)(byla|[^\s]+[cs]ká|dcer(?:a|ou))(\b)/gi , // she was, -ian, daughter
+		cs : [ /(\s)(byla|[^\sA-Z]{2,}[cs]ká|dcer(?:a|ou)|bývalá)(\b)/gi , // she was, -ian, daughter, former
 			   /(\s)(fotbalistka|historička|hokejistka|novinářka|politička|publicistka|řiditelka|spisovatelka|učitelka)(\b)/gi ] , // professions
 		da : [ /(\s)(hun|henne)(\b)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
@@ -962,7 +962,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
 		ru : [ /(\s)(она|дочь|племянница|[^\s]+ская)(\b)/gi ] ,
-		sk : [ /(\s)(bola|[^\s]+[cs]k[aá]|dcéra)(\b)/gi , // she was, -ian, daughter
+		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\b)/gi , // she was, -ian, daughter, former
 			   /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)(\b)/gi ] , // professions
 		sv : [ /(\s)(hon|henne)(\b)/gi ] ,
 		uk : [ /(\s)(вона|дочка|племінниця|[^\s]+ська)(\b)/gi ]

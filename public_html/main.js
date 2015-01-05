@@ -897,11 +897,6 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
-	//	cs : [ /(\s)()(\b)/gi ] ,
-	//	pl : [ /(\s)()(\b)/gi ] ,
-	//	ru : [ /(\s)()(\b)/gi ] ,
-	//	sk : [ /(\s)()(\b)/gi ] ,
-	//	uk : [ /(\s)()(\b)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
 		fr : [ /(\s)(il|elle|(?:est|fut|était|a été)(?: un(?: homme)?| une(?: femme)?| le| la)|née?)(\s)/gi ,
 		       /(\s)((?:est|était|fut) l'(?:une?)?)()/gi ,
@@ -914,10 +909,6 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
 		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
- 		pt : [ /(\s)(ele|ela|(?:é|foi|era) (?:o|a|uma?))(\s)/gi , // pronouns
-		       /(\s)(conhecid[oa]|nascid[oa]|filh[oa])(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:an[oa]|ês)|brasileir[oa]|portuguesa)([\s.,:;])/g , // demonyms
-		       /(\s)([^\sA-Z]{3,}(?:ora?|log[oa]))([\s.,:;])/g ] , // professions
 		ro : [ /(\s)(el|ea|(?:este|a fost) (?:un(?:ul|a| om)?|o))(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
 		       /(\s)(român|românc?ă)([\s.,:;])/g , // demonyms
@@ -939,6 +930,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(han|ham)(\b)/gi ] ,
 		nn : [ /(\s)(han|ham)(\b)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
+		pt : [ /(\s)(ele|(?:é|foi|era) (?:o|um)|conhecido|nascido|filho)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
 		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
 		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\b)/gi , // he was, -ian, son, former
 			   /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
@@ -961,6 +955,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(hun|henne)(\b)/gi ] ,
 		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
+		pt : [ /(\s)(ela|(?:é|foi|era) (?:a|uma)|conhecida|nascida|filha)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
 		ru : [ /(\s)(она|дочь|племянница|[^\s]+ская)(\b)/gi ] ,
 		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\b)/gi , // she was, -ian, daughter, former
 			   /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)(\b)/gi ] , // professions

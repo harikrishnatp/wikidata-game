@@ -908,11 +908,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		it : [ /(\s)(lui|lei|(?:era|fu|è(?: stat[oa])?) (?:un[oa]?|il|la))(\s)/gi ,
 		       /(\s)(nat[oa]|figli[oa])(\s)/ ,
 		       /(\s)((?:era|è(?: stata)?) un'a)()/gi , 
-		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
-		ro : [ /(\s)(el|ea|(?:este|a fost) (?:un(?:ul|a| om)?|o))(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
-		       /(\s)(român|românc?ă)([\s.,:;])/g , // demonyms
-		       /(\s)([^\sA-Z]{3,}(?:or|oare|ar|logă?))([\s.,:;])/g ] // professions
+		       /(\s)(italian[oa]|[^\sA-Z]{3,}ese)([\s.,:;])/g ]
 	} ,
 	gender_male_marker : {
 		cs : [ /(\s)(byl|[^\sA-Z]{2,}[cs]ký|syn(?:em)?|bývalý)(\b)/gi , // he was, -ian, son, former
@@ -933,6 +929,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		pt : [ /(\s)(ele|(?:é|foi|era) (?:o|um)|conhecido|nascido|filho)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
+		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}(?:or|ar|log))([\s.,:;])/g , // professions
+		       /(\s)(român)([\s.,:;])/g ] , // demonyms
 		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
 		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\b)/gi , // he was, -ian, son, former
 			   /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
@@ -958,6 +957,10 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		pt : [ /(\s)(ela|(?:é|foi|era) (?:a|uma)|conhecida|nascida|filha)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
+		ro : [ /(\s)(ea|(?:este|a fost) (?:una|o)|cunoscută|născută|fiica)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
+		       /(\s)([^\sA-Z]{3,}(?:oare|logă?))([\s.,:;])/g , // professions
+		       /(\s)(românc?ă)([\s.,:;])/g ] , // demonyms
 		ru : [ /(\s)(она|дочь|племянница|[^\s]+ская)(\b)/gi ] ,
 		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\b)/gi , // she was, -ian, daughter, former
 			   /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)(\b)/gi ] , // professions

@@ -897,6 +897,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
+		en : [ /(\s)(married)(\s)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ]
 	} ,
 	gender_male_marker : {
@@ -904,7 +905,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)(\b)/gi ] , // professions
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
-		en : [ /(\s)(he|him|his)(\b)/gi ] ,
+		en : [ /(\s)(he|him|his|son|king|chairman)(\b)/gi ] ,
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|coñocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/ ] , // demonyms
@@ -924,7 +925,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(han|ham)(\b)/gi ] ,
 		nn : [ /(\s)(han|ham)(\b)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
-		pt : [ /(\s)(ele|(?:é|foi|era) (?:o|um)|conhecido|nascido|filho)(\s)/gi ,
+		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|nascido|filho|rei)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
@@ -941,7 +942,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(fotbalistka|historička|hokejistka|novinářka|politička|publicistka|řiditelka|spisovatelka|učitelka)(\b)/gi ] , // professions
 		da : [ /(\s)(hun|henne)(\b)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
-		en : [ /(\s)(she|her|hers)(\b)/gi ] ,
+		en : [ /(\s)(she|her|hers|daughter|queen|chairwoman)(\b)/gi ] ,
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|coñocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/ ] , // demonyms
@@ -962,7 +963,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(hun|henne)(\b)/gi ] ,
 		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
-		pt : [ /(\s)(ela|(?:é|foi|era) (?:a|uma)|conhecida|nascida|filha)(\s)/gi ,
+		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|nascida|filha|rainha)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(ea|(?:este|a fost) (?:una|o)|cunoscută|născută|fiica)(\s)/gi ,

@@ -925,7 +925,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(han|ham)(\b)/gi ] ,
 		nn : [ /(\s)(han|ham)(\b)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
-		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|nascido|filho|rei)(\s)/gi ,
+		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|considerado|nomeado|nascido|filho|rei|conde)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
@@ -963,7 +963,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(hun|henne)(\b)/gi ] ,
 		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
-		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|nascida|filha|rainha)(\s)/gi ,
+		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|considerada|nomeada|nascida|filha|rainha|condessa)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(ea|(?:este|a fost) (?:una|o)|cunoscută|născută|fiica)(\s)/gi ,

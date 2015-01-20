@@ -906,7 +906,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
 		en : [ /(\s)(he|him|his|son|king|chairman)(\b)/gi ] ,
-		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|coñocido|nacido|hijo)(\s)/gi , // pronouns 
+		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/ ] , // demonyms
 		fr : [ /(\s)(il|(?:est|fut|était|a été)(?: (?:l')?un(?: homme)?| le)|né)(\s)/gi ,
@@ -943,7 +943,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(hun|henne)(\b)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
 		en : [ /(\s)(she|her|hers|daughter|queen|chairwoman)(\b)/gi ] ,
-		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|coñocida|nacida|hija)(\s)/gi , // pronouns 
+		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/ ] , // demonyms
 		fr : [ /(\s)(elle|(?:est|fut|était|a été)(?: (?:l')?une(?: femme)?| la)|née)(\s)/gi ,

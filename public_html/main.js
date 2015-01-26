@@ -901,6 +901,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ]
 	} ,
 	gender_male_marker : {
+		be : [ /(\s)(нарадзіўся)(\b)/gi ] ,
+		bg : [ /(\s)(роден)(\b)/gi ] ,
 		cs : [ /(\s)(byl|[^\sA-Z]{2,}[cs]ký|syn(?:em)?|bývalý)(\b)/gi , // he was, -ian, son, former
 		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)(\b)/gi ] , // professions
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
@@ -931,13 +933,15 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|ar|log))([\s.,:;])/g , // professions
 		       /(\s)(român)([\s.,:;])/g ] , // demonyms
-		ru : [ /(\s)(он|сын|племянник|[^\s]+ский)(\b)/gi ] ,
+		ru : [ /(\s)(он|сын|племянник|родился|[^\s]+ский)(\b)/gi ] ,
 		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\b)/gi , // he was, -ian, son, former
 		       /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\b)/gi ] ,
-		uk : [ /(\s)(він|син|племінник|[^\s]+ський)(\b)/gi ]
+		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\b)/gi ]
 	} ,
 	gender_female_marker : {
+		be : [ /(\s)(нарадзілася)(\b)/gi ] ,
+		bg : [ /(\s)(родена)(\b)/gi ] ,
 		cs : [ /(\s)(byla|[^\sA-Z]{2,}[cs]ká|dcer(?:a|ou)|bývalá)(\b)/gi , // she was, -ian, daughter, former
 		       /(\s)(fotbalistka|historička|hokejistka|novinářka|politička|publicistka|řiditelka|spisovatelka|učitelka)(\b)/gi ] , // professions
 		da : [ /(\s)(hun|henne)(\b)/gi ] ,
@@ -970,11 +974,11 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
 		       /(\s)([^\sA-Z]{3,}(?:oare|logă?))([\s.,:;])/g , // professions
 		       /(\s)(românc?ă)([\s.,:;])/g ] , // demonyms
-		ru : [ /(\s)(она|дочь|племянница|[^\s]+ская)(\b)/gi ] ,
+		ru : [ /(\s)(она|дочь|племянница|родилась|[^\s]+ская)(\b)/gi ] ,
 		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\b)/gi , // she was, -ian, daughter, former
 		       /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)(\b)/gi ] , // professions
 		sv : [ /(\s)(hon|henne)(\b)/gi ] ,
-		uk : [ /(\s)(вона|дочка|племінниця|[^\s]+ська)(\b)/gi ]
+		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\b)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {

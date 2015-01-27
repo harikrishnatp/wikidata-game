@@ -918,7 +918,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecido|na(?:ci)?do|fillo)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
-		is : [ /(\s)(fæddur|\w+son)(\b)/gi ] ,
+		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(conosciuto|nato|figlio)(\s)/ ,
 		       /(\s)(italiano|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
@@ -957,7 +957,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecida|na(?:ci)?da|filla)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
-		is : [ /(\s)(fædd|\w+dóttir)(\b)/ ] ,
+		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
 		       /(\s)(conosciuta|nata|figlia)(\s)/ ,

@@ -168,7 +168,7 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	}
 	
 	if ( $table == 'people_no_date' ) {
-		if ( !doesItemExist($x->item) or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for person
+		if ( !doesItemExist($x->item) or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') or doesItemHaveLink($x->item,'P360') ) { // Check for person, not "list of"
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		}

@@ -897,7 +897,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
-		af : [ /(\s)(sy)(\s)/gi];
+		af : [ /(\s)(sy)(\s)/gi] ,
 		en : [ /(\s)(married|actor)(\s)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ]
 	} ,

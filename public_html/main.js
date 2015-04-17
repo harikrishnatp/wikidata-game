@@ -897,17 +897,19 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random gender-less person data...' ,
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
-		en : [ /(\s)(married)(\s)/gi ] ,
+		af : [ /(\s)(sy)(\s)/gi] ,
+		en : [ /(\s)(married|actor)(\s)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ]
 	} ,
 	gender_male_marker : {
+		af : [ /(\s)(hy|akteur)(\s)/gi ] ,
 		be : [ /(\s)(нарадзіўся)(\b)/gi ] ,
 		bg : [ /(\s)(роден)(\b)/gi ] ,
 		cs : [ /(\s)(byl|[^\sA-Z]{2,}[cs]ký|syn(?:em)?|bývalý)(\b)/g , // he was, -ian, son, former
 		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)(\b)/gi ] , // professions
 		da : [ /(\s)(han|ham)(\b)/gi ] ,
 		de : [ /(\s)(er|ihn)(\b)/gi ] ,
-		en : [ /(\s)(he|him|his|son|king|actor)(\b)/gi ] ,
+		en : [ /(\s)(he|him|his|son|king)(\b)/gi ] ,
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/g ] , // demonyms
@@ -922,6 +924,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(conosciuto|nato|figlio)(\s)/ ,
 		       /(\s)(italiano|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
+		mt : [ /(\b)(hu(?:wa)?|kien|twieled)(\b)/gi ] ,
 		nl : [ /(\s)(hij|hem|zijn)(\b)/gi ] ,
 		no : [ /(\s)(han|ham)(\b)/gi ] ,
 		nb : [ /(\s)(han|ham)(\b)/gi ] ,
@@ -940,6 +943,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\b)/gi ]
 	} ,
 	gender_female_marker : {
+		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
 		be : [ /(\s)(нарадзілася)(\b)/gi ] ,
 		bg : [ /(\s)(родена)(\b)/gi ] ,
 		cs : [ /(\s)(byla|[^\sA-Z]{2,}[cs]ká|dcer(?:a|ou)|bývalá)(\b)/g , // she was, -ian, daughter, former
@@ -962,6 +966,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
 		       /(\s)(conosciuta|nata|figlia)(\s)/ ,
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/g ] ,
+		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\b)/gi ] ,
 		nl : [ /(\s)(zij|ze|haar)(\b)/gi ] ,
 		no : [ /(\s)(hun|henne)(\b)/gi ] ,
 		nb : [ /(\s)(hun|henne)(\b)/gi ] ,

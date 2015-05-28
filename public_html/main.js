@@ -1302,6 +1302,9 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1 \$2, \$3</span>" ) ;
 						r = new RegExp('\\b(\\d{1,2}) de ('+name+') de (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1 de \$2 de \$3</span>" ) ;
+							// Catalan
+						r = new RegExp('\\b(\\d{1,2}) (de |d\')('+name+') (del?) (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$5'>\$1 \$2\$3 \$4 \$5</span>" ) ;
 							// Esperanto
 						r = new RegExp('\\b(\\d{1,2})-an de ('+name+') (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1-an de \$2 \$3</span>" ) ;

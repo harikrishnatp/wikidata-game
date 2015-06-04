@@ -626,7 +626,8 @@ var wdgame = {
 			h += "<h3>Overview</h3>" ;
 			h += "<div class='lead'>Total number of players: " + d.players + "</div>" ;
 			h += "<table class='table-condensed table-striped'>" ;
-			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Done %</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
+//			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Done %</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
+			h += "<thead><tr><th>Game</th><th>Total</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
 			h += "<tbody>" ;
 			$.each ( d.data , function ( mode , v ) {
 				if ( typeof self.modes[mode] == 'undefined' ) return ;
@@ -635,8 +636,8 @@ var wdgame = {
 				h += "<tr>" ;
 				h += "<th>" + self.modes[mode].name + "</th>" ;
 				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1+v.todo*1) + "</td>" ;
-				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1) + "</td>" ;
-				h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
+//				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1) + "</td>" ;
+//				h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
 				h += "<td class='num'>" + self.numberWithCommas(v.your_score) + "</td>" ;
 				h += "<td class='num'>" + self.numberWithCommas(v.rank) + "</td>" ;
 				h += "</tr>" ;

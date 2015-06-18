@@ -10,7 +10,7 @@ $max_num_dupes = 5 ;
 
 $db = openDB ( 'wikidata' , 'wikidata' ) ;
 $dbu = openToolDB ( 'merge_candidates' ) ;
-$wp_types = "'Q4167410','Q13406463','Q4167836','Q11266439'" ;
+$wp_types = "'Q4167410','Q4167836','Q11266439','Q13406463','Q17362920','Q17633526'" ;
 
 $f = fopen( 'php://stdin', 'r' );
 $line = fgets( $f ) ; // Header

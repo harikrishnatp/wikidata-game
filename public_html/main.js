@@ -11,7 +11,7 @@ var wdgame = {
 	is_logged_into_widar : false ,
 	user_name : '' ,
 	user_is_bot : false ,
-	user_is_admin : false ,
+//	user_is_admin : false ,
 	is_horizontal : true ,
 	init_individual_games : false ,
 	widar_api : '/widar/index.php?callback=?' ,
@@ -645,8 +645,10 @@ var wdgame = {
 			h += "</tbody>" ;
 			h += "<tfoot><tr><th>All</th>" ;
 			h += "<td class='num'>" + self.numberWithCommas(sum.total) + "</td>" ;
-			h += "<td class='num'>" + self.numberWithCommas(sum.done) + "</td>" ;
-			h += "<td class='num'>" + (Math.floor(sum.done*100*perc_factor/sum.total)/perc_factor).toFixed(2) + "%</td>" ;
+//			h += "<td class='num'>" + self.numberWithCommas(sum.done) + "</td>" ;
+//			h += "<td class='num'>" + (Math.floor(sum.done*100*perc_factor/sum.total)/perc_factor).toFixed(2) + "%</td>" ;
+			h += "<td></td>" ;
+			h += "<td></td>" ;
 			h += "</tr></tfoot>" ;
 			h += "</table>" ;
 			
@@ -904,19 +906,19 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	} ,
 	gender_male_marker : {
 		af : [ /(\s)(hy|akteur)(\s)/gi ] ,
-		be : [ /(\s)(нарадзіўся)(\b)/gi ] ,
-		bg : [ /(\s)(роден)(\b)/gi ] ,
-		cs : [ /(\s)(byl|[^\sA-Z]{2,}[cs]ký|syn(?:em)?|bývalý)(\b)/g , // he was, -ian, son, former
-		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)(\b)/gi ] , // professions
-		da : [ /(\s)(han|ham)(\b)/gi ] ,
-		de : [ /(\s)(er|ihn)(\b)/gi ] ,
-		en : [ /(\s)(he|him|his|son|king)(\b)/gi ] ,
+		be : [ /(\s)(нарадзіўся)(\s)/gi ] ,
+		bg : [ /(\s)(роден)(\s)/gi ] ,
+		cs : [ /(\s)(byl|[^\sA-Z]{2,}[cs]ký|syn(?:em)?|bývalý)(\s)/g , // he was, -ian, son, former
+		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)([\s.,:;])/gi ] , // professions
+		da : [ /(\s)(han|ham)(\s)/gi ] ,
+		de : [ /(\s)(er|ihn)(\s)/gi ] ,
+		en : [ /(\s)(he|him|his|son|king)(\s)/gi ] ,
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/g ] , // demonyms
 		fr : [ /(\s)(il|(?:est|fut|était|a été)(?: (?:l')?un(?: homme)?| le)|né)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]is|ain|eur))([\s.,:;])/g ] ,
-		fy : [ /(\s)(hy|him)(\b)/gi ] ,
+		fy : [ /(\s)(hy|him)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:o|un))(\s)/gi ,
 		       /(\s)(coñecido|na(?:ci)?do|fillo)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
@@ -925,39 +927,39 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(conosciuto|nato|figlio)(\s)/ ,
 		       /(\s)(italiano|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
-		mt : [ /(\b)(hu(?:wa)?|kien|twieled)(\b)/gi ] ,
-		nl : [ /(\s)(hij|hem|zijn)(\b)/gi ] ,
-		no : [ /(\s)(han|ham)(\b)/gi ] ,
-		nb : [ /(\s)(han|ham)(\b)/gi ] ,
-		nn : [ /(\s)(han|ham)(\b)/gi ] ,
-		pl : [ /(\s)(on|był|syn|jego)(\b)/gi ] ,
+		mt : [ /(\b)(hu(?:wa)?|kien|twieled)(\s)/gi ] ,
+		nl : [ /(\s)(hij|hem|zijn)(\s)/gi ] ,
+		no : [ /(\s)(han|ham)(\s)/gi ] ,
+		nb : [ /(\s)(han|ham)(\s)/gi ] ,
+		nn : [ /(\s)(han|ham)(\s)/gi ] ,
+		pl : [ /(\s)(on|był|syn|jego)(\s)/gi ] ,
 		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|considerado|nomeado|nascido|filho|rei|conde)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|ar|log))([\s.,:;])/g , // professions
 		       /(\s)(român)([\s.,:;])/g ] , // demonyms
-		ru : [ /(\s)(он|сын|племянник|родился|[^\s]+ский)(\b)/gi ] ,
-		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\b)/g , // he was, -ian, son, former
-		       /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)(\b)/gi ] , // professions
-		sv : [ /(\s)(han|honom)(\b)/gi ] ,
-		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\b)/gi ]
+		ru : [ /(\s)(он|сын|племянник|родился|[^\s]+ский)(\s)/gi ] ,
+		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\s)/g , // he was, -ian, son, former
+		       /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)([\s.,:;])/gi ] , // professions
+		sv : [ /(\s)(han|honom)(\s)/gi ] ,
+		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ]
 	} ,
 	gender_female_marker : {
 		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
-		be : [ /(\s)(нарадзілася)(\b)/gi ] ,
-		bg : [ /(\s)(родена)(\b)/gi ] ,
-		cs : [ /(\s)(byla|[^\sA-Z]{2,}[cs]ká|dcer(?:a|ou)|bývalá)(\b)/g , // she was, -ian, daughter, former
-		       /(\s)(fotbalistka|historička|hokejistka|novinářka|politička|publicistka|řiditelka|spisovatelka|učitelka)(\b)/gi ] , // professions
-		da : [ /(\s)(hun|henne)(\b)/gi ] ,
-		de : [ /(\s)(sie|ihr)(\b)/gi ] ,
-		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)(\b)/gi ] ,
+		be : [ /(\s)(нарадзілася)(\s)/gi ] ,
+		bg : [ /(\s)(родена)(\s)/gi ] ,
+		cs : [ /(\s)(byla|[^\sA-Z]{2,}[cs]ká|dcer(?:a|ou)|bývalá)(\s)/g , // she was, -ian, daughter, former
+		       /(\s)(fotbalistka|historička|hokejistka|novinářka|politička|publicistka|řiditelka|spisovatelka|učitelka)([\s.,:;])/gi ] , // professions
+		da : [ /(\s)(hun|henne)(\s)/gi ] ,
+		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
+		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)([\s.,:;])/gi ] ,
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/g ] , // demonyms
 		fr : [ /(\s)(elle|(?:est|fut|était|a été)(?: (?:l')?une(?: femme)?| la)|née)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]ise|aine|euse))([\s.,:;])/g ] ,
-		fy : [ /(\s)(sy|har)(\b)/gi ] ,
+		fy : [ /(\s)(sy|har)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:a|unha))(\s)/gi ,
 		       /(\s)(coñecida|na(?:ci)?da|filla)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
@@ -967,12 +969,12 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
 		       /(\s)(conosciuta|nata|figlia)(\s)/ ,
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/g ] ,
-		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\b)/gi ] ,
-		nl : [ /(\s)(zij|ze|haar)(\b)/gi ] ,
-		no : [ /(\s)(hun|henne)(\b)/gi ] ,
-		nb : [ /(\s)(hun|henne)(\b)/gi ] ,
-		nn : [ /(\s)(hun|henne)(\b)/gi ] ,
-		pl : [ /(\s)(ona|była|córka|jej)(\b)/gi ] ,
+		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\s)/gi ] ,
+		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
+		no : [ /(\s)(hun|henne)(\s)/gi ] ,
+		nb : [ /(\s)(hun|henne)(\s)/gi ] ,
+		nn : [ /(\s)(hun|henne)(\s)/gi ] ,
+		pl : [ /(\s)(ona|była|córka|jej)(\s)/gi ] ,
 		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|considerada|nomeada|nascida|filha|rainha|condessa)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
@@ -980,11 +982,11 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}ă)([\s.,:;])/g , // feminine suffix
 		       /(\s)([^\sA-Z]{3,}(?:oare|logă?))([\s.,:;])/g , // professions
 		       /(\s)(românc?ă)([\s.,:;])/g ] , // demonyms
-		ru : [ /(\s)(она|дочь|племянница|родилась|[^\s]+ская)(\b)/gi ] ,
-		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\b)/g , // she was, -ian, daughter, former
-		       /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)(\b)/gi ] , // professions
-		sv : [ /(\s)(hon|henne)(\b)/gi ] ,
-		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\b)/gi ]
+		ru : [ /(\s)(она|дочь|племянница|родилась|[^\s]+ская)(\s)/gi ] ,
+		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\s)/g , // she was, -ian, daughter, former
+		       /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)([\s.,:;])/gi ] , // professions
+		sv : [ /(\s)(hon|henne)(\s)/gi ] ,
+		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {
@@ -1160,29 +1162,29 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 	loadingMessage : 'Looking for random item that could be a person...' ,
 	buttons : ['person','dunno','no_person'] ,
 	person_marker : {
-		cs : [ /(\b)(básník|fotbalistk?a|histori(?:k|čka)|hokejistk?a|kněz|novinář(?:ka)?|politi(?:k|čka)|publicistk?a|řiditel(?:ka)?|spisovatel(?:ka)?|učitel(?:ka)?)(\b)/gi ] ,
-		de : [ /(\b)((?:fußball|schau)spieler(?:in)?)(\b)/gi ] ,
-		en : [ /(\b)(he|him|she|her|born|died|who)(\b)/gi , // BASIC
-		       /(\b)(founder|journalist|judge|lawyer|nurse|officer|politician)(\b)/gi , // MISCELLANEOUS
-		       /(\b)(scholar|teacher)(\b)/gi , // SCHOOL
-		       /(\b)(inventor|scientist)(\b)/gi , // SCIENCE
-		       /(\b)(athlete|boxer|fencer|footballer|(?:football |hockey )?player|referee|runner|tennist)(\b)/gi , // SPORTS
-		       /(\b)(actor|actress|author|architect|director|guitarist|musician|poet|producer|singer|violinist|writer)(\b)/gi ] , // ARTISTS
-		fy : [ /(\b)(hy|him|sy|har|dy)(\b)/gi , // BASIS
-		       /(\b)(oprjochter|sjoernalist|rjochter|advokaat|ferpleger|ferpleechster|ferpleechkundige|agint|amtner|politikus)(\b)/gi , // FERSKILLENDE
-		       /(\b)(gelearde|learaar|dosint|learkrêft)(\b)/gi , // SKOALLE
-		       /(\b)(útfiner|wittenskipper)(\b)/gi , // WITTENSKIP
-		       /(\b)(atleet|sporter|sportman|sportfrou|bokser|skermer|fuotballer|(?:fuotbal|hockey)?spiler|skiedsrjochter|hurdrinner|tennisser)(\b)/gi , // SPORT
-		       /(\b)(akteur|aktrise|arsjitekt|regisseur|gitarist|muzikant|dichter|produsint|sjonger|sjongeres|sjongster|fioelist|skriuwer)(\b)/gi ] , // ARTYSTEN
-		is : [ /(\b)(fædd|fæddur)(\b)/gi ,
-			   /(\b)(\w+(son|dóttir))(\b)/gi ] ,
-		nl : [ /(\b)(hij|hem|zij|haar|geboren|overleden|die)(\b)/gi , // BASIS
-		       /(\b)(oprichter|journalist|rechter|advocaat|verpleger|verpleegster|verpleegkundige|agent|ambtenaar|politicus)(\b)/gi , // DIVERSE
-		       /(\b)(geleerde|leraar|lerares|docent|leerkracht)(\b)/gi , // SCHOOL
-		       /(\b)(uitvinder|wetenschapper)(\b)/gi , // WETENSCHAP
-		       /(\b)(atleet|sporter|sportman|sportvrouw|boxer|schermer|voetbal|(?:voetbal|hockey)?speler|scheidsrechter|hardloper|tennisser)(\b)/gi , // SPORT
-		       /(\b)(acteur|actrice|architect|regisseur|gitarist|muzikant|dichter|producent|zanger|zangeres|violist|schrijver)(\b)/gi ] , // ARTIESTEN
-		sk : [ /(\b)(básník|futbalistk?a|hokejistk?a|kňaz|novinár(?:ka)?|poetka|politi(?:k|čka)|publicistk?a|riaditeľ(?:ka)?|spisovateľ(?:ka)?|učiteľ(?:ka)?)(\b)/gi ] ,
+		cs : [ /(\s)(básník|fotbalistk?a|histori(?:k|čka)|hokejistk?a|kněz|novinář(?:ka)?|politi(?:k|čka)|publicistk?a|řiditel(?:ka)?|spisovatel(?:ka)?|učitel(?:ka)?)([\s.,:;])/gi ] ,
+		de : [ /(\s)((?:fußball|schau)spieler(?:in)?)([\s.,:;])/gi ] ,
+		en : [ /(\s)(he|him|she|her|born|died|who)(\s)/gi , // BASIC
+		       /(\s)(founder|journalist|judge|lawyer|nurse|officer|politician)([\s.,:;])/gi , // MISCELLANEOUS
+		       /(\s)(scholar|teacher)([\s.,:;])/gi , // SCHOOL
+		       /(\s)(inventor|scientist)([\s.,:;])/gi , // SCIENCE
+		       /(\s)(athlete|boxer|fencer|footballer|(?:football |hockey )?player|referee|runner|tennist)([\s.,:;])/gi , // SPORTS
+		       /(\s)(actor|actress|author|architect|director|guitarist|musician|poet|producer|singer|violinist|writer)([\s.,:;])/gi ] , // ARTISTS
+		fy : [ /(\s)(hy|him|sy|har|dy)(\s)/gi , // BASIS
+		       /(\s)(oprjochter|sjoernalist|rjochter|advokaat|ferpleger|ferpleechster|ferpleechkundige|agint|amtner|politikus)([\s.,:;])/gi , // FERSKILLENDE
+		       /(\s)(gelearde|learaar|dosint|learkrêft)([\s.,:;])/gi , // SKOALLE
+		       /(\s)(útfiner|wittenskipper)([\s.,:;])/gi , // WITTENSKIP
+		       /(\s)(atleet|sporter|sportman|sportfrou|bokser|skermer|fuotballer|(?:fuotbal|hockey)?spiler|skiedsrjochter|hurdrinner|tennisser)([\s.,:;])/gi , // SPORT
+		       /(\s)(akteur|aktrise|arsjitekt|regisseur|gitarist|muzikant|dichter|produsint|sjonger|sjongeres|sjongster|fioelist|skriuwer)([\s.,:;])/gi ] , // ARTYSTEN
+		is : [ /(\s)(fædd|fæddur)(\s)/gi ,
+			   /(\s)(\w+(son|dóttir))(\s)/gi ] ,
+		nl : [ /(\s)(hij|hem|zij|haar|geboren|overleden|die)(\s)/gi , // BASIS
+		       /(\s)(oprichter|journalist|rechter|advocaat|verpleger|verpleegster|verpleegkundige|agent|ambtenaar|politicus)([\s.,:;])/gi , // DIVERSE
+		       /(\s)(geleerde|leraar|lerares|docent|leerkracht)([\s.,:;])/gi , // SCHOOL
+		       /(\s)(uitvinder|wetenschapper)([\s.,:;])/gi , // WETENSCHAP
+		       /(\s)(atleet|sporter|sportman|sportvrouw|boxer|schermer|voetbal|(?:voetbal|hockey)?speler|scheidsrechter|hardloper|tennisser)([\s.,:;])/gi , // SPORT
+		       /(\s)(acteur|actrice|architect|regisseur|gitarist|muzikant|dichter|producent|zanger|zangeres|violist|schrijver)([\s.,:;])/gi ] , // ARTIESTEN
+		sk : [ /(\s)(básník|futbalistk?a|hokejistk?a|kňaz|novinár(?:ka)?|poetka|politi(?:k|čka)|publicistk?a|riaditeľ(?:ka)?|spisovateľ(?:ka)?|učiteľ(?:ka)?)([\s.,:;])/gi ] ,
 	} ,
 
 	getPageStructure : function ( data ) {
@@ -1790,14 +1792,11 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 	name : 'alma_mater' ,
 	mysql_table : 'potential_alma_mater' ,
 	loadingMessage : 'Looking for a person with no alma mater...' ,
-	buttons : ['done','dunno','no_occ'] ,
+	buttons : ['done','dunno','no_alma'] ,
 	mobile_bottom : 150 ,
 	hard_replace : {
-/*		'Q482980' : 'Q36180' , // Writer
-		'Q19546' : '' , // Pope
-		'Q121594' : '' , // Professor
-		'Q216541' : 'Q378622' // Racing driver
-*/	} ,
+//		'Q#####': 'Q#####'
+	} ,
 
 	getPageStructure : function ( data ) {
 		var self = this ;
@@ -1817,7 +1816,7 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 		h += "<div class='btn-group'>" ;
 		h += "<button id='done' class='btn btn-success'>Done</button> " ;
 		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
-		h += "<button id='no_occ' class='btn btn-primary'>Not listed</button> " ;
+		h += "<button id='no_alma' class='btn btn-primary'>Not listed</button> " ;
 		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
@@ -1905,7 +1904,7 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 			self.setItemStatus(data,'DONE') ;
 //			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
-		$('#no_occ').click ( function () {
+		$('#no_alma').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			self.setItemStatus(data,'NO') ;

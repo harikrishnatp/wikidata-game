@@ -20,6 +20,7 @@ $tables = array (
 	'potential_people' => 'person' ,
 	'potential_nationality' => 'nationality' ,
 	'potential_occupation' => 'occupation' ,
+	'potential_author' => 'no_author' ,
 	'potential_alma_mater' => 'alma_mater' ,
 	'people_no_date' => 'no_date' ,
 	'no_image' => 'no_image' ,
@@ -131,7 +132,14 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 	}
 	
 	if ( $table == 'potential_occupation' ) {
-		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P106') or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for nationality link
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P106') or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q5') ) { // Check for occupation/human link
+			deleteGameRow ( $table , $x->id ) ;
+			return false ;
+		}
+	}
+
+	if ( $table == 'potential_author' ) {
+		if ( !doesItemExist($x->item) or doesItemHaveLink($x->item,'P50') or !doesItemHaveLink($x->item,'P31')  or !doesItemHaveLink($x->item,'Q571') ) { // Check for author/book link
 			deleteGameRow ( $table , $x->id ) ;
 			return false ;
 		}
@@ -358,7 +366,7 @@ function getCandidatesFromTable ( $table ) {
 	$max_attempts = 10 ;
 	$cache = array() ;
 	$cache_size = 1000 ;
-	if ( in_array($table,array('no_image','potential_commonscat','potential_occupation','potential_alma_mater')) ) $cache_size = 20 ;
+	if ( in_array($table,array('no_image','potential_commonscat','potential_occupation','potential_author','potential_alma_mater')) ) $cache_size = 20 ;
 
 	while ( isset ( $tables[$table] ) ) { // Pre-defined table names only, no need to escape
 		while ( $max_attempts > 0 and count ( $cache ) == 0 ) {
@@ -413,7 +421,7 @@ if ( $action == 'get_candidate' ) {
 //	$table = $db->real_escape_string ( trim ( get_request ( 'table' , '' ) ) ) ;
 	$table = get_request ( 'table' , '' ) ;
 	if ( $table == 'all' ) {
-		$tk = array ( 'potential_people' , 'potential_nationality' , 'potential_occupation' , 'people_no_date' , 'potential_commonscat' , 'potential_alma_mater' ) ;
+		$tk = array ( 'potential_people' , 'potential_nationality' , 'potential_occupation' , 'potential_author' , 'people_no_date' , 'potential_commonscat' , 'potential_alma_mater' ) ;
 	// EXPENSIVE:  'no_image' , 'item_pairs', 'genderless_people'  ,  ) ;
 	// DONE : 'potential_disambig'
 

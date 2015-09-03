@@ -5,7 +5,7 @@ error_reporting(E_ERROR|E_CORE_ERROR|E_ALL|E_COMPILE_ERROR);
 ini_set('display_errors', 'On');
 require_once ( '../public_html/php/common.php' ) ;
 
-$batch_size = 10000 ;
+$batch_size = 1000 ;
 
 $unlikely_page_title = "vwhj9ew8h94whbviwg7vi7w" ;
 $db = openDB ( 'wikidata' , 'wikidata' ) ;
@@ -21,7 +21,7 @@ if ( 0 ) { // Pre-filter existing items?
 }
 
 // Get authors
-$url = "$wdq_internal_url?q=" . urlencode("claim[31:5] and claim[106:36180]") ;
+$url = "$wdq_internal_url?q=" . urlencode("claim[31:5] and claim[106:(tree[36180][][279])]") ;
 $j = json_decode ( file_get_contents ( $url ) ) ;
 $sql = "select * from wb_items_per_site WHERE ips_item_id IN (" . implode ( ',' , $j->items ) . ")" ;
 if(!$result = $db->query($sql)) die('There was an error running the query 1[' . $db->error . '] '.$sql);
@@ -82,6 +82,8 @@ foreach ( $people AS $site => $list ) {
 		}
 	}
 }
+
+$dbu = openToolDB ( 'merge_candidates' ) ;
 
 foreach ( $person2auth AS $q_item => $list ) {
 	$q_target = implode ( ',' , array_keys ( $list ) ) ;

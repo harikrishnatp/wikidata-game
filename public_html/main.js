@@ -31,6 +31,7 @@ var wdgame = {
 		no_date : '//upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Yin_and_Yang.svg/120px-Yin_and_Yang.svg.png' ,
 		no_image : '//upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		no_item : '//upload.wikimedia.org/wikipedia/commons/thumb/3/39/Nuvola_Red_Plus.svg/120px-Nuvola_Red_Plus.svg.png' ,
+		no_author : '//upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Nuvola_apps_bookcase_1_blue.svg/120px-Nuvola_apps_bookcase_1_blue.svg.png' ,
 		occupation : '//upload.wikimedia.org/wikipedia/commons/thumb/f/fb/HSLegal.svg/120px-HSLegal.svg.png' ,
 		alma_mater : '//upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Oxygen480-categories-applications-education-university.svg/120px-Oxygen480-categories-applications-education-university.svg.png' ,
 		commonscat : '//upload.wikimedia.org/wikipedia/commons/thumb/5/53/Red-black%2C_but_not_AVL_tree.svg/120px-Red-black%2C_but_not_AVL_tree.svg.png' ,
@@ -1767,6 +1768,149 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 //			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
 		} ) ;
 		$('#no_occ').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'NO') ;
+		} ) ;
+		$('#dunno').click ( function () {
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () {
+				wdgame.showNextScreen() ;
+			} ) ;
+		} ) ;
+	}
+
+} , wdgame_generic ) ;
+
+
+
+/********************************************************************************************************************************************
+ no_author
+*********************************************************************************************************************************************/
+
+wdgame.modes['no_author'] = $.extend ( true , {}, {
+
+//	debug:true,
+	name : 'Books without author' ,
+	mysql_table : 'potential_author' ,
+	loadingMessage : 'Looking for a book with no author...' ,
+	buttons : ['done','dunno','no_author'] ,
+	mobile_bottom : 150 ,
+	hard_replace : {
+//		'Q482980' : 'Q36180' , // Writer
+//		'Q19546' : '' , // Pope
+//		'Q121594' : '' , // Professor
+//		'Q216541' : 'Q378622' // Racing driver
+	} ,
+
+	getPageStructure : function ( data ) {
+		var self = this ;
+		var h = '' ;
+		h += "<div>This book has no author. The game offers authors linked from the Wikipedia articles. If the correct author is not offered, click \"not listed\" even if the author is in the article text.</div>" ;
+/*
+		if ( typeof $.cookie('nationality_warning') == 'undefined' ) {
+			h += "<div class='alert alert-warning fade in'>" ;
+			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
+			h += "<b>Please be careful!</b> The country suggestion is based on the current country on the city this person was born in. The country might have since changed, or didn't even exist. When in doubt, use <tt>Not sure</tt> or <tt>No</tt>!" ;
+			h += "</div>" ;
+		}
+*/
+		h += "<div id='data' class='item_container'></div>" ;
+		h += "<div class='decision'>" ;
+		h += "<div id='no_author'></div>" ;
+		h += "<div class='btn-group'>" ;
+		h += "<button id='done' class='btn btn-success'>Done</button> " ;
+		h += "<button id='dunno' class='btn btn-default' accesskey='x'>Not sure</button> " ;
+		h += "<button id='no_author2' class='btn btn-primary'>Not listed</button> " ;
+		h += "</div>" ;
+		h += "</div>" ;
+		return h ;
+	} ,
+	onAlertClose : function () {
+		var self = this ;
+//		$.cookie('occupation_warning', 'seen', { expires: 3650 });
+	} ,
+	showSections : function ( data ) {
+		var self = this ;
+		var authors = [] ;
+		$.each ( data.author.split(',') , function ( k , v ) {
+			var q = 'Q'+v ;
+			if ( typeof self.hard_replace[q] != 'undefined' ) q = self.hard_replace[q] ;
+			if ( q == '' ) return ;
+			if ( -1 != $.inArray ( q , authors ) ) return ;
+			authors.push ( q ) ;
+		} ) ;
+
+		wdgame.loadItemSummary ( {q:data.item , qs:authors , target:data.show?'#data':'#nope' , callback:function () {
+			if ( data.show ) {
+				self.author_candidates = 0 ;
+				self.did_set_author = false ;
+				var h = "<div class='btn-group' style='margin-bottom:10px'>" ;
+				$.each ( authors , function ( dummy , q ) {
+					h += "<button author='" + q + "' class='btn btn-default btn-large btn-author'>" ;
+					h += wdgame.wd.items[q].getLabel() ;
+					h += "</button>" ;
+					self.author_candidates++ ;
+				} ) ;
+				h += "</div>" ;
+				$('#no_author').html ( h ) ;
+				
+				function setAuthor ( o ) {
+					var q = o.attr('author') ;
+					var p = 'P50' ;
+					var id = data.id + '_' + q ;
+					o.off('click');
+					$('#run_status').append ( "<div id='"+id+"'>Setting " + o.text() + " as author for Q"+data.item+"...</div>" ) ;
+					o.html("<div><i>Adding...</i></div>") ;
+					
+					function setAuthorWidar () {
+						$.getJSON ( wdgame.widar_api , {
+							action:'set_claims',
+							ids:'Q'+data.item,
+							prop:p,
+							target:q,
+							botmode:1
+						} , function ( d ) {
+							if ( d.error != 'OK' ) {
+								$('#run_status div[id='+id+']').html("Trying again...") ;
+								setAuthorWidar() ;
+								return ;
+							}
+							$('#run_status div[id='+id+']').remove() ;
+							o.html("<div><i>ADDED!</i></div>") ;
+						} ) ;
+					}
+					
+					setAuthorWidar() ;
+				}
+
+				$('#no_author button.btn-author').click ( function () {
+					var o = $(this) ;
+//					if ( self.did_set_occ ) setTimeout ( function() { setOcc(o) } , 2000 ) ;
+//					else setOcc ( o ) ;
+					setAuthor ( o ) ;
+					self.author_candidates-- ;
+					self.did_set_author = true ;
+					if ( self.author_candidates == 0 ) $('#done').click() ;
+				} ) ;
+
+			}
+			self.getAndShow ( false ) ;
+		} } ) ;
+	} ,
+	addButtonTriggers : function ( data ) {
+		var self = this ;
+		$('#done').click ( function () {
+			if ( !self.did_set_author ) {
+				alert ( "No author was set!" ) ;
+				return ;
+			}
+			self.highlightButton ( $(this).attr('id') ) ;
+			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
+			self.setItemStatus(data,'DONE') ;
+//			wdgame.addStatementItem ( data.item , 'P27' , 'Q'+data.nationality , function () { self.setItemStatus(data,'YES') } ) ;
+		} ) ;
+		$('#no_author2').click ( function () {
 			self.highlightButton ( $(this).attr('id') ) ;
 			$('#main').fadeOut ( wdgame.fade_time , function () { wdgame.showNextScreen() ; } ) ;
 			self.setItemStatus(data,'NO') ;

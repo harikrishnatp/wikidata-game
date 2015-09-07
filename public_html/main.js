@@ -2186,7 +2186,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 			}
 
 
-			if ( 0 ) { // Create redirect
+			if ( 1 ) { // Create redirect
 				$('#run_status div[id='+data.id+']').html ( "Redirecting Q"+data.item2+" to Q"+data.item1 ) ;
 				var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
 				var params = {

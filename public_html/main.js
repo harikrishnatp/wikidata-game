@@ -2185,37 +2185,27 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 				return ;
 			}
 
-/*
-			if ( wdgame.settings.direct_delete && wdgame.user_is_admin ) {
-				$('#run_status div[id='+data.id+']').html ( "Directly deleting Q"+data.item2 ) ;
-			} else {
-				$('#run_status div[id='+data.id+']').html ( "Requesting deletion for Q"+data.item2 ) ;
-			}
-*/			
 
-
-			$('#run_status div[id='+data.id+']').html ( "Redirecting Q"+data.item2+" to Q"+data.item1 ) ;
-			var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
-
-
-//			setTimeout ( function () {
+			if ( 0 ) { // Create redirect
+				$('#run_status div[id='+data.id+']').html ( "Redirecting Q"+data.item2+" to Q"+data.item1 ) ;
+				var reason = 'Merged into [[Q'+data.item1+']], via The Game' ;
 				var params = {
 					action:'create_redirect',
 					from:'Q'+data.item2,
 					to:'Q'+data.item1,
 					botmode:1
 				} ;
-//				console.log ( params ) ;
 				$.getJSON ( wdgame.widar_api , params , function ( d2 ) {
-//					console.log ( d2 ) ;
 					if ( d2.error != 'OK' ) {
 						$('#run_status div[id='+data.id+']').html ( "REDIRECT FAILED:<br/>"+d2.error+"<br/>Not trying again." ) ;
 						return ;
 					}
 					self.setItemStatus(data,'SAME') ;
 				} ) ;
+			} else {
+				self.setItemStatus(data,'SAME') ;
+			}
 
-//			} , 2000 ) ;
 			
 		} ) ;
 		wdgame.showNextScreen() ;

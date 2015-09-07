@@ -614,6 +614,7 @@ var wdgame = {
 	
 	showStatsScreen : function () {
 		var self = this ;
+		var show_done = true ;
 		$('#main').html ( "<i>Loading statistics...</i>" ) ;
 		$.get ( self.api , {
 			action:'stats',
@@ -627,8 +628,9 @@ var wdgame = {
 			h += "<h3>Overview</h3>" ;
 			h += "<div class='lead'>Total number of players: " + d.players + "</div>" ;
 			h += "<table class='table-condensed table-striped'>" ;
-//			h += "<thead><tr><th>Game</th><th>Total</th><th>Done</th><th>Done %</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
-			h += "<thead><tr><th>Game</th><th>Total</th><th>Your score</th><th>Your rank</th></tr></thead>" ;
+			h += "<thead><tr><th>Game</th><th>Total</th>" ;
+			if ( show_done ) h += "<th>Done</th><th>Done %</th>" ;
+			h += "<th>Your score</th><th>Your rank</th></tr></thead>" ;
 			h += "<tbody>" ;
 			$.each ( d.data , function ( mode , v ) {
 				if ( typeof self.modes[mode] == 'undefined' ) return ;
@@ -637,8 +639,10 @@ var wdgame = {
 				h += "<tr>" ;
 				h += "<th>" + self.modes[mode].name + "</th>" ;
 				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1+v.todo*1) + "</td>" ;
-//				h += "<td class='num'>" + self.numberWithCommas(v.done_all*1) + "</td>" ;
-//				h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
+				if ( show_done ) {
+					h += "<td class='num'>" + self.numberWithCommas(v.done_all*1) + "</td>" ;
+					h += "<td class='num'>" + (Math.floor(v.done_all*100*perc_factor/(v.done_all*1+v.todo*1))/perc_factor).toFixed(2) + "%</td>" ;
+				}
 				h += "<td class='num'>" + self.numberWithCommas(v.your_score) + "</td>" ;
 				h += "<td class='num'>" + self.numberWithCommas(v.rank) + "</td>" ;
 				h += "</tr>" ;
@@ -646,8 +650,10 @@ var wdgame = {
 			h += "</tbody>" ;
 			h += "<tfoot><tr><th>All</th>" ;
 			h += "<td class='num'>" + self.numberWithCommas(sum.total) + "</td>" ;
-//			h += "<td class='num'>" + self.numberWithCommas(sum.done) + "</td>" ;
-//			h += "<td class='num'>" + (Math.floor(sum.done*100*perc_factor/sum.total)/perc_factor).toFixed(2) + "%</td>" ;
+			if ( show_done ) {
+				h += "<td class='num'>" + self.numberWithCommas(sum.done) + "</td>" ;
+				h += "<td class='num'>" + (Math.floor(sum.done*100*perc_factor/sum.total)/perc_factor).toFixed(2) + "%</td>" ;
+			}
 			h += "<td></td>" ;
 			h += "<td></td>" ;
 			h += "</tr></tfoot>" ;
@@ -656,6 +662,7 @@ var wdgame = {
 			h += "<h3>Top 10 players</h3>" ;
 			$.each ( d.data , function ( mode , v ) {
 				if ( typeof self.modes[mode] == 'undefined' ) return ;
+				h += "<div style='display:inline-block;margin-right:30px;'>" ;
 				h += "<h4>Game: <i>" + self.modes[mode].name + "</i></h4>" ;
 				h += "<table class='table-condensed table-striped'>" ;
 				h += "<thead><tr><th>#</th><th>User</th><th>Score</th></tr></thead>" ;
@@ -667,6 +674,7 @@ var wdgame = {
 					h += "<tr><td class='num'>" + (k2+1) + "</td><td>" + u + "</td><td class='num'>" + self.numberWithCommas(v2.score) + "</td></tr>" ;
 				} ) ;
 				h += "</tbody></table>" ;
+				h += "</div>" ;
 			} ) ;
 			
 			$('#main').html ( h ) ;

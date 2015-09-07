@@ -972,7 +972,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/g ] ,
 		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\s)/gi ] ,
 		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
-		no : [ /(\s)(hun|henne|hennes|?:[^\s]{3,})?kvinne|datter)([\s.,:;])/gi ] ,
+		no : [ /(\s)(hun|henne)(\s)/gi ] ,
 		nb : [ /(\s)(hun|henne)(\s)/gi ] ,
 		nn : [ /(\s)(hun|henne)(\s)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\s)/gi ] ,

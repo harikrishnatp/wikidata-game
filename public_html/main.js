@@ -984,7 +984,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(hun|henne)(\s)/gi ] ,
 		nn : [ /(\s)(hun|henne)(\s)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\s)/gi ] ,
-		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|considerada|nomeada|nascida|filha|rainha|condessa)(\s)/gi ,
+		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|considerada|nomeada|nascida|filha|rainha|condessa|primeira mulher)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(ea|(?:este|a fost) (?:una|o)|cunoscută|născută|fiica)(\s)/gi ,

@@ -930,7 +930,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		fy : [ /(\s)(hy|him)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:o|un))(\s)/gi ,
 		       /(\s)(coñecido|na(?:ci)?do|fillo)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|xornalista)([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
@@ -942,8 +942,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(han|ham|son)(\s)/gi ] ,
 		nn : [ /(\s)(han|ham)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\s)/gi ] ,
-		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|considerado|nomeado|nascido|filho|irmão|homem|marido|esposo|casado)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:or|logo)|rei|conde|político|deputado|prefeito|ministro|sacerdote|juiz|ator|médico|advogado)([\s.,:;])/g , // professions
+		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|considerado|nomeado|nascido|filho|irmão|pai|homem|marido|esposo|casado)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}(?:or|logo)|rei|conde|marquês|político|deputado|prefeito|ministro|sacerdote|juiz|ator|médico|advogado|engenheiro|arquitec?to)([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|ar|log))([\s.,:;])/g , // professions
@@ -984,7 +984,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nb : [ /(\s)(hun|henne)(\s)/gi ] ,
 		nn : [ /(\s)(hun|henne)(\s)/gi ] ,
 		pl : [ /(\s)(ona|była|córka|jej)(\s)/gi ] ,
-		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|considerada|nomeada|nascida|filha|irmã|mulher|esposa|casada)(\s)/gi ,
+		pt : [ /(\s)(d?ela|(?:é|foi|era) (?:a|uma)|conhecida|considerada|nomeada|nascida|filha|irmã|mãe|mulher|esposa|casada)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|deputada|ministra|ac?triz|rainha|condessa|advogada)([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}ana|brasileira)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(ea|(?:este|a fost) (?:una|o)|cunoscută|născută|fiica)(\s)/gi ,

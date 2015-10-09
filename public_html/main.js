@@ -929,8 +929,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:[ao]is|ain|eur))([\s.,:;])/g ] ,
 		fy : [ /(\s)(hy|him)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:o|un))(\s)/gi ,
-		       /(\s)(coñecido|na(?:ci)?do|fillo)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|xornalista)([\s.,:;])/g , // professions
+		       /(\s)(coñecido|na(?:ci)?do|finado|fillo)(\s)/gi ,
+		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|actor)([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
@@ -943,7 +943,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		nn : [ /(\s)(han|ham)(\s)/gi ] ,
 		pl : [ /(\s)(on|był|syn|jego)(\s)/gi ] ,
 		pt : [ /(\s)(d?ele|(?:é|foi|era) (?:o|um)|conhecido|considerado|nomeado|nascido|filho|irmão|pai|homem|marido|esposo|casado)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:or|logo)|rei|conde|marquês|político|deputado|prefeito|ministro|sacerdote|juiz|ator|médico|advogado|engenheiro|arquitec?to)([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:or|logo)|rei|conde|marquês|político|deputado|prefeito|ministro|sacerdote|juiz|ator|médico|advogado|engenheiro|arquitec?to|empresário)([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ês|ano)|brasileiro)([\s.,:;])/g ] , // demonyms
 		ro : [ /(\s)(el|(?:este|a fost) (?:un(?:ul| om)?)|cunoscut|născut|fiul)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|ar|log))([\s.,:;])/g , // professions
@@ -971,7 +971,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		fy : [ /(\s)(sy|har)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:a|unha))(\s)/gi ,
 		       /(\s)(coñecida|na(?:ci)?da|filla)(\s)/gi ,
-		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
+		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|actriz)([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,

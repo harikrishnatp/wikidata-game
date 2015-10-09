@@ -9,10 +9,14 @@ var wikidata_distributed_game = {
 	serial : 0 ,
 	vertical : false ,
 	widar : {} ,
+	wd : {} ,
+	autodesc_cache : {} ,
 
 	init : function () {
 		var me = this ;
 		me.lang = me.fallback_lang ;
+		
+		me.wd = new WikiData ;
 		
 		me.vertical = (window.innerHeight > window.innerWidth) ;
 		$('a.navbar-brand').click ( function () {
@@ -66,6 +70,7 @@ var wikidata_distributed_game = {
 	} ,
 
 	escapeAttribute : function ( s ) {
+		if ( typeof s == 'undefined' ) s = '' ;
 		return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;').replace(/\//g,'&#x2F;') ;
 	} ,
 	
@@ -168,7 +173,6 @@ var wikidata_distributed_game = {
 		
 		function fin () {
 			if ( me.isRunning(-1) ) return ;
-			me.nextTile() ;
 		}
 		
 		// Log action in game central
@@ -208,6 +212,8 @@ var wikidata_distributed_game = {
 		}
 		me.isRunning(1);
 		do_action() ;
+
+		me.nextTile() ;
 	} ,
 	
 	getBaseAPI : function ( g ) {
@@ -228,6 +234,7 @@ var wikidata_distributed_game = {
 				var q = me.sanitizeQ ( sec.q ) ;
 				h += "<div class='item_preview' q='" + q + "'>" ;
 				h += "<div class='item_label'>" + q + "...</div>" ;
+				h += "<div class='item_options'></div>" ;
 				h += "<div class='item_description clearfix'></div>" ;
 				h += "</div>" ;
 			} else if ( sec.type == 'text' ) {
@@ -289,6 +296,33 @@ var wikidata_distributed_game = {
 		$('#tile_'+tile.secnum+' div.item_preview').each ( function () {
 			var o = $(this) ;
 			var q = o.attr('q') ;
+			
+			// Language options
+			me.wd.getItemBatch ( [q] , function () {
+				var i = me.wd.getItem(q) ;
+				if ( typeof i == 'undefined' ) return ;
+				var links = [] ;
+				links.push ( { lang:'auto' , label:'Auto' } ) ;
+				var sitelinks = i.getWikiLinks() ;
+				$.each ( sitelinks , function ( wiki , v ) {
+					var m = wiki.match ( /^(.+)wiki$/ ) ;
+					if ( m == null ) return ;
+					var l = m[1] ;
+					links.push ( { lang:l , label:l , page:v.title } ) ;
+				} ) ;
+				var h = '' ;
+				$.each ( links , function ( k , v ) {
+					if ( k > 0 ) h += ' | ' ;
+					h += "<a href='#' class='itemoption'" ;
+					h += " lang='" + v.lang + "'" ;
+					h += " title='" + me.escapeAttribute(v.page) + "'" ;
+					h += ">" + v.label + "</a>" ;
+				} ) ;
+				o.find('div.item_options').html ( h ) ;
+				o.find('div.item_options a.itemoption').click ( me.clickItemOption ) ;
+			} ) ;
+			
+			// Automatic description
 			$.get ( '/autodesc/?q='+q+'&lang='+me.lang+'&mode=long&links=text&format=json&media=1&thumb=120' , function ( d ) {
 				var desc = d.result ;
 				if ( desc.match(/Cannot auto/) && d.manual_description != '' ) desc = d.manual_description ;
@@ -304,6 +338,7 @@ var wikidata_distributed_game = {
 					}
 				}
 				
+				me.autodesc_cache[q] = desc ;
 				o.find('div.item_label').html ( "<b>" + me.toText ( d.label ) + "</b><span class='pull-right'>[<a href='//www.wikidata.org/wiki/" + q + "'>" + q + "</a>]</span>" ) ;
 				o.find('div.item_description').html ( desc ) ;
 				
@@ -317,6 +352,49 @@ var wikidata_distributed_game = {
 				o.find('div.item_description').html ( "<i>Automatic description failed. Maybe item does not exist?</i>" ) ;
 			} ) ;
 		} ) ;
+	} ,
+	
+	loadWikiIntro : function ( lang , title , callback ) {
+		var server = lang + '.wikipedia.org' ;
+		$.getJSON ( '//'+server+'/w/api.php?callback=?' , {
+			action:'query',
+			prop:'extracts',
+			exchars:1000,
+//			explaintext:1,
+			titles:title ,
+			format:'json'
+		} , function ( d ) {
+			$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+				callback ( v.extract ) ;
+//				me.wikipedia_text_cache[key] = $.trim(v.extract) ;
+//				if ( typeof callback != 'undefined' ) callback ( self.wikipedia_text_cache[key] ) ;
+			} ) ;
+		} ) ;
+	} ,
+	
+	clickItemOption : function () {
+		var me = wikidata_distributed_game ;
+		var o = $(this) ;
+		var p = $(o.parents('div.item_preview').get(0)) ;
+		var lang = o.attr('lang') ;
+		var title = o.attr('title') ;
+		var q = p.attr('q') ;
+		
+		
+		if ( lang == 'auto' ) {
+			var desc = me.autodesc_cache[q] ;
+			p.find('div.item_description').html ( desc ) ;
+		} else {
+//			p.find('div.item_description').html ( '<i>Loading...</i>' ) ;
+			me.loadWikiIntro ( lang , title , function ( desc ) {
+				p.find('div.item_description').html ( desc ) ;
+				p.find('div.item_description a').each ( function () {
+					var o = $(this) ;
+				} ) ;
+			} ) ;
+		}
+		
+		return false ;
 	} ,
 	
 	showCurrentGame : function () {
@@ -338,8 +416,10 @@ var wikidata_distributed_game = {
 		var me = this ;
 		var g = me.current_game ;
 		if ( g.cache.length > 0 ) g.cache.shift() ;
-		$('div.tile:first').remove() ;
-		me.updateCurrentGame() ;
+		$('div.tile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
+			$('div.tile:first').remove() ;
+			me.updateCurrentGame() ;
+		})
 	} ,
 	
 	startGame : function ( id ) {

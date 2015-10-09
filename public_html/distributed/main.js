@@ -245,6 +245,18 @@ var wikidata_distributed_game = {
 					h += "</div>" ;
 				}
 				h += "<div class='sec_text'>" + me.toText ( sec.text||'' ) + "</div>" ;
+			} else if ( sec.type == 'wikipage' ) {
+				var m = sec.wiki.match ( /^(.+)wiki$/ ) ;
+				if ( m == null ) console.log ( sec.wiki ) ;
+				var l = m[1] ;
+				var url = 'https://' + l + '.wikipedia.org/wiki/' + encodeURIComponent(sec.title.replace(/ /g,'_')) ;
+				h += "<div class='sec_text_title'>" ;
+				h += "<a target='_blank' class='external' href='" + me.escapeAttribute(url) + "'>" + me.toText(sec.title) + "</a>" ;
+				h += " <small>[" + me.toText(sec.wiki) + "]</small>" ;
+				h += "</div>" ;
+				h += "<div class='wikipage_text' lang='"+me.escapeAttribute(l)+"' title='"+me.escapeAttribute(sec.title)+"'><i>Loading...</i></div>" ;
+			} else {
+				console.log ( "Unknown section type" , sec ) ;
 			}
 			h += "</div>" ;
 		} ) ;
@@ -291,6 +303,13 @@ var wikidata_distributed_game = {
 			$('#'+v.id).click ( function () {
 				me.controlClick ( v ) ;
 			} ) ;
+		} ) ;
+		
+		$('#tile_'+tile.secnum+' div.wikipage_text').each ( function () {
+			var o = $(this) ;
+			var lang = o.attr('lang') ;
+			var title = o.attr('title') ;
+			me.loadWikiIntro ( lang , title , function ( desc ) { o.html ( desc ) ; } ) ;
 		} ) ;
 		
 		$('#tile_'+tile.secnum+' div.item_preview').each ( function () {
@@ -365,9 +384,10 @@ var wikidata_distributed_game = {
 			format:'json'
 		} , function ( d ) {
 			$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
+				var t = v.extract.split ( "\n" ) ;
+				t[t.length-1] = t[t.length-1].replace ( /...\s*$/m , '' ) ;
+				v.extract = $.trim ( t.join ( "\n" ) ) ;
 				callback ( v.extract ) ;
-//				me.wikipedia_text_cache[key] = $.trim(v.extract) ;
-//				if ( typeof callback != 'undefined' ) callback ( self.wikipedia_text_cache[key] ) ;
 			} ) ;
 		} ) ;
 	} ,
@@ -385,12 +405,8 @@ var wikidata_distributed_game = {
 			var desc = me.autodesc_cache[q] ;
 			p.find('div.item_description').html ( desc ) ;
 		} else {
-//			p.find('div.item_description').html ( '<i>Loading...</i>' ) ;
 			me.loadWikiIntro ( lang , title , function ( desc ) {
 				p.find('div.item_description').html ( desc ) ;
-				p.find('div.item_description a').each ( function () {
-					var o = $(this) ;
-				} ) ;
 			} ) ;
 		}
 		

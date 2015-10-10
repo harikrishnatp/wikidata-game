@@ -11,6 +11,7 @@ var wikidata_distributed_game = {
 	widar : {} ,
 	wd : {} ,
 	autodesc_cache : {} ,
+	shortcuts : {} ,
 
 	init : function () {
 		var me = this ;
@@ -23,6 +24,8 @@ var wikidata_distributed_game = {
 			me.showGames() ;
 			return false ;
 		} ) ;
+		
+		$(window).keypress ( me.onKeyPress ) ;
 
 
 		function fin () {
@@ -31,6 +34,8 @@ var wikidata_distributed_game = {
 			var h = '' ;
 			if ( me.widar.isLoggedIn() ) {
 				h = me.widar.getUserName() ;
+				$('#user_icon').show() ;
+				$('#user_icon a').click ( me.showUserSettings ) ;
 			} else {
 				h = me.widar.getLoginLink('Log in') ;
 			}
@@ -38,13 +43,30 @@ var wikidata_distributed_game = {
 
 			
 			var v = me.getUrlVars() ;
-			if ( typeof v.game != 'undefined' ) me.startGame ( v.game*1 ) ;
+			if ( v.mode == 'settings' ) me.showUserSettings() ;
+			else if ( typeof v.game != 'undefined' ) {
+				var opt ;
+				if ( typeof v.opt != 'undefined' ) opt = JSON.parse ( decodeURIComponent ( v.opt ) ) ;
+				me.startGame ( v.game*1 , opt ) ;
+			}
 			else me.showGames() ;
 		}
 
 		me.isRunning(1);
 		me.widar = new WiDaR ( fin ) ;
 		me.loadGames ( fin ) ;
+	} ,
+	
+	onKeyPress : function ( e ) {
+		var me = wikidata_distributed_game ;
+		if ( typeof me.current_game == 'undefined' ) return ;
+		var game_id = me.current_game.id ;
+		var tile_id = me.current_game.cache[0].id ;
+		if ( typeof me.shortcuts[game_id] == 'undefined' ) return ;
+		if ( typeof me.shortcuts[game_id][tile_id] == 'undefined' ) return ;
+		if ( typeof me.shortcuts[game_id][tile_id][e.key] == 'undefined' ) return ;
+//		console.log ( game_id , tile_id , e.key , me.shortcuts[game_id][tile_id][e.key] ) ;
+		$('#'+me.shortcuts[game_id][tile_id][e.key]).click() ;
 	} ,
 	
 	isRunning : function ( diff ) {
@@ -263,6 +285,7 @@ var wikidata_distributed_game = {
 
 		// Controls
 		var control_actions = [] ;
+		var shortcuts = { yes:1 , skip:2 , no:3 } ;
 		var type2class = { green:'btn-success' , white:'btn-default' , blue:'btn-primary' , yellow:'btn-warning' } ;
 		h += "<div class='col-md-12 control_box'><div class='row'>" ;
 		if ( me.widar.isLoggedIn() ) {
@@ -276,7 +299,22 @@ var wikidata_distributed_game = {
 						me.serial++ ;
 						h += "<button id='" + control_id + "' type='button' class='btn btn-lg" ;
 						if ( typeof type2class[v.type||''] != 'undefined' ) h += ' ' + type2class[v.type] ;
-						h += "'>" + v.label + "</button>" ;
+						h += "'" ;
+						
+						var ak = '' ;
+						if ( typeof shortcuts[v.decision] != 'undefined' ) ak = shortcuts[v.decision] ;
+						else if ( typeof v.shortcut != 'undefined' && v.shortcut.length == 1 ) ak = me.toText(v.shortcut) ;
+						
+						if ( ak != '' ) {
+							h += " title='Or press " + ak + "'" ;
+							var game_id = me.current_game.id ;
+							var tile_id = tile.id ;
+							if ( typeof me.shortcuts[game_id] == 'undefined' ) me.shortcuts[game_id] = {} ;
+							if ( typeof me.shortcuts[game_id][tile_id] == 'undefined' ) me.shortcuts[game_id][tile_id] = {} ;
+							me.shortcuts[game_id][tile_id][ak] = control_id ;
+						}
+						
+						h += ">" + v.label + "</button>" ;
 						control_actions.push ( { id:control_id , tile:tile , o:v } ) ;
 					} ) ;
 					h += "</div>" ;
@@ -298,7 +336,7 @@ var wikidata_distributed_game = {
 
 		
 		// Post-coital cleanup
-
+		
 		$.each ( control_actions , function ( k , v ) {
 			$('#'+v.id).click ( function () {
 				me.controlClick ( v ) ;
@@ -438,21 +476,65 @@ var wikidata_distributed_game = {
 		})
 	} ,
 	
-	startGame : function ( id ) {
+	sanitizeID : function ( id ) {
+		return id ; // TODO FIXME
+	} ,
+	
+	startGame : function ( id , start_options ) {
 		var me = this ;
 		var g = me.games[''+id] ;
 		if ( typeof g == 'undefined' ) {
 			return me.showGames ( { 'class':'danger',msg:"The game you tried to play does not exists, or is deactivated. Please try another one!"} ) ;
 		}
 		me.current_game = g ;
-		window.location.hash = 'game='+id ;
 		
 		var h = '' ;
-		h += "<div class='row lead'><div class='col-md-12'><div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
+		h += "<div class='row lead'>" ;
+		h += "<div class='col-md-12'>" ;
+		h += "<div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
 		h += "<div class='game_description'>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
+		if ( typeof g.chosen_options == 'undefined' ) g.chosen_options = start_options||{} ;
+		if ( typeof g.options != 'undefined' ) {
+			h += "<div>" ;
+			$.each ( g.options , function ( k , v ) {
+				h += "<div style='display:inline-block;margin-right:30px'>" ;
+				h += "<span>" + me.toText ( v.name ) + "</span> : " ;
+				h += '<div class="btn-group" data-toggle="buttons">' ;
+				v.input_name = 'game_options_' + me.sanitizeID ( v.key ) ;
+				$.each ( v.values , function ( k2 , v2 ) {
+					h += '<label class="btn btn-primary' ;
+					if ( typeof g.chosen_options[v.key] == 'undefined' ) g.chosen_options[v.key] = k2 ;
+					if ( g.chosen_options[v.key] == k2 ) h += ' active' ;
+					h += '">' ;
+					h += '<input type="radio" name="' + v.input_name + '" key="' + me.escapeAttribute(v.key) + '" value="' + me.escapeAttribute(k2) + '" autocomplete="off"' ;
+					if ( g.chosen_options[v.key] == k2 ) h += ' checked' ;
+					h += '> ' + v2 + '</label>' ;
+				} ) ;
+				h += "</div>" ;
+				h += "</div>" ;
+			} ) ;
+			h += "</div>" ;
+		}
 		h += "</div></div>" ;
 		h += "<div id='tiles' class='row'></div>" ;
 		$('#main').html ( h ) ;
+		
+		$.each ( (g.options||{}) , function ( k , v ) {
+			$('#main div.lead input[name="'+v.input_name+'"]').change ( function () {
+				var o = $(this) ;
+				var key = o.attr('key') ;
+				var value = o.attr('value') ;
+				g.chosen_options[key] = value ;
+				g.cache = [] ;
+				me.startGame ( id ) ;
+			} ) ;
+		} ) ;
+
+		var loc = [] ;
+		loc.push ( 'game='+id ) ;
+		var j = JSON.stringify ( g.chosen_options ) ;
+		if ( j != '{}' ) loc.push ( 'opt='+encodeURIComponent(j) ) ;
+		window.location.hash = loc.join ( '&' ) ;
 		
 		$.each ( g.cache , function ( k , v ) { v.visible = false } ) ;
 		
@@ -464,11 +546,15 @@ var wikidata_distributed_game = {
 		var g = me.current_game ;
 		if ( g.cache.length < me.precache_games ) {
 			me.isRunning(1);
-			$.getJSON ( me.getBaseAPI(g) , {
+			var params = {
 				action:'tiles' ,
 				num:(me.precache_games-g.cache.length) ,
 				lang:me.lang
-			} , function ( d ) {
+			} ;
+			$.each ( (g.chosen_options||{}) , function ( k , v ) {
+				params[k] = v ;
+			} ) ;
+			$.getJSON ( me.getBaseAPI(g) , params , function ( d ) {
 				$.each ( d , function ( dummy , tile ) {
 					g.cache.push ( tile ) 
 				} ) ;
@@ -480,7 +566,70 @@ var wikidata_distributed_game = {
 		me.showCurrentGame() ;
 	} ,
 	
+	getRecentChanges : function ( o , callback ) {
+		var me = this ;
+		var params = { action:'rc' } ;
+		if ( typeof o.user != 'undefined' ) params.user = o.user ;
+		me.isRunning(1);
+		$.get ( './api.php' , params , function ( d ) {
+			me.isRunning(-1);
+			callback ( d.data ) ;
+		} ) ;
+	} ,
+	
+	showUserSettings : function () {
+		var me = wikidata_distributed_game ;
+		me.current_game = undefined ;
+		window.location.hash = 'mode=settings' ;
+		
+		var h = '' ;
+		h += '<div class="panel panel-default">' ;
+		h += '<div class="panel-heading">User settings</div>' ;
+		h += '<div class="panel-body"></div>' ;
+		h += '</div>' ;
+		$('#main').html(h) ;
+
+		me.getRecentChanges ( { user:me.widar.getUserName() } , function ( rc ) {
+			var h = "" ;
+			h += "<table class='table table-condensed table-striped'>" ;
+			h += "<thead><tr><th>Game</th><th>Item(s)</th><th>Decision</th><th>Time</th></tr></thead>" ;
+			h += "<tbody>" ;
+			$.each ( rc , function ( k , v ) {
+			
+				var qs = [] ;
+				var j = JSON.parse ( v.api_action ) ;
+				$.each ( j , function ( k1 , v1 ) {
+					if ( typeof v1.action == 'undefined' ) return ;
+					var q ;
+					if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
+					if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
+					if ( typeof q != 'undefined' ) qs.push ( "<a href='//www.wikidata.org/wiki/"+q+"' target='_blank'>"+q+"</a>" ) ;
+				} ) ;
+			
+				j = JSON.parse ( v.json ) ;
+				h += "<tr>" ;
+				h += "<td><a href='#' game='"+v.game+"'>" + me.toText ( me.t ( j.label ) ) + "</a></td>" ;
+				h += "<td>" + qs.join('<br/>') + "</td>" ;
+				h += "<td>" + v.decision + "</td>" ;
+				h += "<td>" + v.timestamp + "</td>" ;
+				h += "</tr>" ;
+			} ) ;
+			h += "</tbody></table>" ;
+			$('#main div.panel-body').html ( h ) ;
+			$('#main div.panel-body a[game]').click ( function () {
+				var o = $(this) ;
+				me.startGame ( o.attr('game') ) ;
+			} ) ;
+		} ) ;
+		return false ;
+	} ,
+	
 	addNewGame : function () {
+		var me = this ;
+		me.current_game = undefined ;
+		window.location.hash = 'mode=add_game' ;
+		
+		$('#main').html('To do') ;
 		return false ;
 	} ,
 	

@@ -103,6 +103,24 @@ if ( $action == 'update_game' ) {
 	$sql = "INSERT IGNORE INTO actions (user,game,tile,timestamp,decision,api_action) VALUES ($uid,$game,'$tile','$ts','$decision','$api_action')" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 
+} else if ( $action == 'rc' ) {
+
+	$user = get_request ( 'user' , '' ) ;
+	$max = get_request ( 'max' , 20 ) * 1 ;
+
+	$sql = "SELECT *,actions.id AS aid FROM user,games,actions WHERE actions.game=games.id AND user.id=actions.user AND games.status='OK'" ;
+	if ( $user != '' ) $sql .= " AND user.name='" . $db->real_escape_string ( $user ) . "'" ;
+	$sql .= " ORDER BY timestamp DESC" ;
+	$sql .= " LIMIT $max" ;
+	$out['sql'] = $sql ;
+	
+	$out['data'] = array() ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	while($o = $result->fetch_object()) {
+		$out['data'][] = $o ;
+	}
+	
+
 }
 
 print json_encode ( $out ) ;

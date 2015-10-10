@@ -150,6 +150,10 @@ div.control_box_vertical {
 #spinning {
 	margin-top:12px;
 }
+
+#user_icon { display:none; }
+#user_icon a { padding:2px; }
+
 </style>
 
 </head>
@@ -167,16 +171,17 @@ div.control_box_vertical {
         <span class="icon-bar"></span>
       </button>
       <a class="navbar-brand" href="#">The Distributed Game</a>
+		<ul class="nav navbar-nav">
+			<li id='spinning'><img src='https://upload.wikimedia.org/wikipedia/commons/7/7f/Throbber_allbackgrounds_monochrome.gif' /></li>
+		</ul>
     </div>
     
 
     <!-- Collect the nav links, forms, and other content for toggling -->
     <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-		<ul class="nav navbar-nav">
-			<li id='spinning'><img src='https://upload.wikimedia.org/wikipedia/commons/7/7f/Throbber_allbackgrounds_monochrome.gif' /></li>
-		</ul>
 		<ul class="nav navbar-nav navbar-right">
 			<li id='widar'></li>
+			<li id='user_icon'><a href='#'><img border=0 src='https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Gnome-stock_person.svg/45px-Gnome-stock_person.svg.png'/></a></li>
 		</ul>
 <!--
       <ul class="nav navbar-nav">

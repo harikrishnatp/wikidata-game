@@ -46,7 +46,7 @@ xyz( [
                             "value": "{\"entity-type\":\"item\",\"numeric-id\":42}"
                         }
                     },
-                    { "type": "white", "decision": "dunno", "label": "Dunno" },
+                    { "type": "white", "decision": "skip", "label": "Dunno" },
                     { "type": "blue", "decision": "no", "label": "Nope" }
                 ]
             }

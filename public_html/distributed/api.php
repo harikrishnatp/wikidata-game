@@ -122,6 +122,17 @@ if ( $action == 'update_game' ) {
 		$out['data'][] = $o ;
 	}
 	
+} else if ( $action == 'store_game' ) {
+
+	$url = get_request ( 'api' , '' ) ;
+	if ( $url != '' ) {
+		$sql = "INSERT INTO games (api) VALUES ('" . $db->real_escape_string ( $url ) . "')" ;
+		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+		$out['id'] = $db->insert_id ;
+		updateGame ( $out['id'] ) ;
+		updateGameFile() ;
+		$out['data'] = json_decode ( file_get_contents ( 'games.json' ) ) ;
+	}
 
 }
 

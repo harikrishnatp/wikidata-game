@@ -99,10 +99,14 @@ var wikidata_distributed_game = {
 		return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;').replace(/\//g,'&#x2F;') ;
 	} ,
 	
+	getMainLang : function () {
+		return this.lang ;
+	} ,
+	
 	t : function ( o ) {
 		var me = this ;
 		if ( typeof o == 'undefined' ) return 'No object passed' ;
-		if ( typeof o[me.lang] != 'undefined' ) return o[me.lang] ;
+		if ( typeof o[me.getMainLang()] != 'undefined' ) return o[me.getMainLang()] ;
 		if ( typeof o[me.fallback_lang] != 'undefined' ) return o[me.fallback_lang] ;
 		return "<i>No suitable translation found</i>" ;
 	} ,
@@ -369,7 +373,7 @@ var wikidata_distributed_game = {
 		$('#tile_'+tile.secnum+' div.item_preview').each ( function () {
 			var o = $(this) ;
 			var q = o.attr('q') ;
-			
+
 			// Language options
 			me.wd.getItemBatch ( [q] , function () {
 				var i = me.wd.getItem(q) ;
@@ -396,7 +400,7 @@ var wikidata_distributed_game = {
 			} ) ;
 			
 			// Automatic description
-			$.get ( '/autodesc/?q='+q+'&lang='+me.lang+'&mode=long&links=text&format=json&media=1&thumb=120' , function ( d ) {
+			$.get ( '/autodesc/?q='+q+'&lang='+me.getMainLang()+'&mode=long&links=text&format=json&media=1&thumb=120&zoom=6' , function ( d ) {
 				var desc = d.result ;
 				if ( desc.match(/Cannot auto/) && d.manual_description != '' ) desc = d.manual_description ;
 				
@@ -404,6 +408,16 @@ var wikidata_distributed_game = {
 					var image = d.media.image[0] ;
 					if ( typeof d.thumbnails != 'undefined' && typeof d.thumbnails[image] != 'undefined' ) {
 						var i = d.thumbnails[image] ;
+						var h = "<div class='item_thumb'>" ;
+						h += "<a href='" + me.escapeAttribute(i.descriptionurl) + "'>" ;
+						h += "<img src='" + me.escapeAttribute(i.thumburl) + "' /></a></div>\n" ;
+						desc = h + desc ;
+					}
+				}
+
+				if ( typeof d.media != 'undefined' && typeof d.thumbnails.osm_map != 'undefined' ) {
+					if ( typeof d.thumbnails != 'undefined' && typeof d.thumbnails.osm_map != 'undefined' ) {
+						var i = d.thumbnails.osm_map ;
 						var h = "<div class='item_thumb'>" ;
 						h += "<a href='" + me.escapeAttribute(i.descriptionurl) + "'>" ;
 						h += "<img src='" + me.escapeAttribute(i.thumburl) + "' /></a></div>\n" ;
@@ -475,13 +489,12 @@ var wikidata_distributed_game = {
 		var text = o.text().replace(/\n/g,' ').split(/\s+/) ;
 		while ( text.join(' ').length > 300 ) text.pop() ; // URL length
 		text = text.join(' ') ;
-		var url = 'https://translate.google.com/#auto/' + me.lang + '/' + encodeURIComponent(text) ;
+		var url = 'https://translate.google.com/#auto/' + me.getMainLang() + '/' + encodeURIComponent(text) ;
 		var h = '' ;
-		h += "<div style='float:right;margin-left:10px;margin-bottom:5px;padding:2px;'>" ;
+		h += "<div style='float:right;margin-left:10px;margin-bottom:5px;padding:2px;text-align:right'>" ;
 		h += "<a href='" + url + "' class='external' target='_blank'>Google<br/>Translate</a>" ;
 		h += "</div>" ;
 		o.prepend(h);
-//				https://translate.google.com/#auto/en/%D0%9F%D1%80%D0%BE%D1%81%D1%82%D0%B0%D1%84%D0%B5%D1%80%D0%B5%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D1%8F
 	} ,
 	
 	showCurrentGame : function () {
@@ -524,7 +537,7 @@ var wikidata_distributed_game = {
 		var h = '' ;
 		h += "<div class='row lead'>" ;
 		h += "<div class='col-md-12'>" ;
-		if ( g.testing ) h += "<div class='alert alert-warning'>You are playing this game in test mode!</div>" ;
+		if ( g.testing ) h += "<div class='alert alert-warning'>You are playing this game in test mode! <a id='store_game' href='#'>Add it permanently</a> once you've tested it.</div>" ;
 		h += "<div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
 		h += "<div class='game_description'>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
 		if ( typeof g.chosen_options == 'undefined' ) g.chosen_options = start_options||{} ;
@@ -552,6 +565,8 @@ var wikidata_distributed_game = {
 		h += "</div></div>" ;
 		h += "<div id='tiles' class='row'></div>" ;
 		$('#main').html ( h ) ;
+		
+		$('#store_game').click ( me.storeGame ) ;
 		
 		$.each ( (g.options||{}) , function ( k , v ) {
 			$('#main div.lead input[name="'+v.input_name+'"]').change ( function () {
@@ -583,7 +598,7 @@ var wikidata_distributed_game = {
 			var params = {
 				action:'tiles' ,
 				num:(me.precache_games-g.cache.length) ,
-				lang:me.lang
+				lang:me.getMainLang()
 			} ;
 			$.each ( (g.chosen_options||{}) , function ( k , v ) {
 				params[k] = v ;
@@ -678,6 +693,24 @@ var wikidata_distributed_game = {
 			var url = $('#form_url').val() ;
 			me.testGame ( url ) ;
 		} ) ;
+		
+		return false ;
+	} ,
+	
+	storeGame : function () {
+		var me = wikidata_distributed_game ;
+		var g = me.current_game ;
+		if ( typeof g == 'undefined' || g.id != 0 ) return false ; // Paranoia
+		
+		$.get ( './api.php' , {
+			action:'store_game',
+			api:g.api
+		} , function ( d ) {
+			me.games = d.data ;
+			me.prepGames() ;
+			me.startGame ( d.id ) ;
+		} , 'json' ) ;
+		
 		
 		return false ;
 	} ,

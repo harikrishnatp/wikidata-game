@@ -41,9 +41,9 @@ var wikidata_distributed_game = {
 			}
 			$('#widar').html(h).show() ;
 
-			
 			var v = me.getUrlVars() ;
 			if ( v.mode == 'settings' ) me.showUserSettings() ;
+			else if ( v.mode == 'add_game' ) me.addNewGame() ;
 			else if ( typeof v.game != 'undefined' ) {
 				var opt ;
 				if ( typeof v.opt != 'undefined' ) opt = JSON.parse ( decodeURIComponent ( v.opt ) ) ;
@@ -60,6 +60,8 @@ var wikidata_distributed_game = {
 	onKeyPress : function ( e ) {
 		var me = wikidata_distributed_game ;
 		if ( typeof me.current_game == 'undefined' ) return ;
+		if ( typeof me.current_game.cache == 'undefined' ) return ;
+		if ( me.current_game.cache.length == 0 ) return ;
 		var game_id = me.current_game.id ;
 		var tile_id = me.current_game.cache[0].id ;
 		if ( typeof me.shortcuts[game_id] == 'undefined' ) return ;
@@ -85,7 +87,7 @@ var wikidata_distributed_game = {
 		$.each ( hashes , function ( i , j ) {
 			var hash = j.split('=');
 			hash[1] += '' ;
-			vars[hash[0]] = decodeURI(hash[1]).replace(/_/g,' ');
+			vars[hash[0]] = decodeURI(hash[1]);
 		} ) ;
 //		console.log ( vars ) ;
 		return vars;
@@ -168,7 +170,7 @@ var wikidata_distributed_game = {
 		h += ' <ul class="list-group" id="game_list"></ul>' ;
 		h += '</div>' ;
 		$('#main').html(h) ;
-		$('#add_new_game').click ( function () { me.addNewGame() } ) ;
+		$('#add_new_game').click ( function () { me.addNewGame() ; return false } ) ;
 		$.each ( me.games , function ( k , v ) {
 			$('#game_list').append ( '<li class="list-group-item">' + me.renderGameEntry ( v ) + '</li>' ) ;
 		} ) ;
@@ -243,6 +245,13 @@ var wikidata_distributed_game = {
 		return g.api+'?callback=?' ;
 	} ,
 	
+	getQlink : function ( q , title ) {
+		var me = this ;
+		var qq = 'Q' + (''+q).replace(/\D/g,'') ;
+		if ( typeof title == 'undefined' ) title = qq ;
+		return "<a target='_blank' class='wikidata' href='//www.wikidata.org/wiki/" + qq + "'>" + me.toText(title) + "</a>" ;
+	} ,
+	
 	appendGame : function ( tile ) {
 		var me = this ;
 		var h = '' ;
@@ -255,7 +264,7 @@ var wikidata_distributed_game = {
 			if ( sec.type == 'item' ) {
 				var q = me.sanitizeQ ( sec.q ) ;
 				h += "<div class='item_preview' q='" + q + "'>" ;
-				h += "<div class='item_label'>" + q + "...</div>" ;
+				h += "<div class='item_label'>" + me.getQlink(q) + "...</div>" ;
 				h += "<div class='item_options'></div>" ;
 				h += "<div class='item_description clearfix'></div>" ;
 				h += "</div>" ;
@@ -337,12 +346,14 @@ var wikidata_distributed_game = {
 		
 		// Post-coital cleanup
 		
+		// Button click events
 		$.each ( control_actions , function ( k , v ) {
 			$('#'+v.id).click ( function () {
 				me.controlClick ( v ) ;
 			} ) ;
 		} ) ;
 		
+		// Wikipage; FIXME only one?
 		$('#tile_'+tile.secnum+' div.wikipage_text').each ( function () {
 			var o = $(this) ;
 			var lang = o.attr('lang') ;
@@ -350,6 +361,7 @@ var wikidata_distributed_game = {
 			me.loadWikiIntro ( lang , title , function ( desc ) { o.html ( desc ) ; } ) ;
 		} ) ;
 		
+		// Wikidata item view
 		$('#tile_'+tile.secnum+' div.item_preview').each ( function () {
 			var o = $(this) ;
 			var q = o.attr('q') ;
@@ -396,7 +408,7 @@ var wikidata_distributed_game = {
 				}
 				
 				me.autodesc_cache[q] = desc ;
-				o.find('div.item_label').html ( "<b>" + me.toText ( d.label ) + "</b><span class='pull-right'>[<a href='//www.wikidata.org/wiki/" + q + "'>" + q + "</a>]</span>" ) ;
+				o.find('div.item_label').html ( "<b>" + me.getQlink(q,d.label) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
 				o.find('div.item_description').html ( desc ) ;
 				
 				o.find('a').each ( function () {
@@ -405,8 +417,8 @@ var wikidata_distributed_game = {
 				} ) ;
 				
 			} , 'json' ) .fail ( function () {
-				o.find('div.item_label').html ( "<b>" + q + "</b><span class='pull-right'>[<a target='_blank' href='//www.wikidata.org/wiki/" + q + "'>" + q + "</a>]</span>" ) ;
-				o.find('div.item_description').html ( "<i>Automatic description failed. Maybe item does not exist?</i>" ) ;
+				o.find('div.item_label').html ( "<b>" + me.getQlink(q) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
+				o.find('div.item_description').html ( "<i>Automatic description failed.</i>" ) ;
 			} ) ;
 		} ) ;
 	} ,
@@ -603,7 +615,7 @@ var wikidata_distributed_game = {
 					var q ;
 					if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
 					if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
-					if ( typeof q != 'undefined' ) qs.push ( "<a href='//www.wikidata.org/wiki/"+q+"' target='_blank'>"+q+"</a>" ) ;
+					if ( typeof q != 'undefined' ) qs.push ( me.getQlink(q) ) ;
 				} ) ;
 			
 				j = JSON.parse ( v.json ) ;
@@ -629,7 +641,11 @@ var wikidata_distributed_game = {
 		me.current_game = undefined ;
 		window.location.hash = 'mode=add_game' ;
 		
-		$('#main').html('To do') ;
+		var url = 'https://bitbucket.org/magnusmanske/wikidata-game/src/master/public_html/distributed/?at=master' ;
+		var h = '' ;
+		h += "<div class='lead'>To add a new game, you will have to provide an API. Please check <a href='"+url+"' target='_blank'>the documentation</a> first.</div>" ;
+		
+		$('#main').html(h) ;
 		return false ;
 	} ,
 	

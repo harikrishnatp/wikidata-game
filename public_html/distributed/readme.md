@@ -63,14 +63,19 @@ xyz( [
 Each section has a **type**, and data appropriate for that type. Supported types are:
 #### item
 Shows a Wikidata item. Parameters:
+
 * **q** as the item ID
+
 #### text
 This will display plain text. Parameters are:
+
 * **title** as the title of the section, optionally linked to a URL
 * **url** as the URL to link the title to (optional)
 * **text** as the plain text to be displayed (newlines \n will be converted to <br/>)
+
 #### wikipage
 This will show a wiki page intro. Parameters are:
+
 * **title** as the title of the wiki page
 * **wiki** as the wiki to use (e.g. _enwiki_)
 
@@ -78,6 +83,7 @@ This will show a wiki page intro. Parameters are:
 Each control group has a **type**, and data appropriate for that type. Supported types are:
 #### buttons
 Has an array of buttons as **entries**. Each button has
+
 * a **type**, green (_yes_ or _perform action_), white (_skip_), blue (_no_ or _no action on this tile_), or yellow (no specific meaning).
 * a **decision**. This string will be passed back to your feedback API (see below). The decision _skip_ has a special meaning.
 * a **label** for the button in the language passed as the **lang** parameter, with English as a fallback
@@ -86,11 +92,13 @@ Has an array of buttons as **entries**. Each button has
 
 ## Feedback
 When the user acts on a control (e.g. presses a button), three things happen:
+
 * The action is stored in the central game hub
 * Actions are performed on the Wikidata API
 * Your game API gets a notification of the action. It should, at the very least, tag the tile as "done", and not expose it as a playable tile again. Beyond that, no action or reply is required.
 
 Parameters passed via GET to your API are:
+
 * **action=log_action**
 * **user=USERNAME** The Wikidata user name of the user performing the action
 * **tile=NUMBER** The ID number your API gave that tile

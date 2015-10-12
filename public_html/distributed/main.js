@@ -44,6 +44,7 @@ var wikidata_distributed_game = {
 			var v = me.getUrlVars() ;
 			if ( v.mode == 'settings' ) me.showUserSettings() ;
 			else if ( v.mode == 'add_game' ) me.addNewGame() ;
+			else if ( v.mode == 'test_game' ) me.testGame(decodeURIComponent(v.url)) ;
 			else if ( typeof v.game != 'undefined' ) {
 				var opt ;
 				if ( typeof v.opt != 'undefined' ) opt = JSON.parse ( decodeURIComponent ( v.opt ) ) ;
@@ -358,7 +359,10 @@ var wikidata_distributed_game = {
 			var o = $(this) ;
 			var lang = o.attr('lang') ;
 			var title = o.attr('title') ;
-			me.loadWikiIntro ( lang , title , function ( desc ) { o.html ( desc ) ; } ) ;
+			me.loadWikiIntro ( lang , title , function ( desc ) {
+				o.html ( desc ) ;
+				me.addGoogleTranslateLink ( o ) ;
+			} ) ;
 		} ) ;
 		
 		// Wikidata item view
@@ -456,11 +460,28 @@ var wikidata_distributed_game = {
 			p.find('div.item_description').html ( desc ) ;
 		} else {
 			me.loadWikiIntro ( lang , title , function ( desc ) {
-				p.find('div.item_description').html ( desc ) ;
+				var o = p.find('div.item_description') ;
+				o.html ( desc ) ;
+				me.addGoogleTranslateLink ( o ) ;
 			} ) ;
 		}
 		
 		return false ;
+	} ,
+
+
+	addGoogleTranslateLink : function ( o ) {
+		var me = this ;
+		var text = o.text().replace(/\n/g,' ').split(/\s+/) ;
+		while ( text.join(' ').length > 300 ) text.pop() ; // URL length
+		text = text.join(' ') ;
+		var url = 'https://translate.google.com/#auto/' + me.lang + '/' + encodeURIComponent(text) ;
+		var h = '' ;
+		h += "<div style='float:right;margin-left:10px;margin-bottom:5px;padding:2px;'>" ;
+		h += "<a href='" + url + "' class='external' target='_blank'>Google<br/>Translate</a>" ;
+		h += "</div>" ;
+		o.prepend(h);
+//				https://translate.google.com/#auto/en/%D0%9F%D1%80%D0%BE%D1%81%D1%82%D0%B0%D1%84%D0%B5%D1%80%D0%B5%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B0%D1%8F%20%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D1%8F
 	} ,
 	
 	showCurrentGame : function () {
@@ -503,6 +524,7 @@ var wikidata_distributed_game = {
 		var h = '' ;
 		h += "<div class='row lead'>" ;
 		h += "<div class='col-md-12'>" ;
+		if ( g.testing ) h += "<div class='alert alert-warning'>You are playing this game in test mode!</div>" ;
 		h += "<div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
 		h += "<div class='game_description'>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
 		if ( typeof g.chosen_options == 'undefined' ) g.chosen_options = start_options||{} ;
@@ -546,7 +568,7 @@ var wikidata_distributed_game = {
 		loc.push ( 'game='+id ) ;
 		var j = JSON.stringify ( g.chosen_options ) ;
 		if ( j != '{}' ) loc.push ( 'opt='+encodeURIComponent(j) ) ;
-		window.location.hash = loc.join ( '&' ) ;
+		if ( !g.testing ) window.location.hash = loc.join ( '&' ) ;
 		
 		$.each ( g.cache , function ( k , v ) { v.visible = false } ) ;
 		
@@ -644,9 +666,50 @@ var wikidata_distributed_game = {
 		var url = 'https://bitbucket.org/magnusmanske/wikidata-game/src/master/public_html/distributed/?at=master' ;
 		var h = '' ;
 		h += "<div class='lead'>To add a new game, you will have to provide an API. Please check <a href='"+url+"' target='_blank'>the documentation</a> first.</div>" ;
+		h += "<div><form id='the_form' class='form form-inline'>" ;
+		h += "Your game API URL: " ;
+		h += "<input type='text' style='width:500px' id='form_url' /> " ;
+		h += "<input type='submit' value='Test game' />" ;
+		h += "</form></div>" ;
 		
 		$('#main').html(h) ;
+		
+		$('#the_form').submit ( function () {
+			var url = $('#form_url').val() ;
+			me.testGame ( url ) ;
+		} ) ;
+		
 		return false ;
+	} ,
+	
+	testGame : function ( url ) {
+		var me = this ;
+		me.current_game = undefined ;
+		window.location.hash = 'mode=test_game&url=' + encodeURIComponent(url) ;
+		$('#main').html ( "<i>Loading test game...</i>" ) ;
+		me.games = { 0:{ api:url } } ;
+		
+		function failed ( msg ) {
+			var h = "<div class='lead'>" ;
+			h += "<div><b>" + msg + "</b></div>" ;
+			h += "<div><a href='"+me.escapeAttribute(url)+"' target='_blank'>"+url+"</a></div>" ;
+			h += "</div>" ;
+			$('#main').html ( h ) ;
+		}
+		
+		$.getJSON ( me.getBaseAPI(me.games[0]) , {action:'desc'} , function ( d ) {
+			if ( typeof d == 'undefined' ) return failed ( 'No JSON object in your API "action=desc" response' ) ;
+			if ( typeof d.label == 'undefined' ) return failed ( 'No labels in your API "action=desc" response' ) ;
+			if ( typeof d.label.en == 'undefined' ) return failed ( 'No English label in your API "action=desc" response' ) ;
+			if ( typeof d.description == 'undefined' ) return failed ( 'No descriptions in your API "action=desc" response' ) ;
+			if ( typeof d.description.en == 'undefined' ) return failed ( 'No English description in your API "action=desc" response' ) ;
+			d.api = url ;
+			d.testing = true ;
+			d.id = 0 ;
+			me.games = { 0:d } ;
+			me.prepGames() ;
+			me.startGame ( 0 ) ;
+		} ) .fail ( function () { failed('No response from your API, or no valid JSON!') } ) ;
 	} ,
 	
 	

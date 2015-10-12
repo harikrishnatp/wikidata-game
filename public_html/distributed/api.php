@@ -100,8 +100,10 @@ if ( $action == 'update_game' ) {
 	
 	$uid = getUserID ( $user ) ;
 	
-	$sql = "INSERT IGNORE INTO actions (user,game,tile,timestamp,decision,api_action) VALUES ($uid,$game,'$tile','$ts','$decision','$api_action')" ;
-	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	if ( $game != 0 ) { // Ignore game testing
+		$sql = "INSERT IGNORE INTO actions (user,game,tile,timestamp,decision,api_action) VALUES ($uid,$game,'$tile','$ts','$decision','$api_action')" ;
+		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	}
 
 } else if ( $action == 'rc' ) {
 

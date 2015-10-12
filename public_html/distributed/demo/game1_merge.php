@@ -1,0 +1,122 @@
+<?PHP
+
+require_once ( './game1.inc' ) ;
+
+header('Content-type: application/json');
+
+$callback = get_request ( 'callback' , '' ) ;
+$action = get_request ( 'action' , '' ) ;
+
+$out = array () ;
+
+if ( $action == 'desc' ) {
+
+	$out = array (
+		"label" => array ( "en" => "Merge items" ) ,
+		"description" => array ( "en" => "Some topics have duplicate items on Wikidata. Two items with the same title or alias will be suggested to you." ) ,
+		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png'
+	) ;
+
+} else if ( $action == 'tiles' ) {
+	$db = openToolDB ( 'merge_candidates' ) ;
+	$dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
+
+	// GET parameters
+	$num = get_request('num',1)*1 ; // Number of games to return
+	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
+
+	while ( count($out) < $num ) {
+
+		$r = rand() / getrandmax() ;
+		$tmp = array() ;
+		$sqls = array() ;
+		$sql = "select * from item_pairs WHERE status is null and language_subset like '%,".$db->real_escape_string($lang).",%' and random >= $r order by random limit " . ($num*2) ;
+		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+		while($o = $result->fetch_object()){
+			// Sanity checks
+			if ( isDeleted ( $dbwd , $o->item1 ) or isDeleted ( $dbwd , $o->item2 ) ) {
+				$sqls[] = "UPDATE item_pairs SET status='DEL' WHERE id=" . $o->id ;
+				continue ;
+			}
+			if ( isRedirect ( $dbwd , $o->item1 ) or isRedirect ( $dbwd , $o->item2 ) ) {
+				$sqls[] = "UPDATE item_pairs SET status='REDIR' WHERE id=" . $o->id ;
+				continue ;
+			}
+			if ( hasLink ( $dbwd , $o->item1 , 'P'.$o->item2 ) or hasLink ( $dbwd , $o->item2 , 'P'.$o->item1 ) ) {
+				$sqls[] = "UPDATE item_pairs SET status='LINK' WHERE id=" . $o->id ;
+				continue ;
+			}
+			if ( hasLink ( $dbwd , $o->item1 , 'P703' ) or hasLink ( $dbwd , $o->item2 , 'P703' ) ) continue ; // "Found in taxon"; gene/protein hell
+			
+			$tmp[] = $o ;
+		}
+		
+		foreach ( $sqls AS $sql ) $db->query($sql) ; // Clean-up
+		
+		foreach ( $tmp AS $o ) {
+			$g = array(
+				'id' => $o->id ,
+				'sections' => array () ,
+				'controls' => array ()
+			) ;
+		
+			$q1 = 'Q'.$o->item1 ;
+			$q2 = 'Q'.$o->item2 ;
+			if ( $o->item1*1 > $o->item2*1 ) {
+				$q1 = 'Q'.$o->item2 ;
+				$q2 = 'Q'.$o->item1 ;
+			}
+		
+			$g['sections'][] = array ( 'type' => 'item' , 'q' => $q1 ) ;
+			$g['sections'][] = array ( 'type' => 'item' , 'q' => $q2 ) ;
+			$g['controls'][] = array (
+				'type' => 'buttons' ,
+				'entries' => array (
+					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q1,'toid'=>$q2,'ignoreconflicts'=>'label|description' ) ) ,
+					array ( 'type' => 'white' , 'decision' => 'skip' , 'label' => 'Skip' ) ,
+					array ( 'type' => 'blue' , 'decision' => 'no' , 'label' => 'Different' )
+				)
+			) ;
+		
+			$out[] = $g ;
+			
+			if ( count($out) == $num ) break ;
+		}
+	}
+
+} else if ( $action == 'log_action' ) {
+
+	$ts = date ( 'YmdHis' ) ;
+	$db = openToolDB ( 'merge_candidates' ) ;
+	$user = $db->real_escape_string ( get_request ( 'user' , '' ) ) ;
+	$tile = get_request ( 'tile' , 0 ) * 1 ;
+	$decision = get_request ( 'decision' , '' ) ;
+	
+	$uid = getUID ( $db , $user ) ;
+	
+	$sql = "UPDATE item_pairs SET user=$uid,timestamp='$ts',status='" ;
+	if ( $decision == 'yes' ) {
+		$sql .= 'SAME' ;
+	} else if ( $decision == 'no' ) {
+		$sql .= 'DIFF' ;
+	} else {
+		exit ( 0 ) ; // Something's wrong
+	}
+	$sql .= "' WHERE id=$tile AND status IS NULL" ;
+	$db->query($sql) ;
+	$out['sql'][] = $sql ;
+
+	$sql = "UPDATE scores SET item_pairs=item_pairs+1 WHERE user=$uid" ;
+	$db->query($sql) ;
+	$out['sql'][] = $sql ;
+
+} else {
+	$out['error'] = "No valid action!" ;
+}
+
+
+print $callback . '(' ;
+print json_encode ( $out ) ;
+print ")\n" ;
+
+?>

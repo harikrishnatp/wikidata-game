@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Wikidata - The Distributed Game</title>
 
-<link href="/magnustools/resources/dist3/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/magnustools/resources/dist3/css/bootstrap.min.css" />
+<link rel="stylesheet" href="/magnustools/resources/leaflet/leaflet.css" />
 
 <script type="text/javascript" src="/magnustools/resources/js/jquery/jquery-1.11.0.min.js"></script>
 <script type="text/javascript" src="/magnustools/resources/js/jquery/jquery.cookie.js"></script>
 <script type="text/javascript" src="/magnustools/resources/dist3/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/magnustools/resources/leaflet/leaflet.js"></script>
 <script type="text/javascript" src="/magnustools/resources/js/wikidata.js"></script>
 <script type="text/javascript" src="/magnustools/resources/js/widar.js"></script>
 <script type="text/javascript" src="./main.js"></script>
@@ -67,7 +69,7 @@ div.section:first-child {
 	margin-right:20px;
 	margin-left:20px;
 }
-div.tile {
+div.gametile {
 	border:3px solid #777772;
 	border-radius:10px;
 	box-shadow: 10px 10px 5px #888;
@@ -77,18 +79,18 @@ div.tile {
 	background-color:#eeeee7;
 	color:#CCC;
 }
-div.tile:first-child {
+div.gametile:first-child {
 	border:3px solid #2966B8;
 	background-color:#FFF;
 	color:#111111;
 	background-color:#fffff8;
 }
 
-div.tile a { color:#CCC; }
-div.tile:first-child a { color:#2966B8; }
+div.gametile a { color:#CCC; }
+div.gametile:first-child a { color:#2966B8; }
 
-div.tile img { opacity:0.25; }
-div.tile:first-child img { opacity:1; }
+div.gametile img { opacity:0.25; }
+div.gametile:first-child img { opacity:1; }
 
 
 
@@ -145,6 +147,13 @@ div.control_box_vertical {
 	z-index:1;
 	background-color:#DDD;
 	border-top:20px solid white;
+}
+
+div.control {
+	margin-top:10px;
+}
+div.control:first-child {
+	margin-top:none;
 }
 
 span.qnum {

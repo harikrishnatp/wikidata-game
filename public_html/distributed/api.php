@@ -55,10 +55,10 @@ function updateGameFile () {
 function getUserID ( $user ) {
 	global $db ;
 	$u2 = $db->real_escape_string ( trim ( str_replace ( '_' , ' ' , $user ) ) ) ;
-	$sql = "SELECT * FROM user WHERE name='$us'" ;
+	$sql = "SELECT * FROM user WHERE name='$u2'" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) return $o->id ;
-	$sql = "INSERT INTO user (name) VALUES ('$u2')" ;
+	$sql = "INSERT INTO user (name,settings) VALUES ('$u2','{\"languages\":[\"en\"]}')" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	return $db->insert_id ;
 }
@@ -125,8 +125,9 @@ if ( $action == 'update_game' ) {
 } else if ( $action == 'store_game' ) {
 
 	$url = get_request ( 'api' , '' ) ;
-	if ( $url != '' ) {
-		$sql = "INSERT INTO games (api) VALUES ('" . $db->real_escape_string ( $url ) . "')" ;
+	$user = get_request ( 'user' , '' ) ;
+	if ( $url != '' and $user != '' ) {
+		$sql = "INSERT INTO games (api,user) VALUES ('" . $db->real_escape_string ( $url ) . "','" . $db->real_escape_string ( $user ) . "')" ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		$out['id'] = $db->insert_id ;
 		updateGame ( $out['id'] ) ;
@@ -134,6 +135,23 @@ if ( $action == 'update_game' ) {
 		$out['data'] = json_decode ( file_get_contents ( 'games.json' ) ) ;
 	}
 
+} else if ( $action == 'get_user_settings' ) {
+
+	$user = get_request ( 'user' , '' ) ;
+	$uid = getUserID ( $user ) ;
+	$sql = "SELECT * FROM user WHERE id=$uid" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	if($o = $result->fetch_object()) $out['user_settings'] = json_decode ( $o->settings ) ;
+
+} else if ( $action == 'store_user_settings' ) {
+
+	$settings = get_request ( 'settings' , '' ) ;
+	$user = get_request ( 'user' , '' ) ;
+	$uid = getUserID ( $user ) ;
+	$sql = "UPDATE user SET settings='" . $db->real_escape_string($settings) . "' WHERE id=$uid" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	$out['status'] = 'OK' ;
+	
 }
 
 print json_encode ( $out ) ;

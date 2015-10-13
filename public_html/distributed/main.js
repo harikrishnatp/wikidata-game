@@ -12,6 +12,7 @@ var wikidata_distributed_game = {
 	wd : {} ,
 	autodesc_cache : {} ,
 	shortcuts : {} ,
+	user_settings : { languages:['en'] } ,
 
 	init : function () {
 		var me = this ;
@@ -42,15 +43,34 @@ var wikidata_distributed_game = {
 			$('#widar').html(h).show() ;
 
 			var v = me.getUrlVars() ;
-			if ( v.mode == 'settings' ) me.showUserSettings() ;
-			else if ( v.mode == 'add_game' ) me.addNewGame() ;
-			else if ( v.mode == 'test_game' ) me.testGame(decodeURIComponent(v.url)) ;
-			else if ( typeof v.game != 'undefined' ) {
-				var opt ;
-				if ( typeof v.opt != 'undefined' ) opt = JSON.parse ( decodeURIComponent ( v.opt ) ) ;
-				me.startGame ( v.game*1 , opt ) ;
+			if ( typeof v.mode == 'undefined' && typeof v.game == 'undefined' ) me.showGames() ; // No need to wait for user data to load
+
+			function fin2 () {
+				if ( typeof v.mode == 'undefined' && typeof v.game == 'undefined' ) return ; // Had that
+				
+				if ( v.mode == 'settings' ) me.showUserSettings() ;
+				else if ( v.mode == 'add_game' ) me.addNewGame() ;
+				else if ( v.mode == 'test_game' ) me.testGame(decodeURIComponent(v.url)) ;
+				else if ( typeof v.game != 'undefined' ) {
+					var opt ;
+					if ( typeof v.opt != 'undefined' ) opt = JSON.parse ( decodeURIComponent ( v.opt ) ) ;
+					me.startGame ( v.game*1 , opt ) ;
+				}
+				else me.showGames() ;
 			}
-			else me.showGames() ;
+			
+			
+			if ( me.widar.isLoggedIn() ) {
+				$.get ( './api.php' , {
+					action:'get_user_settings',
+					user:me.widar.getUserName()
+				} , function ( d ) {
+					me.user_settings = d.user_settings ;
+				} ) . always ( fin2 ) ;
+			} else {
+				me.user_settings = { languages:'en' } ;
+				fin2() ;
+			}
 		}
 
 		me.isRunning(1);
@@ -100,7 +120,9 @@ var wikidata_distributed_game = {
 	} ,
 	
 	getMainLang : function () {
-		return this.lang ;
+		var me = this ;
+		if ( typeof me.user_settings != 'undefined' ) return me.user_settings.languages[0] ;
+		return me.lang ;
 	} ,
 	
 	t : function ( o ) {
@@ -257,11 +279,32 @@ var wikidata_distributed_game = {
 		return "<a target='_blank' class='wikidata' href='//www.wikidata.org/wiki/" + qq + "'>" + me.toText(title) + "</a>" ;
 	} ,
 	
+	renderMap : function ( o ) {
+		var style = 'osm-intl';
+		var server = 'https://maps.wikimedia.org/';
+		
+		// Create a map
+		var map = L.map(o.id).setView([o.lat*1,o.lon*1], o.zoom*1);
+
+		// Add a map layer
+		L.tileLayer(server + style + '/{z}/{x}/{y}.png', {
+			maxZoom: 18,
+			id: o.id+'-01',
+			attribution: 'Wikimedia maps beta | Map data &copy; <a href="http://openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+		}).addTo(map);
+		
+		L.marker([o.lat*1, o.lon*1]).addTo(map);
+		
+//		setTimeout ( function () { map.invalidateSize() } , 10 ) ;
+	} ,
+	
 	appendGame : function ( tile ) {
 		var me = this ;
 		var h = '' ;
 		
-		h += "<div class='tile row' id='tile_"+tile.secnum+"'>" ;
+		var maps = [] ;
+		
+		h += "<div class='gametile row' id='gametile_"+tile.secnum+"'>" ;
 		
 		// Sections
 		$.each ( tile.sections , function ( section_number , sec ) {
@@ -291,6 +334,11 @@ var wikidata_distributed_game = {
 				h += " <small>[" + me.toText(sec.wiki) + "]</small>" ;
 				h += "</div>" ;
 				h += "<div class='wikipage_text' lang='"+me.escapeAttribute(l)+"' title='"+me.escapeAttribute(sec.title)+"'><i>Loading...</i></div>" ;
+			} else if ( sec.type == 'map' ) {
+				var id = 'map_' + me.serial ;
+				me.serial++ ;
+				h += "<div id='" + id + "' style='height:300px'></div>" ;
+				maps.push ( { id:id, lat:sec.lat, lon:sec.lon, zoom:sec.zoom||6 } ) ;
 			} else {
 				console.log ( "Unknown section type" , sec ) ;
 			}
@@ -358,8 +406,8 @@ var wikidata_distributed_game = {
 			} ) ;
 		} ) ;
 		
-		// Wikipage; FIXME only one?
-		$('#tile_'+tile.secnum+' div.wikipage_text').each ( function () {
+		// Wikipage
+		$('#gametile_'+tile.secnum+' div.wikipage_text').each ( function () {
 			var o = $(this) ;
 			var lang = o.attr('lang') ;
 			var title = o.attr('title') ;
@@ -370,7 +418,7 @@ var wikidata_distributed_game = {
 		} ) ;
 		
 		// Wikidata item view
-		$('#tile_'+tile.secnum+' div.item_preview').each ( function () {
+		$('#gametile_'+tile.secnum+' div.item_preview').each ( function () {
 			var o = $(this) ;
 			var q = o.attr('q') ;
 
@@ -439,6 +487,13 @@ var wikidata_distributed_game = {
 				o.find('div.item_description').html ( "<i>Automatic description failed.</i>" ) ;
 			} ) ;
 		} ) ;
+
+
+		// Maps
+		$.each ( maps , function ( k , v ) {
+			me.renderMap ( v ) ;
+		} ) ;
+		
 	} ,
 	
 	loadWikiIntro : function ( lang , title , callback ) {
@@ -509,15 +564,15 @@ var wikidata_distributed_game = {
 		} ) ;
 		
 		if ( me.vertical ) $('div.control_box').addClass ( 'control_box_vertical' ) ;
-		$('#tiles div.tile:first-child div.control_box').show() ; // Show controls for top tile
+		$('#tiles div.gametile:first-child div.control_box').show() ; // Show controls for top tile
 	} ,
 	
 	nextTile : function () {
 		var me = this ;
 		var g = me.current_game ;
 		if ( g.cache.length > 0 ) g.cache.shift() ;
-		$('div.tile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
-			$('div.tile:first').remove() ;
+		$('div.gametile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
+			$('div.gametile:first').remove() ;
 			me.updateCurrentGame() ;
 		})
 	} ,
@@ -632,11 +687,33 @@ var wikidata_distributed_game = {
 		window.location.hash = 'mode=settings' ;
 		
 		var h = '' ;
-		h += '<div class="panel panel-default">' ;
-		h += '<div class="panel-heading">User settings</div>' ;
+		h += '<div class="panel panel-default" id="user_settings">' ;
+		h += '<div class="panel-heading">Your personal settings</div>' ;
+		h += '<div class="panel-body"></div>' ;
+		h += '</div>' ;
+		h += '<div class="panel panel-default" id="user_rc">' ;
+		h += '<div class="panel-heading">Your recent edits</div>' ;
 		h += '<div class="panel-body"></div>' ;
 		h += '</div>' ;
 		$('#main').html(h) ;
+		
+		function showUserSettings () {
+			var h = '' ;
+			h += "<form class='form form-inline'>" ;
+			h += "<div>Your languages <input type='text' id='user_languages' value='" + me.user_settings.languages.join(',') + "' /> (comma-separated, primary first)</div>" ;
+			h += "<div><vutton class='btn btn-primary' id='save_user_settings'>Save</button></div>" ;
+			h += "</form>" ;
+			$('#user_settings div.panel-body').html ( h ) ;
+			$('#save_user_settings').click ( function () {
+				var langs = $('#user_languages').val().replace(/\s/g,'').toLowerCase() ;
+				if ( langs == '' ) langs = 'en' ;
+				me.user_settings.languages = langs.split(',') ;
+				me.storeUserSettings () ;
+				showUserSettings() ;
+			} ) ;
+		}
+		
+		showUserSettings() ;
 
 		me.getRecentChanges ( { user:me.widar.getUserName() } , function ( rc ) {
 			var h = "" ;
@@ -652,25 +729,43 @@ var wikidata_distributed_game = {
 					var q ;
 					if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
 					if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
+					if ( v1.action == 'wbmergeitems' ) {
+						qs.push ( me.getQlink(v1.fromid) ) ;
+						qs.push ( me.getQlink(v1.toid) ) ;
+					}
 					if ( typeof q != 'undefined' ) qs.push ( me.getQlink(q) ) ;
 				} ) ;
 			
 				j = JSON.parse ( v.json ) ;
 				h += "<tr>" ;
 				h += "<td><a href='#' game='"+v.game+"'>" + me.toText ( me.t ( j.label ) ) + "</a></td>" ;
-				h += "<td>" + qs.join('<br/>') + "</td>" ;
+				h += "<td>" + qs.join(', ') + "</td>" ;
 				h += "<td>" + v.decision + "</td>" ;
 				h += "<td>" + v.timestamp + "</td>" ;
 				h += "</tr>" ;
 			} ) ;
 			h += "</tbody></table>" ;
-			$('#main div.panel-body').html ( h ) ;
-			$('#main div.panel-body a[game]').click ( function () {
+			$('#user_rc div.panel-body').html ( h ) ;
+			$('#user_rc div.panel-body a[game]').click ( function () {
 				var o = $(this) ;
 				me.startGame ( o.attr('game') ) ;
 			} ) ;
 		} ) ;
 		return false ;
+	} ,
+	
+	storeUserSettings : function () {
+		var me = this ;
+		if ( !me.widar.isLoggedIn() ) return ;
+		me.isRunning ( 1 ) ;
+		$.get ( './api.php' , {
+			action:'store_user_settings',
+			user:me.widar.getUserName(),
+			settings:JSON.stringify ( me.user_settings )
+		} , function ( d ) {
+		} , 'json' ) . always ( function () {
+			me.isRunning ( -1 ) ;
+		} ) ;
 	} ,
 	
 	addNewGame : function () {
@@ -701,9 +796,14 @@ var wikidata_distributed_game = {
 		var me = wikidata_distributed_game ;
 		var g = me.current_game ;
 		if ( typeof g == 'undefined' || g.id != 0 ) return false ; // Paranoia
+		if ( !me.widar.isLoggedIn() ) {
+			alert ( "You need to log in to store a game." ) ;
+			return false ;
+		}
 		
 		$.get ( './api.php' , {
 			action:'store_game',
+			user:me.widar.getUserName() ,
 			api:g.api
 		} , function ( d ) {
 			me.games = d.data ;

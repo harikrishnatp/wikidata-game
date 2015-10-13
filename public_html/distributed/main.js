@@ -581,14 +581,14 @@ var wikidata_distributed_game = {
 		var me = this ;
 		var g = me.current_game ;
 		if ( g.cache.length > 0 ) {
-			var id = g.cache[0].id ;
-//			g.cache.shift() ;
+			g.cache.shift() ;
+/*			var id = g.cache[0].id ;
 			var tmp = [] ;
 			$.each ( g.cache , function ( k , v ) {
 				if ( v.id == id ) return ;
 				tmp.push ( v ) ;
 			} ) ;
-			g.cache = tmp ;
+			g.cache = tmp ;*/
 		}
 		$('div.gametile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
 			$('div.gametile:first').remove() ;

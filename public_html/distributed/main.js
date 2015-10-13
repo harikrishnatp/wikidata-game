@@ -19,6 +19,8 @@ var wikidata_distributed_game = {
 		me.lang = me.fallback_lang ;
 		
 		me.wd = new WikiData ;
+
+		$('#stats_icon a').click ( me.showStats ) ;
 		
 		me.vertical = (window.innerHeight > window.innerWidth) ;
 		$('a.navbar-brand').click ( function () {
@@ -50,6 +52,7 @@ var wikidata_distributed_game = {
 				
 				if ( v.mode == 'settings' ) me.showUserSettings() ;
 				else if ( v.mode == 'add_game' ) me.addNewGame() ;
+				else if ( v.mode == 'stats' ) me.showStats() ;
 				else if ( v.mode == 'test_game' ) me.testGame(decodeURIComponent(v.url)) ;
 				else if ( typeof v.game != 'undefined' ) {
 					var opt ;
@@ -681,6 +684,7 @@ var wikidata_distributed_game = {
 		var me = this ;
 		var params = { action:'rc' } ;
 		if ( typeof o.user != 'undefined' ) params.user = o.user ;
+		if ( typeof o.max != 'undefined' ) params.max = o.max ;
 		me.isRunning(1);
 		$.get ( './api.php' , params , function ( d ) {
 			me.isRunning(-1);
@@ -721,44 +725,82 @@ var wikidata_distributed_game = {
 		}
 		
 		showUserSettings() ;
+		
 
 		me.getRecentChanges ( { user:me.widar.getUserName() } , function ( rc ) {
-			var h = "" ;
-			h += "<table class='table table-condensed table-striped'>" ;
-			h += "<thead><tr><th>Game</th><th>Item(s)</th><th>Decision</th><th>Time</th></tr></thead>" ;
-			h += "<tbody>" ;
-			$.each ( rc , function ( k , v ) {
-			
-				var qs = [] ;
-				var j = JSON.parse ( v.api_action ) ;
-				$.each ( j , function ( k1 , v1 ) {
-					if ( typeof v1.action == 'undefined' ) return ;
-					var q ;
-					if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
-					if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
-					if ( v1.action == 'wbmergeitems' ) {
-						qs.push ( me.getQlink(v1.fromid) ) ;
-						qs.push ( me.getQlink(v1.toid) ) ;
-					}
-					if ( typeof q != 'undefined' ) qs.push ( me.getQlink(q) ) ;
-				} ) ;
-			
-				j = JSON.parse ( v.json ) ;
-				h += "<tr>" ;
-				h += "<td><a href='#' game='"+v.game+"'>" + me.toText ( me.t ( j.label ) ) + "</a></td>" ;
-				h += "<td>" + qs.join(', ') + "</td>" ;
-				h += "<td>" + v.decision + "</td>" ;
-				h += "<td>" + v.timestamp + "</td>" ;
-				h += "</tr>" ;
-			} ) ;
-			h += "</tbody></table>" ;
-			$('#user_rc div.panel-body').html ( h ) ;
-			$('#user_rc div.panel-body a[game]').click ( function () {
-				var o = $(this) ;
-				me.startGame ( o.attr('game') ) ;
-			} ) ;
+			me.renderRecentChanges ( rc , { show_user:false , target:$('#user_rc div.panel-body') } ) ;
 		} ) ;
 		return false ;
+	} ,
+	
+	showStats : function () {
+		var me = wikidata_distributed_game ;
+
+		me.current_game = undefined ;
+		window.location.hash = 'mode=stats' ;
+		
+		var h = '' ;
+/*		h += '<div class="panel panel-default" id="user_settings">' ;
+		h += '<div class="panel-heading">Your personal settings</div>' ;
+		h += '<div class="panel-body"></div>' ;
+		h += '</div>' ;*/
+		h += '<div class="panel panel-default" id="recent_changes">' ;
+		h += '<div class="panel-heading">Recent changes</div>' ;
+		h += '<div class="panel-body"></div>' ;
+		h += '</div>' ;
+		$('#main').html(h) ;
+
+		me.getRecentChanges ( {max:50} , function ( rc ) {
+			me.renderRecentChanges ( rc , { show_user:true , target:$('#recent_changes div.panel-body') } ) ;
+		} ) ;
+		
+		return false ;
+	} ,
+	
+	renderRecentChanges : function ( rc , o ) {
+		var me = this ;
+		var h = "" ;
+		h += "<table class='table table-condensed table-striped'>" ;
+		h += "<thead><tr><th>Game</th><th>Item(s)</th>" ;
+		if ( o.show_user ) h += "<th>User</th>" ;
+		h += "<th>Decision</th><th>Time <small>[UTC]</small></th></tr></thead>" ;
+		h += "<tbody>" ;
+		$.each ( rc , function ( k , v ) {
+		
+			var qs = [] ;
+			var j = JSON.parse ( v.api_action ) ;
+			$.each ( j , function ( k1 , v1 ) {
+				if ( typeof v1.action == 'undefined' ) return ;
+				var q ;
+				if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
+				if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
+				if ( v1.action == 'wbmergeitems' ) {
+					qs.push ( me.getQlink(v1.fromid) ) ;
+					qs.push ( me.getQlink(v1.toid) ) ;
+				}
+				if ( typeof q != 'undefined' ) qs.push ( me.getQlink(q) ) ;
+			} ) ;
+		
+			j = JSON.parse ( v.json ) ;
+			h += "<tr>" ;
+			h += "<td><a href='#' game='"+v.game+"'>" + me.toText ( me.t ( j.label ) ) + "</a></td>" ;
+			h += "<td>" + qs.join(', ') + "</td>" ;
+			if ( o.show_user ) h += "<td><a href='//www.wikidata.org/wiki/User:" + me.escapeAttribute(v.user_name.replace(/ /g,'_')) + "' target='_blank'>" + v.user_name + "</a></td>" ;
+			h += "<td>" + v.decision + "</td>" ;
+			h += "<td>" + me.prettyTimestamp ( v.timestamp ) + "</td>" ;
+			h += "</tr>" ;
+		} ) ;
+		h += "</tbody></table>" ;
+		o.target.html ( h ) ;
+		o.target.find('a[game]').click ( function () {
+			var o = $(this) ;
+			me.startGame ( o.attr('game') ) ;
+		} ) ;
+		if ( typeof o.callback != 'undefined' ) callback() ;
+	} ,
+	
+	prettyTimestamp : function ( ts ) {
+		return ts.substr(0,4)+'-'+ts.substr(4,2)+'-'+ts.substr(6,2)+' '+ts.substr(8,2)+':'+ts.substr(10,2)+':'+ts.substr(12,2) ;
 	} ,
 	
 	storeUserSettings : function () {

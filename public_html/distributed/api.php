@@ -92,6 +92,8 @@ if ( $action == 'update_game' ) {
 } else if ( $action == 'log_action' ) {
 
 	$ts = date ( 'YmdHis' ) ;
+	$week = preg_replace ( '/^(\d\d\d\d)-(\d)$/' , '$1-0$2' , date ( 'Y-W' ) ) ;
+	
 	$user = get_request ( 'user' , '' ) ;
 	$game = get_request ( 'game' , 0 ) * 1 ;
 	$tile = $db->real_escape_string ( get_request ( 'tile' , '' ) ) ;
@@ -101,7 +103,7 @@ if ( $action == 'update_game' ) {
 	$uid = getUserID ( $user ) ;
 	
 	if ( $game != 0 ) { // Ignore game testing
-		$sql = "INSERT IGNORE INTO actions (user,game,tile,timestamp,decision,api_action) VALUES ($uid,$game,'$tile','$ts','$decision','$api_action')" ;
+		$sql = "INSERT IGNORE INTO actions (user,game,tile,timestamp,week,decision,api_action) VALUES ($uid,$game,'$tile','$ts','$week','$decision','$api_action')" ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	}
 
@@ -110,7 +112,7 @@ if ( $action == 'update_game' ) {
 	$user = get_request ( 'user' , '' ) ;
 	$max = get_request ( 'max' , 20 ) * 1 ;
 
-	$sql = "SELECT *,actions.id AS aid FROM user,games,actions WHERE actions.game=games.id AND user.id=actions.user AND games.status='OK'" ;
+	$sql = "SELECT *,actions.id AS aid,user.name AS user_name FROM user,games,actions WHERE actions.game=games.id AND user.id=actions.user AND games.status='OK'" ;
 	if ( $user != '' ) $sql .= " AND user.name='" . $db->real_escape_string ( $user ) . "'" ;
 	$sql .= " ORDER BY timestamp DESC" ;
 	$sql .= " LIMIT $max" ;

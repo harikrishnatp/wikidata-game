@@ -68,7 +68,7 @@ var wikidata_distributed_game = {
 					me.user_settings = d.user_settings ;
 				} ) . always ( fin2 ) ;
 			} else {
-				me.user_settings = { languages:'en' } ;
+				me.user_settings = { languages:['en'] } ;
 				fin2() ;
 			}
 		}
@@ -79,6 +79,7 @@ var wikidata_distributed_game = {
 	} ,
 	
 	onKeyPress : function ( e ) {
+		if ( typeof e.key == 'undefined' ) e.key = String.fromCharCode ( e.charCode ? e.charCode : e.keyCode ? e.keyCode : 0 ) ;
 		var me = wikidata_distributed_game ;
 		if ( typeof me.current_game == 'undefined' ) return ;
 		if ( typeof me.current_game.cache == 'undefined' ) return ;
@@ -198,7 +199,13 @@ var wikidata_distributed_game = {
 		h += '</div>' ;
 		$('#main').html(h) ;
 		$('#add_new_game').click ( function () { me.addNewGame() ; return false } ) ;
-		$.each ( me.games , function ( k , v ) {
+		
+		var keys = [] ;
+		$.each ( me.games , function ( k , v ) { keys.push ( k*1 ) } ) ;
+		keys = keys.sort ( function (a,b) { return b-a } ) ;
+		
+		$.each ( keys , function ( dummy , k ) {
+			var v = me.games[k] ;
 			$('#game_list').append ( '<li class="list-group-item">' + me.renderGameEntry ( v ) + '</li>' ) ;
 		} ) ;
 		$('div.game_entry').css({cursor:'pointer'}).click ( function () { me.startGame ( $(this).attr('gameid')*1 ) ; return false } ) ;

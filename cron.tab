@@ -4,3 +4,5 @@ PATH=/usr/local/bin:/usr/bin:/bin
 20 8,10,12,14,16,18,20,22,2,4,6 * * * cd /data/project/wikidata-game/tools/ ; jsub -mem 2g -cwd -quiet -once ./update_occupation.php
 57 8,10,12,14,16,18,20,22,2,4,6 * * * cd /data/project/wikidata-game/tools/ ; jsub -mem 8g -cwd -quiet -once ./update_author.php
 42 * * * * /data/project/wikidata-game/update_distributed_game.sh
+17 * * * * cd /data/project/wikidata-game/tools/ ; jsub -mem 2g -cwd -quiet -once ./update_coord_no_admin_unit.php
+

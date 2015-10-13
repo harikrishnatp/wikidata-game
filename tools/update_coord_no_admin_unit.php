@@ -10,7 +10,7 @@ require_once ( '../public_html/php/wikidata.php' ) ;
 
 $batch_size = 500 ;
 $max_candidates = 5 ;
-$query = "claim[625] and noclaim[131] and noclaim[31:6256]" ;
+$query = "claim[625] and noclaim[131] and noclaim[31:6256] and noclaim[31:4022]" ;
 
 $j = json_decode ( file_get_contents ( "$wdq_internal_url?q=".urlencode($query) ) ) ;
 $items = $j->items ;

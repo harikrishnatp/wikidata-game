@@ -580,7 +580,16 @@ var wikidata_distributed_game = {
 	nextTile : function () {
 		var me = this ;
 		var g = me.current_game ;
-		if ( g.cache.length > 0 ) g.cache.shift() ;
+		if ( g.cache.length > 0 ) {
+			var id = g.cache[0].id ;
+//			g.cache.shift() ;
+			var tmp = [] ;
+			$.each ( g.cache , function ( k , v ) {
+				if ( v.id == id ) return ;
+				tmp.push ( v ) ;
+			} ) ;
+			g.cache = tmp ;
+		}
 		$('div.gametile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
 			$('div.gametile:first').remove() ;
 			me.updateCurrentGame() ;
@@ -746,7 +755,7 @@ var wikidata_distributed_game = {
 		h += '</div>' ;*/
 		h += '<div class="panel panel-default" id="recent_changes">' ;
 		h += '<div class="panel-heading">Recent changes</div>' ;
-		h += '<div class="panel-body"></div>' ;
+		h += '<div class="panel-body" style="overflow-y:auto;height:300px"></div>' ;
 		h += '</div>' ;
 		$('#main').html(h) ;
 

@@ -25,7 +25,7 @@ if ( 1 ) {
 	$sql = "SELECT * FROM coord_no_admin_unit WHERE q IN (" . implode(',',$items) . ")" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()){
-		if ( ($k==array_search($o->q, $items)) !== false ) unset($items[$k]) ;
+		if ( ($k=array_search($o->q, $items)) !== false ) unset($items[$k]) ;
 	}
 }
 

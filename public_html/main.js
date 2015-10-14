@@ -317,8 +317,8 @@ var wdgame = {
 							if ( typeof b == 'undefined' ) return ;
 							var t = b.time ;
 							if ( typeof t == 'undefined' ) return ;
-							if ( t.substr(0,1) == '-' ) a.push ( '-'+t.substr(8,10) ) ;
-							else a.push ( t.substr(8,10) ) ;
+							if ( t.substr(0,1) == '-' ) a.push ( '-'+t.substr(1,10) ) ;
+							else a.push ( t.substr(1,10) ) ;
 						} ) ;
 					}
 					if ( a.length == 0 ) return ;

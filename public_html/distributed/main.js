@@ -842,6 +842,11 @@ var wikidata_distributed_game = {
 		} , function ( d ) {
 		} , 'json' ) . always ( function () {
 			me.isRunning ( -1 ) ;
+			
+			// Reset games cache, as they may depend on user settings like language
+			$.each ( me.games , function ( k , v ) {
+				v.cache = [] ;
+			} ) ;
 		} ) ;
 	} ,
 	

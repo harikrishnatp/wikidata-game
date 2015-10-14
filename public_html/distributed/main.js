@@ -209,6 +209,7 @@ var wikidata_distributed_game = {
 		
 		$.each ( keys , function ( dummy , k ) {
 			var v = me.games[k] ;
+			if ( v.status != 'OK' ) return ;
 			$('#game_list').append ( '<li class="list-group-item">' + me.renderGameEntry ( v ) + '</li>' ) ;
 		} ) ;
 		$('div.game_entry').css({cursor:'pointer'}).click ( function () { me.startGame ( $(this).attr('gameid')*1 ) ; return false } ) ;
@@ -365,7 +366,7 @@ var wikidata_distributed_game = {
 				h += "<div class='col-md-12 control'>" ;
 				if ( sec.type == 'buttons' ) {
 					h += "<div style='text-align:center'>" ;
-					h += "<div class='btn-group' role='group' aria-label='...'>" ;
+					h += "<div class='btn-group btn-group-lg' role='group' aria-label='...'>" ;
 					$.each ( (sec.entries||[]) , function ( k , v ) {
 						var control_id = 'control_' + me.serial ;
 						me.serial++ ;
@@ -448,10 +449,14 @@ var wikidata_distributed_game = {
 				var h = '' ;
 				$.each ( links , function ( k , v ) {
 					if ( k > 0 ) h += ' | ' ;
-					h += "<a href='#' class='itemoption'" ;
+					h += "<span class='label " ;
+					if ( v.lang == 'auto' ) h += "label-success" ;
+					else if ( -1 != $.inArray(v.lang,me.user_settings.languages) ) h += "label-primary" ;
+					else h += "label-default" ;
+					h += "'><a href='#' class='itemoption item_language_link'" ;
 					h += " lang='" + v.lang + "'" ;
 					h += " title='" + me.escapeAttribute(v.page) + "'" ;
-					h += ">" + v.label + "</a>" ;
+					h += ">" + v.label + "</a></span>" ;
 				} ) ;
 				o.find('div.item_options').html ( h ) ;
 				o.find('div.item_options a.itemoption').click ( me.clickItemOption ) ;
@@ -768,15 +773,41 @@ var wikidata_distributed_game = {
 		window.location.hash = 'mode=stats' ;
 		
 		var h = '' ;
-/*		h += '<div class="panel panel-default" id="user_settings">' ;
-		h += '<div class="panel-heading">Your personal settings</div>' ;
-		h += '<div class="panel-body"></div>' ;
-		h += '</div>' ;*/
 		h += '<div class="panel panel-default" id="recent_changes">' ;
 		h += '<div class="panel-heading">Recent changes</div>' ;
 		h += '<div class="panel-body" style="overflow-y:auto;height:500px"></div>' ;
 		h += '</div>' ;
+		h += '<div class="panel panel-default" id="weekly_stats">' ;
+		h += '<div class="panel-heading">Actions this week <span id="week"></span></div>' ;
+		h += '<div class="panel-body"></div>' ;
+		h += '</div>' ;
 		$('#main').html(h) ;
+
+		me.isRunning ( 1 ) ;
+		$.get ( './api.php' , {
+			action:'get_game_stats'
+		} , function ( d ) {
+			me.isRunning ( -1 ) ;
+			$('#week').html ( '(' + d.week + ')' ) ;
+			$.each ( d.weekly , function ( game_id , top ) {
+//			console.log ( game_id , top ) ; return ;
+				var h = '' ;
+				h += "<div class='top10'>" ;
+				h += "<table class='table table-condensed table-striped'>" ;
+				h += "<thead><tr><th colspan=2>" + me.t ( me.games[game_id].label ) + "</th></tr></thead>" ;
+				h += "<tbody>" ;
+				$.each ( top , function ( k , v ) {
+					var u = d.users[v.user] ;
+					h += "<tr>" ;
+					h += "<td><a target='_blank' href='//www.wikidata.org/wiki/User:" + me.escapeAttribute ( u.replace(/ /g,'_') ) + "'>" + u + "</a></td>" ;
+					h += "<td class='num'>" + v.cnt + "</td>" ;
+					h += "</tr>" ;
+				} ) ;
+				h += "</tbody></table>" ;
+				h += "</div>" ;
+				$('#weekly_stats div.panel-body').append ( h ) ;
+			} ) ;
+		} , 'json' ) ;
 
 		me.getRecentChanges ( {max:50} , function ( rc ) {
 			me.renderRecentChanges ( rc , { show_user:true , target:$('#recent_changes div.panel-body') } ) ;

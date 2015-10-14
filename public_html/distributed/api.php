@@ -5,6 +5,8 @@
 
 require_once ( '../php/common.php' ) ;
 
+$week = preg_replace ( '/^(\d\d\d\d)-(\d)$/' , '$1-0$2' , date ( 'Y-W' ) ) ;
+
 function setGameStatus ( $id , $status ) {
 	global $db ;
 	$sql = "UPDATE games SET status='" . $db->real_escape_string($status) . "' WHERE id=$id" ;
@@ -17,6 +19,8 @@ function updateGame ( $id ) {
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	$o = $result->fetch_object() ;
 	if ( !$o ) return ; // No such game
+	
+	if ( $o->status == 'OFF' ) return ; // switched off manually
 	
 	$url = $o->api ;
 	if ( preg_match('/\?/',$url) ) $url .= '&' ;
@@ -46,6 +50,7 @@ function updateGameFile () {
 		$j = json_decode ( $o->json ) ;
 		$j->id = $o->id ;
 		$j->api = $o->api ;
+		$j->status = $o->status ;
 		fwrite ( $fp , '"'.$o->id.'":'.json_encode($j) ) ;
 	}
 	fwrite ( $fp , "\n}" ) ;
@@ -92,7 +97,6 @@ if ( $action == 'update_game' ) {
 } else if ( $action == 'log_action' ) {
 
 	$ts = date ( 'YmdHis' ) ;
-	$week = preg_replace ( '/^(\d\d\d\d)-(\d)$/' , '$1-0$2' , date ( 'Y-W' ) ) ;
 	
 	$user = get_request ( 'user' , '' ) ;
 	$game = get_request ( 'game' , 0 ) * 1 ;
@@ -129,7 +133,8 @@ if ( $action == 'update_game' ) {
 	$url = get_request ( 'api' , '' ) ;
 	$user = get_request ( 'user' , '' ) ;
 	if ( $url != '' and $user != '' ) {
-		$sql = "INSERT INTO games (api,user) VALUES ('" . $db->real_escape_string ( $url ) . "','" . $db->real_escape_string ( $user ) . "')" ;
+		$uid = getUserID ( $user ) ;
+		$sql = "INSERT INTO games (api,user) VALUES ('" . $db->real_escape_string ( $url ) . "','" . $db->real_escape_string ( $uid ) . "')" ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		$out['id'] = $db->insert_id ;
 		updateGame ( $out['id'] ) ;
@@ -153,6 +158,29 @@ if ( $action == 'update_game' ) {
 	$sql = "UPDATE user SET settings='" . $db->real_escape_string($settings) . "' WHERE id=$uid" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	$out['status'] = 'OK' ;
+
+} else if ( $action == 'get_game_stats' ) {
+
+	$max = 10 ;
+	
+	$users = array() ;
+	$out['week'] = $week ;
+	$out['weekly'] = array() ;
+	$out['users'] = array() ;
+	$sql = "select game,user,count(*) AS cnt FROM actions WHERE week='2015-42' GROUP BY game,user ORDER BY cnt DESC" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	while($o = $result->fetch_object()) {
+		if ( isset($out['weekly'][$o->game]) and count($out['weekly'][$o->game]) >= $max ) continue ;
+		$out['weekly'][$o->game][] = array ( 'user' => $o->user , 'cnt' => $o->cnt ) ;
+		$users[$o->user] = $o->user ;
+	}
+	if ( count($users) > 0 ) {
+		$sql = "SELECT * FROM user WHERE id IN (" . implode(',',$users) . ")" ;
+		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+		while($o = $result->fetch_object()) {
+			$out['users'][$o->id] = $o->name ;
+		}
+	}
 	
 }
 

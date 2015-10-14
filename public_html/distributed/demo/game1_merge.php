@@ -46,7 +46,7 @@ if ( $action == 'desc' ) {
 				$sqls[] = "UPDATE item_pairs SET status='REDIR' WHERE id=" . $o->id ;
 				continue ;
 			}
-			if ( hasLink ( $dbwd , $o->item1 , 'P'.$o->item2 ) or hasLink ( $dbwd , $o->item2 , 'P'.$o->item1 ) ) {
+			if ( hasLink ( $dbwd , $o->item1 , 'Q'.$o->item2 ) or hasLink ( $dbwd , $o->item2 , 'Q'.$o->item1 ) ) {
 				$sqls[] = "UPDATE item_pairs SET status='LINK' WHERE id=" . $o->id ;
 				continue ;
 			}

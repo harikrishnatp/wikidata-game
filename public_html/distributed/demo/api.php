@@ -39,9 +39,9 @@ if ( $_REQUEST['action'] == 'desc' ) {
 		$g['controls'][] = array (
 			'type' => 'buttons' ,
 			'entries' => array (
-				array ( 'type' => 'green' , 'decision' => 'is_source' , 'label' => 'Is source' , 'api_action' => array ('action'=>'wbcreateclaim','entity'=>$q_sandbox,'property'=>'P1343','snaktype'=>'value','value'=>'{"entity-type":"item","numeric-id":'.$q.'}' ) ) ,
+				array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Is source' , 'api_action' => array ('action'=>'wbcreateclaim','entity'=>$q_sandbox,'property'=>'P1343','snaktype'=>'value','value'=>'{"entity-type":"item","numeric-id":'.$q.'}' ) ) ,
 				array ( 'type' => 'white' , 'decision' => 'skip' , 'label' => 'Dunno' ) ,
-				array ( 'type' => 'blue' , 'decision' => 'is_not_source' , 'label' => 'Nope' )
+				array ( 'type' => 'blue' , 'decision' => 'no' , 'label' => 'Nope' )
 			)
 		) ;
 		

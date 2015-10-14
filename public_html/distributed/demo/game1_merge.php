@@ -24,13 +24,17 @@ if ( $action == 'desc' ) {
 	// GET parameters
 	$num = get_request('num',1)*1 ; // Number of games to return
 	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
-
-	while ( count($out) < $num ) {
+	$hadthat = array() ;
+	
+	$out['tiles'] = array() ;
+	while ( count($out['tiles']) < $num ) {
 
 		$r = rand() / getrandmax() ;
 		$tmp = array() ;
 		$sqls = array() ;
-		$sql = "select * from item_pairs WHERE status is null and language_subset like '%,".$db->real_escape_string($lang).",%' and random >= $r order by random limit " . ($num*2) ;
+		$sql = "select * from item_pairs WHERE status is null and language_subset like '%,".$db->real_escape_string($lang).",%' and random >= $r " ;
+		if ( count ( $hadthat ) > 0 ) $sql .= " AND id NOT IN (" . implode(',',$hadthat) . ") " ;
+		$sql .= " order by random limit " . ($num*2) ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		while($o = $result->fetch_object()){
 			// Sanity checks
@@ -54,6 +58,7 @@ if ( $action == 'desc' ) {
 		foreach ( $sqls AS $sql ) $db->query($sql) ; // Clean-up
 		
 		foreach ( $tmp AS $o ) {
+			$hadthat = $o->id ;
 			$g = array(
 				'id' => $o->id ,
 				'sections' => array () ,
@@ -78,9 +83,9 @@ if ( $action == 'desc' ) {
 				)
 			) ;
 		
-			$out[] = $g ;
+			$out['tiles'][] = $g ;
 			
-			if ( count($out) == $num ) break ;
+			if ( count($out['tiles']) == $num ) break ;
 		}
 	}
 

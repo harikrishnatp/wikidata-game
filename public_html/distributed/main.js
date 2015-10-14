@@ -334,7 +334,7 @@ var wikidata_distributed_game = {
 					h += "</div>" ;
 				}
 				h += "<div class='sec_text'>" + me.toText ( sec.text||'' ) + "</div>" ;
-			} else if ( sec.type == 'wikipage' ) {
+			} else if ( sec.type == 'wikipage' && typeof sec.wiki != 'undefined' ) {
 				var m = sec.wiki.match ( /^(.+)wiki$/ ) ;
 				if ( m == null ) console.log ( sec.wiki ) ;
 				var l = m[1] ;
@@ -612,6 +612,7 @@ var wikidata_distributed_game = {
 		h += "<div class='row lead'>" ;
 		h += "<div class='col-md-12'>" ;
 		if ( g.testing ) h += "<div class='alert alert-warning'>You are playing this game in test mode! <a id='store_game' href='#'>Add it permanently</a> once you've tested it.</div>" ;
+		h += "<div class='alert alert-warning' style='display:none' id='low_tiles_warning'>This game is low on tiles. Maybe play a different game for a while?</div>" ;
 		h += "<div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
 		h += "<div class='game_description'>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
 		if ( typeof g.chosen_options == 'undefined' ) g.chosen_options = start_options||{} ;
@@ -672,15 +673,33 @@ var wikidata_distributed_game = {
 			var params = {
 				action:'tiles' ,
 				num:(me.precache_games-g.cache.length) ,
-				lang:me.getMainLang()
+				lang:me.getMainLang(),
+				in_cache:[],
+				random_number:Math.random()
 			} ;
+			$.each ( g.cache , function ( k , v ) { params.in_cache.push ( v.id ) } ) ;
+			params.in_cache = params.in_cache.join(',') ;
+			
 			$.each ( (g.chosen_options||{}) , function ( k , v ) {
 				params[k] = v ;
 			} ) ;
 			$.getJSON ( me.getBaseAPI(g) , params , function ( d ) {
-				$.each ( d , function ( dummy , tile ) {
-					g.cache.push ( tile ) 
+				var is_object = false ;
+				$.each ( d , function ( k , v ) {
+					if ( !$.isNumeric(k) ) is_object = true ;
 				} ) ;
+				
+				if ( is_object ) {
+					if ( d.low ) $('#low_tiles_warning').show() ;
+					else $('#low_tiles_warning').hide() ;
+					$.each ( (d.tiles||[]) , function ( dummy , tile ) {
+						g.cache.push ( tile ) 
+					} ) ;
+				} else {
+					$.each ( d , function ( dummy , tile ) {
+						g.cache.push ( tile ) 
+					} ) ;
+				}
 			} ) .always ( function () {
 				me.isRunning(-1) ;
 				me.showCurrentGame() ;
@@ -755,7 +774,7 @@ var wikidata_distributed_game = {
 		h += '</div>' ;*/
 		h += '<div class="panel panel-default" id="recent_changes">' ;
 		h += '<div class="panel-heading">Recent changes</div>' ;
-		h += '<div class="panel-body" style="overflow-y:auto;height:300px"></div>' ;
+		h += '<div class="panel-body" style="overflow-y:auto;height:500px"></div>' ;
 		h += '</div>' ;
 		$('#main').html(h) ;
 

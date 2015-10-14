@@ -835,13 +835,25 @@ var wikidata_distributed_game = {
 				if ( typeof v1.action == 'undefined' ) return ;
 				var q ;
 				if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
-				if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
-				if ( v1.action == 'wbmergeitems' ) {
+				else if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
+				else if ( v1.action == 'wbmergeitems' ) {
 					qs.push ( me.getQlink(v1.fromid) ) ;
 					qs.push ( me.getQlink(v1.toid) ) ;
+				} else if ( v1.action == 'wbremoveclaims' ) {
+					qs.push ( me.getQlink ( v1.claim.replace(/\$.+$/,'') ) ) ;
+				} else if ( v1.action == 'wbsetclaim' ) {
+					c = JSON.parse ( v1.claim ) ;
+					qs.push ( me.getQlink ( c.id.replace(/\$.+$/,'') ) ) ;
+				} else {
+					console.log ( v1 ) ;
 				}
 				if ( typeof q != 'undefined' ) qs.push ( me.getQlink(q) ) ;
 			} ) ;
+			
+			var qs2 = {} ;
+			$.each ( qs , function ( k3 , v3 ) { qs2[v3] = v3 } ) ;
+			qs = [] ;
+			$.each ( qs2 , function ( k3 , v3 ) { qs.push ( v3 ) } ) ;
 		
 			j = JSON.parse ( v.json ) ;
 			h += "<tr>" ;

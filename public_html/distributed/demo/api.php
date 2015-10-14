@@ -22,18 +22,17 @@ if ( $_REQUEST['action'] == 'desc' ) {
 	// GET parameters
 	$num = $_REQUEST['num'] ; // Number of games to return
 	$lang = $_REQUEST['lang'] ; // The language to use, with 'en' as fallback; ignored in this game
-
-
 	$q_sandbox = 'Q4115189' ;
-	
+
+	$out['tiles'] = array() ;	
 	for ( $n = 1 ; $n <= $num ; $n++ ) {
 	
 		$q = rand(1,21000000) ; // Random item
-		$q = 42 ; // TESTING
 	
 		$g = array(
 			'id' => rand() ,
-			'sections' => array ()
+			'sections' => array () ,
+			'controls' => array ()
 		) ;
 		
 		$g['sections'][] = array ( 'type' => 'item' , 'q' => 'Q'.$q ) ;
@@ -46,7 +45,7 @@ if ( $_REQUEST['action'] == 'desc' ) {
 			)
 		) ;
 		
-		$out[] = $g ;
+		$out['tiles'][] = $g ;
 	}
 	
 } else if ( $_REQUEST['action'] == 'log_action' ) {

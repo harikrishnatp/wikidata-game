@@ -565,7 +565,7 @@ var wikidata_distributed_game = {
 		var url = 'https://translate.google.com/#auto/' + me.getMainLang() + '/' + encodeURIComponent(text) ;
 		var h = '' ;
 		h += "<div style='float:right;margin-left:10px;margin-bottom:5px;padding:2px;text-align:right'>" ;
-		h += "<a href='" + url + "' class='external' target='_blank'>Google<br/>Translate</a>" ;
+		h += "<a href='" + me.escapeAttribute(url) + "' class='external' target='_blank'>Google<br/>Translate</a>" ;
 		h += "</div>" ;
 		o.prepend(h);
 	} ,

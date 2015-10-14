@@ -435,19 +435,46 @@ var wikidata_distributed_game = {
 		$('#gametile_'+tile.secnum+' div.item_preview').each ( function () {
 			var o = $(this) ;
 			var q = o.attr('q') ;
+			
+			var cnt = 2 ;
+			function fin2 () {
+				cnt-- ;
+				if ( cnt > 0 ) return ;
+
+				o.find('div.item_options span.label-success').addClass('selected_lang_link') ;
+				var desc = $.trim ( o.find('div.item_description').text() ) ;
+				if ( desc == 'Cannot auto-describe' || desc == '' ) {
+					var any , pref , main ;
+					o.find('div.item_options a.item_language_link').each ( function () {
+						var x = $(this) ;
+						var l = x.attr('lang') ;
+						if ( l == 'auto' ) return ;
+						if ( l == me.getMainLang() ) main = x ;
+						else if ( -1 != $.inArray ( l , me.user_settings.languages ) ) pref = x ;
+						else if ( typeof any == 'undefined' ) any = x ;
+					} ) ;
+//					console.log ( o.find('div.item_label').text() , main , pref , any ) ;
+					if ( typeof main != 'undefined' ) main.click() ;
+					else if ( typeof pref != 'undefined' ) pref.click() ;
+					else if ( typeof any != 'undefined' ) any.click() ;
+				}
+			}
 
 			// Language options
 			me.wd.getItemBatch ( [q] , function () {
 				var i = me.wd.getItem(q) ;
-				if ( typeof i == 'undefined' ) return ;
+				if ( typeof i == 'undefined' ) return fin2() ;
 				var links = [] ;
 				links.push ( { lang:'auto' , label:'Auto' } ) ;
 				var sitelinks = i.getWikiLinks() ;
 				$.each ( sitelinks , function ( wiki , v ) {
-					var m = wiki.match ( /^(.+)wiki$/ ) ;
+					var m = wiki.match ( /^(.+)(wik.+)$/ ) ;
 					if ( m == null ) return ;
 					var l = m[1] ;
-					links.push ( { lang:l , label:l , page:v.title } ) ;
+					var p = m[2] ;
+					if ( p == 'wiki' ) p = 'wikipedia' ;
+					else l += '.' + p ;
+					links.push ( { lang:m[1] , label:l , page:v.title , project:p } ) ;
 				} ) ;
 				var h = '' ;
 				$.each ( links , function ( k , v ) {
@@ -459,10 +486,12 @@ var wikidata_distributed_game = {
 					h += "'><a href='#' class='itemoption item_language_link'" ;
 					h += " lang='" + v.lang + "'" ;
 					h += " title='" + me.escapeAttribute(v.page) + "'" ;
+					h += " project='" + me.escapeAttribute(v.project) + "'" ;
 					h += ">" + v.label + "</a></span>" ;
 				} ) ;
 				o.find('div.item_options').html ( h ) ;
 				o.find('div.item_options a.itemoption').click ( me.clickItemOption ) ;
+				fin2() ;
 			} ) ;
 			
 			// Automatic description
@@ -494,15 +523,17 @@ var wikidata_distributed_game = {
 				me.autodesc_cache[q] = desc ;
 				o.find('div.item_label').html ( "<b>" + me.getQlink(q,d.label) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
 				o.find('div.item_description').html ( desc ) ;
-				
 				o.find('a').each ( function () {
 					var o = $(this) ;
 					o.attr ( 'target' , '_blank' ) ;
 				} ) ;
 				
+				fin2() ;
+				
 			} , 'json' ) .fail ( function () {
 				o.find('div.item_label').html ( "<b>" + me.getQlink(q) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
 				o.find('div.item_description').html ( "<i>Automatic description failed.</i>" ) ;
+				fin2() ;
 			} ) ;
 		} ) ;
 
@@ -514,14 +545,14 @@ var wikidata_distributed_game = {
 		
 	} ,
 	
-	loadWikiIntro : function ( lang , title , callback ) {
-		var server = lang + '.wikipedia.org' ;
+	loadWikiIntro : function ( lang , title , callback , project ) {
+		var server = lang + '.'+(project||'wikipedia')+'.org' ;
 		$.getJSON ( '//'+server+'/w/api.php?callback=?' , {
 			action:'query',
 			prop:'extracts',
 			exchars:1000,
 //			explaintext:1,
-			titles:title ,
+			titles:title.replace(/ /g,'_') ,
 			format:'json'
 		} , function ( d ) {
 			$.each ( ((d.query||{}).pages||{}) , function ( k , v ) {
@@ -539,7 +570,11 @@ var wikidata_distributed_game = {
 		var p = $(o.parents('div.item_preview').get(0)) ;
 		var lang = o.attr('lang') ;
 		var title = o.attr('title') ;
+		var project = o.attr('project')||'wikipedia' ;
 		var q = p.attr('q') ;
+
+		$(o.parents('div').get(0)).find('span.selected_lang_link').removeClass('selected_lang_link') ;
+		$(o.parents('span').get(0)).addClass('selected_lang_link') ;
 		
 		
 		if ( lang == 'auto' ) {
@@ -549,8 +584,9 @@ var wikidata_distributed_game = {
 			me.loadWikiIntro ( lang , title , function ( desc ) {
 				var o = p.find('div.item_description') ;
 				o.html ( desc ) ;
-				me.addGoogleTranslateLink ( o ) ;
-			} ) ;
+				if ( lang != me.getMainLang() ) me.addGoogleTranslateLink ( o ) ;
+				o.append ( "<div class='source_wiki_link'>From <a target='_blank' href='//"+lang+"."+project+".org/wiki/"+me.escapeAttribute(title.replace(/ /g,'_'))+"'>"+lang+"."+project+"</a></div>" ) ;
+			} , project ) ;
 		}
 		
 		return false ;

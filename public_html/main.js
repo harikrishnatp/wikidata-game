@@ -2237,6 +2237,8 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 		Seal:158,
 		'Range map':181,
 		'Locator map':242,
+		'Grave image':1442,
+		'Commemorative plaque':1801,
 		Video:10,
 		Audio:51,
 		Pronounciation:443,

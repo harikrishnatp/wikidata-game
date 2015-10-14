@@ -5,6 +5,8 @@ To add your game, you need to provide a simple API that can respond to queries i
 
 Once your API is up-and-running, you can test it in the game, and eventually add it permanently, by providing the API URL. You can host multiple games on the same API, by adding a default parameter to the URL, like _...api.php?mode=blah_.
 
+Check out _demo/api.php_ for a very simple example (returning random Wikidata items).
+
 ## Game description
 Your API has to be able to generate a game description as JSON, via the
 >**action=desc&callback=xyz**
@@ -24,9 +26,10 @@ Your game will be automatically deactivated if it fails to provide a proper JSON
 Your API has to be able to generate _game tiles_, intividual game items to play. An API call would look like this:
 >**action=tiles&num=1&lang=en&callback=xyz**
 
-The API should then return an array of **num** objects. Example JSONP:
+The API should then return an object with a **tiles** array of **num** objects. Example JSONP:
 ```
-xyz( [
+xyz( {
+    "tiles" : [
     {
         "id": 114600654,
         "sections": [ { "type": "item", "q": "Q42" } ],
@@ -52,12 +55,14 @@ xyz( [
             }
         ]
     }
-] )
+] } )
 ```
 
 * **id** is the internal ID of the tile in your game
 * **sections** is an array of sections to display in the time
 * **controls** is an array of control groups (e.g. buttons) to display at the end of the tile, or the bottom of the screen on mobile
+
+You can also (optionally!) set **low=1** if your game is running low on tiles. This will alert the user to play a different game for a while.
 
 ### Sections
 Each section has a **type**, and data appropriate for that type. Supported types are:

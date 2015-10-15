@@ -864,7 +864,7 @@ var wikidata_distributed_game = {
 			
 			$.each ( d.hourly , function ( gid , v ) {
 				$.each ( v , function ( hour , cnt ) {
-					var date = new Date ( hour.substr(0,4) , hour.substr(4,2) , hour.substr(6,2) , hour.substr(8,2) , 0 , 0 ) ;
+					var date = new Date ( hour.substr(0,4) , hour.substr(4,2)*1-1 , hour.substr(6,2) , hour.substr(8,2) , 0 , 0 ) ;
 					var timestamp = date.getTime() ;
 					data[gid].data.push ( [ timestamp , cnt ] ) ;
 				} ) ;

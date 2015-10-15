@@ -858,6 +858,7 @@ var wikidata_distributed_game = {
 				data[gid] = {
 					data:[] ,
 					lines:{show:true},
+					points:{show:true},
 					label:me.t(g.label)
 				} ;
 			} ) ;

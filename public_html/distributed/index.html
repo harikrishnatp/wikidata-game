@@ -12,6 +12,8 @@
 <script type="text/javascript" src="/magnustools/resources/js/jquery/jquery.cookie.js"></script>
 <script type="text/javascript" src="/magnustools/resources/dist3/js/bootstrap.min.js"></script>
 <script type="text/javascript" src="/magnustools/resources/leaflet/leaflet.js"></script>
+<script type="text/javascript" src="/magnustools/resources/js/flot/jquery.flot.min.js"></script>
+<script type="text/javascript" src="/magnustools/resources/js/flot/jquery.flot.time.min.js"></script>
 <script type="text/javascript" src="/magnustools/resources/js/wikidata.js"></script>
 <script type="text/javascript" src="/magnustools/resources/js/widar.js"></script>
 <script type="text/javascript" src="./main.js"></script>
@@ -145,7 +147,7 @@ div.control_box_vertical {
 	right:0px;
 	left:0px;
 	z-index:1;
-	background-color:#111111;
+	background-color:#DDD;
 	border-top:20px solid white;
 }
 
@@ -176,6 +178,11 @@ div.top10 {
 	display:inline-block;
 	vertical-align:top;
 	margin-right:20px;
+}
+
+#hourly_plot {
+	width:100%;
+	height:250px;
 }
 
 a.item_language_link {

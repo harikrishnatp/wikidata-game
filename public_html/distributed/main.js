@@ -820,6 +820,10 @@ var wikidata_distributed_game = {
 		h += '<div class="panel-heading">Actions this week <span id="week"></span></div>' ;
 		h += '<div class="panel-body"></div>' ;
 		h += '</div>' ;
+		h += '<div class="panel panel-default" id="hourly_stats">' ;
+		h += '<div class="panel-heading">Actions during this week, per game, per hour</div>' ;
+		h += '<div class="panel-body"><div id="hourly_plot"></div></div>' ;
+		h += '</div>' ;
 		$('#main').html(h) ;
 
 		me.isRunning ( 1 ) ;
@@ -827,9 +831,10 @@ var wikidata_distributed_game = {
 			action:'get_game_stats'
 		} , function ( d ) {
 			me.isRunning ( -1 ) ;
+			
+			// Weekly top 10 per game
 			$('#week').html ( '(' + d.week + ')' ) ;
 			$.each ( d.weekly , function ( game_id , top ) {
-//			console.log ( game_id , top ) ; return ;
 				var h = '' ;
 				h += "<div class='top10'>" ;
 				h += "<table class='table table-condensed table-striped'>" ;
@@ -846,6 +851,34 @@ var wikidata_distributed_game = {
 				h += "</div>" ;
 				$('#weekly_stats div.panel-body').append ( h ) ;
 			} ) ;
+			
+			// Weekly activity plot
+			var data = {} ;
+			$.each ( me.games , function ( gid , g ) {
+				data[gid] = {
+					data:[] ,
+					lines:{show:true},
+					label:me.t(g.label)
+				} ;
+			} ) ;
+			
+			$.each ( d.hourly , function ( gid , v ) {
+				$.each ( v , function ( hour , cnt ) {
+					var date = new Date ( hour.substr(0,4) , hour.substr(4,2) , hour.substr(6,2) , hour.substr(8,2) , 0 , 0 ) ;
+					var timestamp = date.getTime() ;
+					data[gid].data.push ( [ timestamp , cnt ] ) ;
+				} ) ;
+			} ) ;
+			
+			var display_data = [] ;
+			$.each ( data , function ( gid , v ) {
+				display_data.push ( v ) ;
+			} ) ;
+
+			$.plot ( $('#hourly_plot') , display_data ,
+				{ yaxis : { label:'Actions' } , xaxis : { label:'Time' , mode:'time' , timeformat:'%a:%H' } , legend : { position:'nw' } }
+			) ;
+
 		} , 'json' ) ;
 
 		me.getRecentChanges ( {max:50} , function ( rc ) {

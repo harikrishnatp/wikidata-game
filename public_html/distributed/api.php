@@ -1,7 +1,7 @@
 <?PHP
 
 //ini_set('memory_limit','200M');
-//set_time_limit ( 30 ) ; // Seconds
+set_time_limit ( 30 ) ; // Seconds
 
 require_once ( '../php/common.php' ) ;
 
@@ -163,11 +163,18 @@ if ( $action == 'update_game' ) {
 
 	$max = 10 ;
 	
+	$good_games = array() ;
+	$sql = "SELECT id FROM games WHERE status='OK'" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	while($o = $result->fetch_object()) $good_games[] = $o->id ;
+	$good_games = implode ( ',' , $good_games ) ;
+	
+	
 	$users = array() ;
 	$out['week'] = $week ;
 	$out['weekly'] = array() ;
 	$out['users'] = array() ;
-	$sql = "select game,user,count(*) AS cnt FROM actions WHERE week='2015-42' GROUP BY game,user ORDER BY cnt DESC" ;
+	$sql = "select game,user,count(*) AS cnt FROM actions WHERE week='$week' GROUP BY game,user ORDER BY cnt DESC" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {
 		if ( isset($out['weekly'][$o->game]) and count($out['weekly'][$o->game]) >= $max ) continue ;
@@ -182,6 +189,12 @@ if ( $action == 'update_game' ) {
 		}
 	}
 	
+	$out['hourly'] = array() ;
+	$sql = "select game,substr(timestamp,1,10) as hour,count(*) AS cnt FROM actions WHERE week='$week' AND game IN ($good_games) group by hour order by game asc,hour asc" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	while($o = $result->fetch_object()) {
+		$out['hourly'][$o->game][$o->hour] = $o->cnt*1 ;
+	}
 }
 
 print json_encode ( $out ) ;

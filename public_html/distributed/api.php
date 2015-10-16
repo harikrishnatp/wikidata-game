@@ -40,7 +40,7 @@ function updateGameFile () {
 	global $db ;
 	$fp = fopen('games.json', 'w');
 	fwrite ( $fp , "{\n" ) ;
-	$sql = "SELECT * FROM games ORDER BY id DESC" ;
+	$sql = "SELECT games.*,user.name AS owner FROM games,user WHERE user.id=games.user ORDER BY id DESC" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	$first = true ;
 	while($o = $result->fetch_object()){
@@ -51,6 +51,7 @@ function updateGameFile () {
 		$j->id = $o->id ;
 		$j->api = $o->api ;
 		$j->status = $o->status ;
+		$j->owner = $o->owner ;
 		fwrite ( $fp , '"'.$o->id.'":'.json_encode($j) ) ;
 	}
 	fwrite ( $fp , "\n}" ) ;
@@ -195,6 +196,21 @@ if ( $action == 'update_game' ) {
 	while($o = $result->fetch_object()) {
 		$out['hourly'][$o->game][$o->hour] = $o->cnt*1 ;
 	}
+	
+	$out['decisions'] = array() ;
+	$sql = "select game,decision,count(*) AS cnt from actions group by game,decision order by game" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	while($o = $result->fetch_object()) {
+		$d = $o->decision ;
+		if ( $d != 'yes' and $d != 'no' ) $d = 'other' ;
+		$out['decisions'][$o->game][$d] = $o->cnt ;
+	}
+	foreach ( array_keys ( $out['decisions'] ) AS $game ) {
+		if ( !isset($out['decisions'][$game]['yes']) ) $out['decisions'][$game]['yes'] = 0 ;
+		if ( !isset($out['decisions'][$game]['no']) ) $out['decisions'][$game]['no'] = 0 ;
+		if ( !isset($out['decisions'][$game]['other']) ) $out['decisions'][$game]['other'] = 0 ;
+	}
+	
 }
 
 print json_encode ( $out ) ;

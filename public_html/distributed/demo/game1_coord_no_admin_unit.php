@@ -69,7 +69,7 @@ if ( $action == 'desc' ) {
 				$label = "Q$c" ;
 				if ( $label == $q ) continue ; // Not in self...
 				if ( isset($i) ) $label = $i->getLabel($lang) ;
-				$a = array ( 'type' => 'green' , 'decision' => 'set_admin_unit' , 'label' => $label , 'api_action' => 
+				$a = array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => $label , 'api_action' => 
 					array ('action'=>'wbcreateclaim','entity'=>"$q",'snaktype'=>'value','property'=>'P131',
 						'value'=>'{"entity-type":"item","numeric-id":'.$c.'}'
 					)

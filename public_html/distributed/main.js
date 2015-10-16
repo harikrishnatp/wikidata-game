@@ -1,7 +1,8 @@
 var wikidata_distributed_game = {
 
 	thumbsize : 120 ,
-	precache_games : 5 ,
+	precache_games_lower : 5 ,
+	precache_games_upper : 10 ,
 
 	fallback_lang : 'en' ,
 	running : 0 ,
@@ -351,6 +352,7 @@ var wikidata_distributed_game = {
 		} , function ( d ) {
 			if ( typeof d.parse == 'undefined' ) return callback() ;
 			var nh = $('<div>').append ( $.parseHTML ( d.parse.text['*'] ) ) ;
+			nh.find('#cleanup').remove() ;
 			var desc = $(nh.find('td.description')) ;
 			if ( desc.length == 0 ) desc = $(nh.find('div.description')) ;
 			if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
@@ -392,6 +394,7 @@ var wikidata_distributed_game = {
 				var q = me.sanitizeQ ( sec.q ) ;
 				h += "<div class='item_preview' q='" + q + "'>" ;
 				h += "<div class='item_label'>" + me.getQlink(q) + "...</div>" ;
+				h += "<div class='item_labels'></div>" ;
 				h += "<div class='item_options'></div>" ;
 				h += "<div class='item_description clearfix'></div>" ;
 				h += "</div>" ;
@@ -644,6 +647,31 @@ var wikidata_distributed_game = {
 				} ) ;
 				o.find('div.item_options').html ( h ) ;
 				o.find('div.item_options a.itemoption').click ( me.clickItemOption ) ;
+				
+				// Alternative labels
+				h = '' ;
+				var main_label = i.getLabel() ;
+				var labels = {} ;
+				$.each ( (i.raw.labels||{}) , function ( k , v ) {
+					var label = v.value ;
+					if ( label == main_label ) return ;
+					if ( typeof labels[label] == 'undefined' ) labels[label] = 0 ;
+					labels[label]++ ;
+				} ) ;
+				$.each ( (i.raw.aliases||{}) , function ( k , v ) {
+					var label = v.value ;
+					if ( label == main_label ) return ;
+					if ( typeof labels[label] == 'undefined' ) labels[label] = 0 ;
+					labels[label]++ ;
+				} ) ;
+				$.each ( labels , function ( k , v ) {
+					if ( typeof k == 'undefined' ) return ;
+					h += "<div class='item_lang_label'>" + k + "</div>" ;
+				} ) ;
+				o.find('div.item_labels').html ( h ) ;
+
+				o.find('div.item_label').html ( "<b>" + me.getQlink(q,main_label) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
+				
 				fin2() ;
 			} ) ;
 			
@@ -674,7 +702,6 @@ var wikidata_distributed_game = {
 				}
 				
 				me.autodesc_cache[q] = desc ;
-				o.find('div.item_label').html ( "<b>" + me.getQlink(q,d.label) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
 				o.find('div.item_description').html ( desc ) ;
 				o.find('a').each ( function () {
 					var o = $(this) ;
@@ -811,6 +838,7 @@ var wikidata_distributed_game = {
 		h += "<div class='col-md-12'>" ;
 		if ( g.testing ) h += "<div class='alert alert-warning'>You are playing this game in test mode! <a id='store_game' href='#'>Add it permanently</a> once you've tested it.</div>" ;
 		h += "<div class='alert alert-warning' style='display:none' id='low_tiles_warning'>This game is low on tiles. Maybe play a different game for a while?</div>" ;
+		h += "<div class='alert alert-warning' style='display:none' id='bad_api_reply_warning'>This game has produced an error. Maybe talk to " + g.owner + " about that?</div>" ;
 		h += "<div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
 		h += "<div class='game_description'>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
 		if ( typeof g.chosen_options == 'undefined' ) g.chosen_options = start_options||{} ;
@@ -860,17 +888,18 @@ var wikidata_distributed_game = {
 		
 		$.each ( g.cache , function ( k , v ) { v.visible = false } ) ;
 		
-		me.updateCurrentGame() ;
+		me.updateCurrentGame(me.precache_games_lower) ;
 	} ,
 	
-	updateCurrentGame : function () {
+	updateCurrentGame : function ( num_load ) {
 		var me = this ;
 		var g = me.current_game ;
-		if ( g.cache.length < me.precache_games ) {
+		if ( g.cache.length < me.precache_games_lower && !g.updating_cache ) {
+			g.updating_cache = true ;
 			me.isRunning(1);
 			var params = {
 				action:'tiles' ,
-				num:(me.precache_games-g.cache.length) ,
+				num:((num_load||me.precache_games_upper)-g.cache.length) ,
 				lang:me.getMainLang(),
 				in_cache:[],
 				random_number:Math.random()
@@ -882,6 +911,7 @@ var wikidata_distributed_game = {
 				params[k] = v ;
 			} ) ;
 			$.getJSON ( me.getBaseAPI(g) , params , function ( d ) {
+				g.updating_cache = false ;
 				var is_object = false ;
 				$.each ( d , function ( k , v ) {
 					if ( !$.isNumeric(k) ) is_object = true ;
@@ -898,6 +928,8 @@ var wikidata_distributed_game = {
 						g.cache.push ( tile ) 
 					} ) ;
 				}
+			} ) .fail ( function () {
+				$('#bad_api_reply_warning').show() ;
 			} ) .always ( function () {
 				me.isRunning(-1) ;
 				me.showCurrentGame() ;
@@ -978,6 +1010,10 @@ var wikidata_distributed_game = {
 		h += '<div class="panel-heading">Actions during this week, per game, per hour</div>' ;
 		h += '<div class="panel-body"><div id="hourly_plot"></div></div>' ;
 		h += '</div>' ;
+		h += '<div class="panel panel-default" id="total_decisions">' ;
+		h += '<div class="panel-heading">Total numer of decisions per game</div>' ;
+		h += '<div class="panel-body"></div>' ;
+		h += '</div>' ;
 		$('#main').html(h) ;
 
 		me.isRunning ( 1 ) ;
@@ -1033,6 +1069,30 @@ var wikidata_distributed_game = {
 			$.plot ( $('#hourly_plot') , display_data ,
 				{ yaxis : { label:'Actions' } , xaxis : { label:'Time' , mode:'time' , timeformat:'%a:%H' } , legend : { position:'nw' } }
 			) ;
+			
+			
+			// Total decisions
+			h = '' ;
+			h += "<table class='table table-condensed table-striped'>" ;
+			h += "<thead><tr><th>Game</th><th style='text-align:right'>Yes</th><th style='text-align:right'>No</th><th style='text-align:right'>Other</th><th style='text-align:right'>Total</th></tr></thead>" ;
+			h += "<tbody>" ;
+			var grand_total = 0 ;
+			$.each ( d.decisions , function ( game_id , decisions ) {
+				var total = decisions['yes']*1+decisions['no']*1+decisions['other']*1 ;
+				grand_total += total ;
+				h += "<tr>" ;
+				h += "<td>" + me.t ( me.games[game_id].label ) + "</td>" ;
+				$.each ( ['yes','no','other'] , function ( k , v ) {
+					if ( decisions[v]*1 == 0 ) h += "<td></td>" ;
+					else h += "<td class='num'>" + me.getPrettyNumber(decisions[v]) + "<div style='display:inline-block;width:50px;text-align:right'>(" + me.getPrettyPercent ( decisions[v] , total ) + ")</div></td>" ;
+				} ) ;
+				h += "<td class='num'>" + me.getPrettyNumber(total) + "</div></td>" ;
+				h += "</tr>" ;
+			} ) ;
+			h += "<tfoot><tr><td>Total</td><td colspan='4' class='num'>" + me.getPrettyNumber(grand_total) + "</td></tr>" ;
+			h += "</tbody></table>" ;
+			$('#total_decisions div.panel-body').append ( h ) ;
+
 
 		} , 'json' ) ;
 
@@ -1042,6 +1102,23 @@ var wikidata_distributed_game = {
 		
 		return false ;
 	} ,
+	
+	getPrettyPercent : function ( part , total ) {
+		var x = part * 100 / total ;
+		return Math.round(x) + '%' ;
+	} ,
+	
+	getPrettyNumber : function ( nStr ) {
+		x = (''+nStr).split('.');
+		x1 = x[0];
+		x2 = x.length > 1 ? '.' + x[1] : '';
+		var rgx = /(\d+)(\d{3})/;
+		while (rgx.test(x1)) {
+			x1 = x1.replace(rgx, '$1' + ',' + '$2');
+		}
+		return x1 + x2;
+	} ,
+
 	
 	renderRecentChanges : function ( rc , o ) {
 		var me = this ;

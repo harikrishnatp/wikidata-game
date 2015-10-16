@@ -1,0 +1,144 @@
+<?PHP
+
+require_once ( './game1.inc' ) ;
+
+header('Content-type: application/json');
+
+$callback = get_request ( 'callback' , '' ) ;
+$action = get_request ( 'action' , '' ) ;
+
+$out = array () ;
+
+if ( $action == 'desc' ) {
+
+	$out = array (
+		"label" => array ( "en" => "Items without image" ) ,
+		"description" => array ( "en" => "These items have no image, but there are some on their Wikipedia articles. Make sure the images depict the item! Click 'no more images' once you have added all approriate ones." ) ,
+		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png'
+	) ;
+
+} else if ( $action == 'tiles' ) {
+	$db = openToolDB ( 'merge_candidates' ) ;
+	$dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
+	$dbco = openDB ( 'commons' , 'wikimedia' ) ;
+
+	// GET parameters
+	$num = get_request('num',1)*1 ; // Number of games to return
+	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
+	$hadthat = array() ;
+
+	$sql = "select count(*) AS cnt from no_image WHERE status is null" ;
+	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+	while($o = $result->fetch_object()) {
+		$out['left'] = $o->cnt*1 ;
+		if ( $out['left'] < 50 ) $out['low'] = 1 ;
+	}
+
+	
+	$out['tiles'] = array() ;
+	while ( count($out['tiles']) < $num ) {
+
+		$r = rand() / getrandmax() ;
+		$tmp = array() ;
+		$sqls = array() ;
+		$sql = "select no_image.*,(SELECT group_concat(image SEPARATOR '|' ) FROM image_candidates WHERE no_image.item=image_candidates.item) AS files FROM no_image WHERE status is null and random >= $r " ;
+		if ( count ( $hadthat ) > 0 ) $sql .= " AND id NOT IN (" . implode(',',$hadthat) . ") " ;
+		$sql .= " order by random limit " . ($num*2) ;
+		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
+		while($o = $result->fetch_object()){
+			// Sanity checks
+			if ( isDeleted ( $dbwd , $o->item ) ) {
+				$sqls[] = "UPDATE no_image SET status='DEL' WHERE id=" . $o->id ;
+				continue ;
+			}
+			if ( isRedirect ( $dbwd , $o->item ) ) {
+				$sqls[] = "UPDATE no_image SET status='REDIR' WHERE id=" . $o->id ;
+				continue ;
+			}
+			if ( hasLink ( $dbwd , $o->item , 'P18' ) ) { // Has image
+				$sqls[] = "UPDATE no_image SET status='DONE' WHERE id=" . $o->id ;
+				continue ;
+			}
+			
+			if ( trim($o->files) == '' ) continue ;
+			$files = explode ( '|' , $o->files ) ;
+			if ( count($files) == 0 ) continue ;
+			$f2 = array() ;
+			foreach ( $files AS $f ) $f2[] = $dbco->real_escape_string ( str_replace ( ' ' , '_' , $f ) ) ;
+			
+			$o->files = array() ;
+			$sql = "SELECT * FROM page WHERE page_namespace=6 AND page_title IN ('" . implode ( "','" , $f2 ) . "')" ;
+			if(!$result2 = $dbco->query($sql)) die('There was an error running the query [' . $dbco->error . ']');
+			while($o2 = $result2->fetch_object()) {
+				$o->files[] = $o2->page_title ;
+			}
+
+			if ( count($o->files) > 5 ) continue ; // CUSTOM FILTER
+			if ( count($o->files) == 0 ) continue ; // Paranoia
+			$tmp[] = $o ;
+		}
+
+//		foreach ( $sqls AS $sql ) $db->query($sql) ; // Clean-up
+		
+		foreach ( $tmp AS $o ) {
+			$hadthat = $o->id ;
+			$g = array(
+				'id' => $o->id ,
+				'sections' => array () ,
+				'controls' => array ()
+			) ;
+		
+			$q = 'Q'.$o->item ;
+
+			$g['sections'][] = array ( 'type' => 'item' , 'q' => $q ) ;
+			$g['sections'][] = array ( 'type' => 'files' , 'files' => $o->files , 'item' => $q , 'deferred_decision' => 'yes' ) ;
+			$g['controls'][] = array (
+				'type' => 'buttons' ,
+				'entries' => array (
+					array ( 'type' => 'white' , 'decision' => 'skip' , 'label' => 'Skip' ) ,
+					array ( 'type' => 'blue' , 'decision' => 'no' , 'label' => 'No more images' )
+				)
+			) ;
+		
+			$out['tiles'][] = $g ;
+			
+			if ( count($out['tiles']) == $num ) break ;
+		}
+	}
+
+} else if ( $action == 'log_action' ) {
+
+	$ts = date ( 'YmdHis' ) ;
+	$db = openToolDB ( 'merge_candidates' ) ;
+	$user = $db->real_escape_string ( get_request ( 'user' , '' ) ) ;
+	$tile = get_request ( 'tile' , 0 ) * 1 ;
+	$decision = get_request ( 'decision' , '' ) ;
+	
+	$uid = getUID ( $db , $user ) ;
+	
+	$sql = "UPDATE no_image SET user=$uid,timestamp='$ts',status='" ;
+	if ( $decision == 'yes' ) {
+		$sql .= 'YES' ;
+	} else if ( $decision == 'no' ) {
+		$sql .= 'NO' ;
+	} else {
+		exit ( 0 ) ; // Something's wrong
+	}
+	$sql .= "' WHERE id=$tile AND status IS NULL" ;
+	$db->query($sql) ;
+	$out['sql'][] = $sql ;
+
+	$sql = "UPDATE scores SET no_image=no_image+1 WHERE user=$uid" ;
+	$db->query($sql) ;
+	$out['sql'][] = $sql ;
+
+} else {
+	$out['error'] = "No valid action!" ;
+}
+
+
+print $callback . '(' ;
+print json_encode ( $out ) ;
+print ")\n" ;
+
+?>

@@ -14,6 +14,27 @@ var wikidata_distributed_game = {
 	shortcuts : {} ,
 	user_settings : { languages:['en'] } ,
 
+	file_props : {
+		Images : {
+	//		Image:18,
+			Signature:109,
+			'Coat of arms':94,
+			Logo:154,
+			Flag:41,
+			Seal:158,
+			'Range map':181,
+			'Locator map':242,
+			'Grave image':1442,
+			'Commemorative plaque':1801
+		} ,
+		Media : {
+			Video:10,
+			Audio:51,
+			Pronounciation:443,
+			Voice:990
+		}
+	} ,
+
 	init : function () {
 		var me = this ;
 		me.lang = me.fallback_lang ;
@@ -231,8 +252,17 @@ var wikidata_distributed_game = {
 		
 		var actions = event.o.api_action||[] ;
 		if ( typeof actions.length == 'undefined' ) actions = [ actions ] ; // Single action => array
-		var api_actions_j = JSON.stringify ( actions ) ; // For later
 		
+		if ( typeof event.tile.deferred_decision != 'undefined' ) {
+			event.o.decision = event.tile.deferred_decision ;
+			$.each ( event.tile.deferred_api_action , function ( k , v ) {
+				actions.push ( v ) ;
+			} ) ;
+		}
+		
+		var api_actions_j = JSON.stringify ( actions ) ; // For later
+
+
 		function fin () {
 			if ( me.isRunning(-1) ) return ;
 		}
@@ -249,7 +279,7 @@ var wikidata_distributed_game = {
 		} , function ( d ) {
 //			console.log ( "GAME CENTRAL" , d ) ;
 		} , 'json' ) . always ( function () { fin() } ) ;
-		
+	
 		// Feedback to game
 		me.isRunning(1);
 		$.getJSON ( me.getBaseAPI(g) , {
@@ -312,11 +342,46 @@ var wikidata_distributed_game = {
 //		setTimeout ( function () { map.invalidateSize() } , 10 ) ;
 	} ,
 	
+	
+	loadFileDescription : function ( file , callback ) {
+		$.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+			action:'parse',
+			page:'File:'+file,
+			format:'json'
+		} , function ( d ) {
+			if ( typeof d.parse == 'undefined' ) return callback() ;
+			var nh = $('<div>').append ( $.parseHTML ( d.parse.text['*'] ) ) ;
+			var desc = $(nh.find('td.description')) ;
+			if ( desc.length == 0 ) desc = $(nh.find('div.description')) ;
+			if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
+			else desc = desc.html() ;
+			callback ( desc ) ;
+		} ) ;
+	} ,
+	
+	loadThumbnail : function ( file , size , callback ) {
+		$.getJSON ( 'https://commons.wikimedia.org/w/api.php?callback=?' , {
+			action:'query',
+			titles:'File:'+file,
+			prop:'imageinfo',
+			iiprop:'url|size',
+			iiurlwidth:size,
+			iiurlheight:size,
+			format:'json'
+		} , function ( d ) {
+			var ii ;
+			$.each ( (d.query.pages||[]) , function ( k , v ) { ii = v } ) ;
+			if ( typeof ii != 'undefined' && typeof ii.imageinfo != 'undefined' ) callback ( ii.imageinfo[0] ) ;
+			else callback() ;
+		} ) ;
+	} ,
+	
 	appendGame : function ( tile ) {
 		var me = this ;
 		var h = '' ;
 		
 		var maps = [] ;
+		var files = [] ;
 		
 		h += "<div class='gametile row' id='gametile_"+tile.secnum+"'>" ;
 		
@@ -329,6 +394,34 @@ var wikidata_distributed_game = {
 				h += "<div class='item_label'>" + me.getQlink(q) + "...</div>" ;
 				h += "<div class='item_options'></div>" ;
 				h += "<div class='item_description clearfix'></div>" ;
+				h += "</div>" ;
+			} else if ( sec.type == 'files' ) {
+				h += "<div class='file_list'>" ;
+				$.each ( (sec.files||[]) , function ( k , file ) {
+					var id = 'file_row_' + me.serial ;
+					me.serial++ ;
+					var q = me.sanitizeQ ( sec.item ) ;
+					h += "<div class='row file_row' id='" + id + "'>" ;
+					h += "<div class='col-md-2 file_thumbnail_container'></div>" ;
+					h += "<div class='col-md-10 file_meta_section'>" ;
+					h += "<div class='file_title'>" + me.escapeAttribute ( file.replace(/_/g,' ') ) + "</div>" ;
+					h += "<div class='file_description'></div>" ;
+					h += "<div class='file_actions'>" ;
+					h += '<div class="btn-group" role="group" aria-label="...">' ;
+					h += '<button type="button" class="file_button btn btn-success" q="' + q + '" prop="P18" file="' + me.escapeAttribute(file) + '">Image</button>' ;
+					$.each ( me.file_props , function ( group_name , props ) {
+						h += '<div class="btn-group" role="group">' ;
+						h += '<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">' + group_name + ' <span class="caret"></span></button>' ;
+						h += '<ul class="dropdown-menu">' ;
+						$.each ( props , function ( name , p ) {
+							h += '<li><a href="#" class="file_button" q="' + q + '" prop="P' + p + '" file="' + me.escapeAttribute(file) + '">' + name + '</a></li>' ;
+						
+						} ) ;
+						h += "</ul></div>" ;
+					} ) ;
+					h += "</div></div></div></div>" ;
+					files.push ( { id : id , file : file } ) ;
+				} ) ;
 				h += "</div>" ;
 			} else if ( sec.type == 'text' ) {
 				if ( typeof sec.title != 'undefined' ) {
@@ -428,6 +521,66 @@ var wikidata_distributed_game = {
 			me.loadWikiIntro ( lang , title , function ( desc ) {
 				o.html ( desc ) ;
 				me.addGoogleTranslateLink ( o ) ;
+			} ) ;
+		} ) ;
+		
+		// Files
+		$.each ( files , function ( k , v ) {
+			var cnt = 2 ;
+			var bad = false ;
+			var desc ;
+			
+			function fin () {
+				cnt-- ;
+				if ( cnt > 0 ) return ;
+				if ( !bad ) return ;
+				console.log ( "BAD" , v ) ;
+				$('#'+v.id).remove() ;
+			}
+			
+			me.loadThumbnail ( v.file , me.thumbsize , function ( imageinfo ) {
+				if ( typeof imageinfo == 'undefined' ) { bad = true ; return fin() }
+				var h = "<a href='" + imageinfo.descriptionurl + "' target='_blank' class='commons'>" ;
+				h += "<img src='" + imageinfo.thumburl + "' border=0 /></a>" ;
+				$('#'+v.id+' div.file_thumbnail_container').html ( h ) ;
+				fin() ;
+			} ) ;
+			
+			me.loadFileDescription ( v.file , function ( desc ) {
+				if ( typeof desc == 'undefined' ) { bad = true ; return fin() }
+				var h = desc ;
+				$('#'+v.id+' div.file_description').html ( h ) ;
+				$('#'+v.id+' div.file_description > table').remove() ;
+				$('#'+v.id+' div.file_description a').attr ( 'target' , '_blank' ) ;
+				fin() ;
+			} ) ;
+			
+			$('#'+v.id+' div.file_actions .file_button').click ( function () {
+				var o = $(this) ;
+				var file = o.attr('file') ;
+				var prop = o.attr('prop') ;
+				var q = o.attr('q') ;
+				
+//					array ('action'=>'wbcreateclaim','entity'=>"$q",'snaktype'=>'value','property'=>'P131',
+//						'value'=>'{"entity-type":"item","numeric-id":'.$c.'}'
+				var action = {
+					action:'wbcreateclaim',
+					entity:q,
+					snaktype:'value',
+					property:prop,
+					value:JSON.stringify(file.replace(/_/g,' '))
+				} ;
+				tile.deferred_decision = 'yes' ;
+				tile.deferred_api_action.push ( action ) ;
+				
+//				console.log ( q , prop , file ) ;
+
+				if ( o.parents('div.file_list').find('div.file_row').length == 1 ) { // Last one, auto-save
+					// TODO
+				}
+
+				o.parents('div.file_row').fadeOut().remove() ;
+				return false ;
 			} ) ;
 		} ) ;
 		
@@ -613,6 +766,7 @@ var wikidata_distributed_game = {
 		$.each ( g.cache , function ( num , tile ) {
 			if ( tile.visible ) return ;
 			tile.secnum = me.serial++ ;
+			if ( typeof tile.deferred_api_action == 'undefined' ) tile.deferred_api_action = [] ;
 			me.appendGame ( tile ) ;
 			tile.visible = true ;
 		} ) ;

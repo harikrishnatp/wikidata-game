@@ -58,7 +58,7 @@ if ( $action == 'desc' ) {
 		foreach ( $sqls AS $sql ) $db->query($sql) ; // Clean-up
 		
 		foreach ( $tmp AS $o ) {
-			$hadthat = $o->id ;
+			$hadthat[] = $o->id ;
 			$g = array(
 				'id' => $o->id ,
 				'sections' => array () ,

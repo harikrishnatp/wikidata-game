@@ -191,7 +191,7 @@ if ( $action == 'update_game' ) {
 	}
 	
 	$out['hourly'] = array() ;
-	$sql = "select game,substr(timestamp,1,10) as hour,count(*) AS cnt FROM actions WHERE week='$week' AND game IN ($good_games) group by hour order by game asc,hour asc" ;
+	$sql = "select game,substr(timestamp,1,10) as hour,count(*) AS cnt FROM actions WHERE week='$week' AND game IN ($good_games) group by hour,game order by game asc,hour asc" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {
 		$out['hourly'][$o->game][$o->hour] = $o->cnt*1 ;

@@ -7,6 +7,14 @@ header('Content-type: application/json');
 $callback = get_request ( 'callback' , '' ) ;
 $action = get_request ( 'action' , '' ) ;
 
+// Find more types:
+// select instance_of,count(*) as cnt from no_image group by instance_of having cnt>=5 order by cnt desc
+$types = array (
+	'person' => 5 ,
+	'taxon' => 16521
+) ;
+
+
 $out = array () ;
 
 if ( $action == 'desc' ) {
@@ -14,8 +22,13 @@ if ( $action == 'desc' ) {
 	$out = array (
 		"label" => array ( "en" => "Items without image" ) ,
 		"description" => array ( "en" => "These items have no image, but there are some on their Wikipedia articles. Make sure the images depict the item! Click 'no more images' once you have added all approriate ones." ) ,
-		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png'
+		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
+		'options' => array (
+			array ( 'name' => 'Entry type' , 'key' => 'type' , 'values' => array ( 'any' => 'Any' ) )
+		)
 	) ;
+	
+	foreach ( $types AS $t => $q ) $out['options'][0]['values'][$t] = ucfirst($t) ;
 
 } else if ( $action == 'tiles' ) {
 	$db = openToolDB ( 'merge_candidates' ) ;
@@ -26,8 +39,10 @@ if ( $action == 'desc' ) {
 	$num = get_request('num',1)*1 ; // Number of games to return
 	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
 	$hadthat = array() ;
-
+	$type = get_request ( 'type' , 'any' ) ;
+	
 	$sql = "select count(*) AS cnt from no_image WHERE status is null" ;
+	if ( isset($types[$type]) ) $sql .= " AND instance_of=" . $types[$type] . " " ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {
 		$out['left'] = $o->cnt*1 ;
@@ -42,6 +57,7 @@ if ( $action == 'desc' ) {
 		$tmp = array() ;
 		$sqls = array() ;
 		$sql = "select no_image.*,(SELECT group_concat(image SEPARATOR '|' ) FROM image_candidates WHERE no_image.item=image_candidates.item) AS files FROM no_image WHERE status is null and random >= $r " ;
+		if ( isset($types[$type]) ) $sql .= " AND instance_of=" . $types[$type] . " " ;
 		if ( count ( $hadthat ) > 0 ) $sql .= " AND id NOT IN (" . implode(',',$hadthat) . ") " ;
 		$sql .= " order by random limit " . ($num*2) ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');

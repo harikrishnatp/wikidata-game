@@ -100,9 +100,41 @@ function addCandidates () {
 	}
 }
 
-for ( $i = 0 ; $i < $iterations ; $i++ ) {
-	addCandidates() ;
+function add_instance_of () {
+	global $dbu , $wdq_internal_url ;
+	$entries = array() ;
+	$sql = "SELECT * FROM no_image WHERE instance_of IS NULL AND status IS NULL LIMIT 500" ;
+	if(!$result = $dbu->query($sql)) die('1 There was an error running the query [' . $dbu->error . ']'.$sql);
+	while($o = $result->fetch_object()){
+		$entries[$o->item] = $o->item ;
+	}
+	if ( count($entries) == 0 ) return 0 ;
+	
+	$query = "items[" . implode(',',array_keys($entries)) . "]" ;
+	$url = "$wdq_internal_url?q=" . urlencode($query) . "&props=31" ;
+	$j = json_decode ( file_get_contents ( $url ) ) ;
+	if ( $j == null ) return 0 ;
+	
+	$p31 = '31' ;
+	foreach ( $j->props->$p31 AS $v ) {
+		if ( $v[1] != 'item' ) continue ;
+		if ( !isset($entries[$v[0]]) ) continue ;
+		$sql = "UPDATE no_image SET instance_of=" . $v[2] . " WHERE item=" . $entries[$v[0]] ;
+		$dbu->query($sql) ;
+		unset($entries[$v[0]]) ;
+	}
+	
+	foreach ( $entries AS $q ) {
+		$sql = "UPDATE no_image SET instance_of=0 WHERE item=$q" ;
+		$dbu->query($sql) ;
+	}
+	
+	return 1 ;
 }
+
+for ( $i = 0 ; $i < $iterations ; $i++ ) addCandidates() ;
+
+while(add_instance_of()) ;
 
 // Cleanup
 cleanup() ;

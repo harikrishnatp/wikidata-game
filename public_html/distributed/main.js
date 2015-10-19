@@ -405,8 +405,8 @@ var wikidata_distributed_game = {
 					me.serial++ ;
 					var q = me.sanitizeQ ( sec.item ) ;
 					h += "<div class='row file_row' id='" + id + "'>" ;
-					h += "<div class='col-md-2 file_thumbnail_container'></div>" ;
-					h += "<div class='col-md-10 file_meta_section'>" ;
+					h += "<div class='col-md-2 col-sm-3 file_thumbnail_container'></div>" ;
+					h += "<div class='col-md-10 col-sm-9 file_meta_section'>" ;
 					h += "<div class='file_title'>" + me.escapeAttribute ( file.replace(/_/g,' ') ) + "</div>" ;
 					h += "<div class='file_description'></div>" ;
 					h += "<div class='file_actions'>" ;
@@ -578,11 +578,19 @@ var wikidata_distributed_game = {
 				
 //				console.log ( q , prop , file ) ;
 
-				if ( o.parents('div.file_list').find('div.file_row').length == 1 ) { // Last one, auto-save
-					// TODO
+				if ( o.parents('div.file_list').find('div.file_row').length == 1 ) { // Last one, auto-save if only one option
+					var candidates = [] ;
+					$.each ( control_actions , function ( k , v ) {
+						if ( v.o.decision == 'skip' ) return ;
+						candidates.push ( v ) ;
+					} ) ;
+					if ( candidates.length != 1 ) return ;
+					$('#'+candidates[0].id).click() ;
 				}
 
-				o.parents('div.file_row').fadeOut().remove() ;
+				o.parents('div.file_row').fadeOut( function () {
+					$(this).remove() ;
+				} ) ;
 				return false ;
 			} ) ;
 		} ) ;
@@ -654,12 +662,14 @@ var wikidata_distributed_game = {
 				var labels = {} ;
 				$.each ( (i.raw.labels||{}) , function ( k , v ) {
 					var label = v.value ;
+					if ( typeof label == 'undefined' ) return ;
 					if ( label == main_label ) return ;
 					if ( typeof labels[label] == 'undefined' ) labels[label] = 0 ;
 					labels[label]++ ;
 				} ) ;
 				$.each ( (i.raw.aliases||{}) , function ( k , v ) {
 					var label = v.value ;
+					if ( typeof label == 'undefined' ) return ;
 					if ( label == main_label ) return ;
 					if ( typeof labels[label] == 'undefined' ) labels[label] = 0 ;
 					labels[label]++ ;
@@ -1080,13 +1090,17 @@ var wikidata_distributed_game = {
 			$.each ( d.decisions , function ( game_id , decisions ) {
 				var total = decisions['yes']*1+decisions['no']*1+decisions['other']*1 ;
 				grand_total += total ;
+			} ) ;
+
+			$.each ( d.decisions , function ( game_id , decisions ) {
+				var total = decisions['yes']*1+decisions['no']*1+decisions['other']*1 ;
 				h += "<tr>" ;
 				h += "<td>" + me.t ( me.games[game_id].label ) + "</td>" ;
 				$.each ( ['yes','no','other'] , function ( k , v ) {
 					if ( decisions[v]*1 == 0 ) h += "<td></td>" ;
-					else h += "<td class='num'>" + me.getPrettyNumber(decisions[v]) + "<div style='display:inline-block;width:50px;text-align:right'>(" + me.getPrettyPercent ( decisions[v] , total ) + ")</div></td>" ;
+					else h += "<td class='num'>" + me.getPrettyNumber(decisions[v]) + "<div class='percent'>(" + me.getPrettyPercent ( decisions[v] , total ) + ")</div></td>" ;
 				} ) ;
-				h += "<td class='num'>" + me.getPrettyNumber(total) + "</div></td>" ;
+				h += "<td class='num'>" + me.getPrettyNumber(total) + "<div class='percent'>(" + me.getPrettyPercent(total,grand_total) + ")</div></td>" ;
 				h += "</tr>" ;
 			} ) ;
 			h += "<tfoot><tr><td>Total</td><td colspan='4' class='num'>" + me.getPrettyNumber(grand_total) + "</td></tr>" ;

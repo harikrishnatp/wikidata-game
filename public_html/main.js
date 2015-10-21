@@ -2116,28 +2116,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 		var self = this ;
 		var summary_loaded = 0 ;
 
-/*		
-		// Was RfD count check. Not needed anymore since redirects are possible.
-		if ( data.show ) {
-			$.get ( '/bene/rfddone/open.dat' , function ( d ) {
-				self.pending = d*1 ;
-				if ( self.pending < 250 ) return ;
-				var h = '' ;
-				h += "<div class='alert alert-" + (self.pending>300?'danger':'warning') + " fade in'>" ;
-				if ( self.pending > 400 ) {
-					h += "There are ~" + d + " requests on <a href='//www.wikidata.org/wiki/Wikidata:Requests_for_deletions' target='_blank'>RfD</a> at the moment. Please try another game for now!" ;
-				} else {
-					h += "There are ~" + d + " requests on <a href='//www.wikidata.org/wiki/Wikidata:Requests_for_deletions' target='_blank'>RfD</a> at the moment. Admins are a little busy cleaning up your merged items. Maybe try another game for a while?" ;
-				}
-				h += "</div>" ;
-				if ( self.pending > 400 ) {
-					$('#main').html ( h ) ;
-				} else {
-					$('#main').prepend ( h ) ;
-				}
-			} ) ;
-		}
-*/
+
 		
 		function summaryLoaded () {
 			summary_loaded++ ;

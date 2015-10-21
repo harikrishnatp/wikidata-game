@@ -11,7 +11,11 @@ $action = get_request ( 'action' , '' ) ;
 // select instance_of,count(*) as cnt from no_image group by instance_of having cnt>=5 order by cnt desc
 $types = array (
 	'person' => 5 ,
-	'taxon' => 16521
+	'taxon' => 16521 ,
+	'church' => 16970 ,
+	'railway station' => 55488 ,
+	'mountain' => 8502 ,
+	'building' => 41176
 ) ;
 
 

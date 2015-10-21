@@ -1038,7 +1038,7 @@ var wikidata_distributed_game = {
 				var h = '' ;
 				h += "<div class='top10'>" ;
 				h += "<table class='table table-condensed table-striped'>" ;
-				h += "<thead><tr><th colspan=2>" + me.t ( me.games[game_id].label ) + "</th></tr></thead>" ;
+				h += "<thead><tr><th colspan=2>" + me.t ( (me.games[game_id]||{label:{en:'[DEACTIVATED GAME]'}}).label ) + "</th></tr></thead>" ;
 				h += "<tbody>" ;
 				$.each ( top , function ( k , v ) {
 					var u = d.users[v.user] ;
@@ -1095,7 +1095,7 @@ var wikidata_distributed_game = {
 			$.each ( d.decisions , function ( game_id , decisions ) {
 				var total = decisions['yes']*1+decisions['no']*1+decisions['other']*1 ;
 				h += "<tr>" ;
-				h += "<td>" + me.t ( me.games[game_id].label ) + "</td>" ;
+				h += "<td>" + me.t ( (me.games[game_id]||{label:{en:'[DEACTIVATED GAME]'}}).label ) + "</td>" ;
 				$.each ( ['yes','no','other'] , function ( k , v ) {
 					if ( decisions[v]*1 == 0 ) h += "<td></td>" ;
 					else h += "<td class='num'>" + me.getPrettyNumber(decisions[v]) + "<div class='percent'>(" + me.getPrettyPercent ( decisions[v] , total ) + ")</div></td>" ;

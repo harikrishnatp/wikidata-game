@@ -10,18 +10,27 @@ require_once ( '../public_html/php/wikidata.php' ) ;
 
 $batch_size = 500 ;
 $max_candidates = 5 ;
+$min_close_items = 5 ;
 $query = "claim[625] and noclaim[131] and noclaim[31:6256] and noclaim[31:4022]" ;
 
-$j = json_decode ( file_get_contents ( "$wdq_internal_url?q=".urlencode($query) ) ) ;
-$items = $j->items ;
-unset ( $j ) ;
-shuffle ( $items ) ;
-$items = array_slice ( $items , 0 , $batch_size ) ;
+$testing = false ;
+$items = array() ;
+
+if ( isset($argv[1]) ) {
+	$testing = true ;
+	$items = array ( preg_replace ( '/\D/' , '' , $argv[1] ) ) ;
+} else {
+	$j = json_decode ( file_get_contents ( "$wdq_internal_url?q=".urlencode($query) ) ) ;
+	$items = $j->items ;
+	unset ( $j ) ;
+	shuffle ( $items ) ;
+	$items = array_slice ( $items , 0 , $batch_size ) ;
+}
 
 $db = openToolDB ( 'merge_candidates' ) ;
 
 // Remove the ones we already have
-if ( 1 ) {
+if ( !$testing ) {
 	$sql = "SELECT * FROM coord_no_admin_unit WHERE q IN (" . implode(',',$items) . ")" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()){
@@ -52,18 +61,28 @@ foreach ( $items AS $q ) {
 		$t = file_get_contents ( $url ) ;
 		if ( preg_match ( '/\{\[\]\}/' , $t ) ) continue ; // No admin regions
 		$j = json_decode ( $t ) ;
-		if ( count($j->items) < 2 ) continue ;
+		if ( count($j->items) < $min_close_items ) continue ;
 		foreach ( $j->props->$p131 AS $v ) {
 			if ( $v[2] == $q ) continue ;
 			$candidates[$v[2]] = $v[2] ;
 		}
+		if ( $testing ) print "Close items within $radius km: " . count($j->props->$p131) . "\n" ;
 		if ( count($candidates) == 0 ) continue ;
 		break ;
 	}
+	
+	if ( $testing )  print_r ( $candidates ) ;
+	
 	if ( count ( $candidates ) == 0 ) continue ;
 	if ( count ( $candidates ) > $max_candidates ) continue ;
 	
 	$sql = "INSERT IGNORE INTO coord_no_admin_unit (q,lat,lon,candidates,random) VALUES ($q,{$c->latitude},{$c->longitude},'" . implode(',',$candidates) . "',rand())" ;
+	
+	if ( $testing ) {
+		print "$sql\n" ;
+		exit ( 0 ) ;
+	}
+	
 	if ( !$db->ping() ) $db = openToolDB ( 'merge_candidates' ) ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 }

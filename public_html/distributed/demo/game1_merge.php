@@ -14,6 +14,7 @@ if ( $action == 'desc' ) {
 	$out = array (
 		"label" => array ( "en" => "Merge items" ) ,
 		"description" => array ( "en" => "Some topics have duplicate items on Wikidata. Two items with the same title or alias will be suggested to you." ) ,
+		"instructions" => array ( "en" => "*Please make sure that the items are really about the same entity!\n*Pay special attention to artwork (author, year, image), places (same administrative level?), and UK buildings (location, heritage ID)" ) ,
 		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Pictogram_voting_merge.svg/120px-Pictogram_voting_merge.svg.png'
 	) ;
 
@@ -77,7 +78,7 @@ if ( $action == 'desc' ) {
 			$g['controls'][] = array (
 				'type' => 'buttons' ,
 				'entries' => array (
-					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q1,'toid'=>$q2,'ignoreconflicts'=>'label|description' ) ) ,
+					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q2,'toid'=>$q1,'ignoreconflicts'=>'label|description' ) ) ,
 					array ( 'type' => 'white' , 'decision' => 'skip' , 'label' => 'Skip' ) ,
 					array ( 'type' => 'blue' , 'decision' => 'no' , 'label' => 'Different' )
 				)

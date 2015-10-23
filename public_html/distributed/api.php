@@ -13,6 +13,29 @@ function setGameStatus ( $id , $status ) {
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 }
 
+function curl_post($url, array $post = NULL, array $options = array())
+{
+    $defaults = array(
+        CURLOPT_POST => 1,
+        CURLOPT_HEADER => 0,
+        CURLOPT_URL => $url,
+        CURLOPT_FRESH_CONNECT => 1,
+        CURLOPT_RETURNTRANSFER => 1,
+        CURLOPT_FORBID_REUSE => 1,
+        CURLOPT_TIMEOUT => 4,
+        CURLOPT_POSTFIELDS => http_build_query($post)
+    );
+
+    $ch = curl_init();
+    curl_setopt_array($ch, ($options + $defaults));
+    if( ! $result = curl_exec($ch))
+    {
+        trigger_error(curl_error($ch));
+    }
+    curl_close($ch);
+    return $result;
+} 
+
 function updateGame ( $id ) {
 	global $db ;
 	$sql = "SELECT * FROM games WHERE id=$id" ;
@@ -36,25 +59,40 @@ function updateGame ( $id ) {
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 }
 
+function parseWiki ( $wiki ) {
+	$res = curl_post ( 'https://www.wikidata.org/w/api.php' , array ( 'action' => 'parse' , 'text' => $wiki , 'contentmodel' => 'wikitext' , 'prop' => 'text' , 'disablelimitreport' => 1 , 'disabletoc' => 1 , 'mobileformat' => 1 , 'noimages' => 1 , 'format' => 'json' ) ) ;
+	$res = json_decode ( $res ) ;
+	$star = '*' ;
+	return $res->parse->text->$star ;
+}
+
 function updateGameFile () {
 	global $db ;
-	$fp = fopen('games.json', 'w');
-	fwrite ( $fp , "{\n" ) ;
+	$out = "{\n" ;
 	$sql = "SELECT games.*,user.name AS owner FROM games,user WHERE user.id=games.user ORDER BY id DESC" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	$first = true ;
 	while($o = $result->fetch_object()){
 		if ( $o->status != 'OK' ) continue ;
 		if ( $first ) $first = false ;
-		else fwrite ( $fp , ",\n" ) ;
+		else $out .= ",\n" ;
 		$j = json_decode ( $o->json ) ;
 		$j->id = $o->id ;
 		$j->api = $o->api ;
 		$j->status = $o->status ;
 		$j->owner = $o->owner ;
-		fwrite ( $fp , '"'.$o->id.'":'.json_encode($j) ) ;
+		if ( isset ( $j->description ) ) {
+			foreach ( $j->description AS $lang => $wiki ) $j->description->$lang = parseWiki ( $wiki ) ;
+		}
+		if ( isset ( $j->instructions ) ) {
+			foreach ( $j->instructions AS $lang => $wiki ) $j->instructions->$lang = parseWiki ( $wiki ) ;
+		}
+		$out .= '"'.$o->id.'":'.json_encode($j) ;
 	}
-	fwrite ( $fp , "\n}" ) ;
+	$out .= "\n}" ;
+
+	$fp = fopen('games.json', 'w');
+	fwrite ( $fp , $out ) ;
 	fclose ( $fp ) ;
 }
 

@@ -67,6 +67,7 @@ var wikidata_distributed_game = {
 			$('#widar').html(h).show() ;
 
 			var v = me.getUrlVars() ;
+			me.original_params = v ;
 			if ( typeof v.mode == 'undefined' && typeof v.game == 'undefined' ) me.showGames() ; // No need to wait for user data to load
 
 			function fin2 () {
@@ -195,7 +196,7 @@ var wikidata_distributed_game = {
 		h += "</div>" ;
 		h += "<div class='col-xs-8 col-md-10'>" ;
 		h += "<h3>" + me.toText ( me.t ( g.label ) ) + "</h3>" ;
-		h += "<div>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
+		h += "<div>" + me.t ( g.description ) + "</div>" ;
 		h += "</div>" ;
 		h += "</div>" ;
 		return h ;
@@ -422,6 +423,12 @@ var wikidata_distributed_game = {
 						} ) ;
 						h += "</ul></div>" ;
 					} ) ;
+/*
+					// Can not do this ATM
+					if ( me.original_params.testing ) {
+						h += '<button type="button" class="request_extraction_button btn btn-warning" file="' + me.escapeAttribute(file) + '">Request extraction</button>' ;
+					}
+*/
 					h += "</div></div></div></div>" ;
 					files.push ( { id : id , file : file } ) ;
 				} ) ;
@@ -593,6 +600,20 @@ var wikidata_distributed_game = {
 				} ) ;
 				return false ;
 			} ) ;
+			
+/*
+			// Can not do this ATM			
+			$('#'+v.id+' div.file_actions .request_extraction_button').click ( function () {
+				var o = $(this) ;
+				var file = o.attr('file') ;
+				
+				o.parents('div.file_row').fadeOut( function () {
+					$(this).remove() ;
+				} ) ;
+				return false ;
+			} ) ;
+*/			
+			
 		} ) ;
 		
 		// Wikidata item view
@@ -850,7 +871,8 @@ var wikidata_distributed_game = {
 		h += "<div class='alert alert-warning' style='display:none' id='low_tiles_warning'>This game is low on tiles. Maybe play a different game for a while?</div>" ;
 		h += "<div class='alert alert-warning' style='display:none' id='bad_api_reply_warning'>This game has produced an error. Maybe talk to " + g.owner + " about that?</div>" ;
 		h += "<div class='game_title'>" + me.toText ( me.t ( g.label ) ) + "</div>" ;
-		h += "<div class='game_description'>" + me.toText ( me.t ( g.description ) ) + "</div>" ;
+		h += "<div class='game_description'>" + me.t ( g.description ) + "</div>" ;
+		if ( typeof g.instructions != 'undefined' ) h += "<div class='game_instructions'>" + me.t ( g.instructions ) + "</div>" ;
 		if ( typeof g.chosen_options == 'undefined' ) g.chosen_options = start_options||{} ;
 		if ( typeof g.options != 'undefined' ) {
 			h += "<div>" ;
@@ -894,6 +916,7 @@ var wikidata_distributed_game = {
 		loc.push ( 'game='+id ) ;
 		var j = JSON.stringify ( g.chosen_options ) ;
 		if ( j != '{}' ) loc.push ( 'opt='+encodeURIComponent(j) ) ;
+		if ( me.original_params.testing ) loc.push ( 'testing=1' ) ;
 		if ( !g.testing ) window.location.hash = loc.join ( '&' ) ;
 		
 		$.each ( g.cache , function ( k , v ) { v.visible = false } ) ;

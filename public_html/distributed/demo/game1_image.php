@@ -25,7 +25,8 @@ if ( $action == 'desc' ) {
 
 	$out = array (
 		"label" => array ( "en" => "Items without image" ) ,
-		"description" => array ( "en" => "These items have no image, but there are some on their Wikipedia articles. Make sure the images depict the item! Click 'no more images' once you have added all approriate ones." ) ,
+		"description" => array ( "en" => "These items have no image, but there are some on their Wikipedia articles." ) ,
+		"instructions" => array ( "en" => "*Please, no more than one file per type (e.g., image, coat of arms) per item\n*Make sure the image depict the item!\n*Click 'no more images' once you have added all approriate files" ) ,
 		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gnome-emblem-photos.svg/120px-Gnome-emblem-photos.svg.png' ,
 		'options' => array (
 			array ( 'name' => 'Entry type' , 'key' => 'type' , 'values' => array ( 'any' => 'Any' ) )

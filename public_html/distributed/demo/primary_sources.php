@@ -104,8 +104,8 @@ if ( $action == 'desc' ) {
 				)
 			) ;
 			
-			if ( $snak_id == '' && $mode == 'existing' ) continue;
-			if ( $snak_id != '' && $mode == 'new' ) continue;
+//			if ( $snak_id == '' && $mode == 'existing' ) continue;
+//			if ( $snak_id != '' && $mode == 'new' ) continue;
 			
 			if ( $snak_id == '' ) {
 				$guid = $q . '$' . sprintf(
@@ -246,7 +246,7 @@ function curl_post($url, array $post = NULL, array $options = array())
 
 
 print $callback . '(' ;
-print json_encode ( $out ,  JSON_PRETTY_PRINT ) ;
+print json_encode ( $out ) ;
 print ")\n" ;
 
 ?>

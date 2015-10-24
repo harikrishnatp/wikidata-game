@@ -104,8 +104,8 @@ if ( $action == 'desc' ) {
 				)
 			) ;
 			
-//			if ( $snak_id == '' && $mode == 'existing' ) continue;
-//			if ( $snak_id != '' && $mode == 'new' ) continue;
+			if ( $snak_id == '' && $mode == 'existing' ) continue;
+			if ( $snak_id != '' && $mode == 'new' ) continue;
 			
 			if ( $snak_id == '' ) {
 				$guid = $q . '$' . sprintf(
@@ -205,40 +205,7 @@ function curl_post($url, array $post = NULL, array $options = array())
 	$url = 'https://tools.wmflabs.org:443/wikidata-primary-sources/statements/'.$tile ;
 	$url .= '?state=' . $state . '&user=' . urlencode($user) ;
 	$out['http_code'] = curl_post ( $url , array() ) ;
-/*
-	$params = array (
-		'state' => $state ,
-		'user' => $user
-	) ;
-	$out['result'] = curl_post ( $url , $params ) ;
-*/
-	
 
-/*
-	$ts = date ( 'YmdHis' ) ;
-	$db = openToolDB ( 'merge_candidates' ) ;
-	$user = $db->real_escape_string ( get_request ( 'user' , '' ) ) ;
-	$tile = get_request ( 'tile' , 0 ) * 1 ;
-	$decision = get_request ( 'decision' , '' ) ;
-	
-	$uid = getUID ( $db , $user ) ;
-	
-	$sql = "UPDATE item_pairs SET user=$uid,timestamp='$ts',status='" ;
-	if ( $decision == 'yes' ) {
-		$sql .= 'SAME' ;
-	} else if ( $decision == 'no' ) {
-		$sql .= 'DIFF' ;
-	} else {
-		exit ( 0 ) ; // Something's wrong
-	}
-	$sql .= "' WHERE id=$tile AND status IS NULL" ;
-	$db->query($sql) ;
-	$out['sql'][] = $sql ;
-
-	$sql = "UPDATE scores SET item_pairs=item_pairs+1 WHERE user=$uid" ;
-	$db->query($sql) ;
-	$out['sql'][] = $sql ;
-*/
 
 } else {
 	$out['error'] = "No valid action!" ;

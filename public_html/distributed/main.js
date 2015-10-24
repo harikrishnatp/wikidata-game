@@ -433,6 +433,13 @@ var wikidata_distributed_game = {
 					files.push ( { id : id , file : file } ) ;
 				} ) ;
 				h += "</div>" ;
+			} else if ( sec.type == 'url' ) {
+				var url = sec.url ;
+				if ( url.match ( /^http:/ ) ) url = './proxy.php?url=' + encodeURIComponent ( url ) ;
+				h += "<div class='sec_text_title'>" ;
+				h += "<a target='_blank' class='external' href='" + me.escapeAttribute(sec.url) + "'>" + me.toText(sec.url) + "</a>" ;
+				h += "</div>" ;
+				h += "<iframe style='width:100%;height:200px;' src='" + me.escapeAttribute(url) + "'></iframe>" ;
 			} else if ( sec.type == 'text' ) {
 				if ( typeof sec.title != 'undefined' ) {
 					h += "<div class='sec_text_title'>" ;

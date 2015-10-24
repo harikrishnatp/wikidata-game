@@ -15,7 +15,7 @@ if ( $action == 'desc' ) {
 	$out = array (
 		"label" => array ( "en" => "Primary sources" ) ,
 		"description" => array ( "en" => "Check if a third-party site is a source for a statement." ) ,
-		"instructions" => array ( "en" => "*Please make sure the web site really contains a source for the statement in question\n*If a new statement is added, please make sure it is correct!" ) ,
+		"instructions" => array ( "en" => "*Please make sure the web site really contains a source for the statement in question\n*If a new statement is added, please make sure it is correct in the source!" ) ,
 		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Balakhany_oil.jpg/120px-Balakhany_oil.jpg' ,
 		'options' => array (
 			array ( 'name' => 'Mode' , 'key' => 'mode' , 'values' => array ( 'any' => 'Any' , 'existing' => 'Just sources for existing statements' , 'new' => 'Just new statements' ) )

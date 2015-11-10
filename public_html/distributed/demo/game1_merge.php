@@ -78,7 +78,7 @@ if ( $action == 'desc' ) {
 			$g['controls'][] = array (
 				'type' => 'buttons' ,
 				'entries' => array (
-					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q2,'toid'=>$q1,'ignoreconflicts'=>'label|description|sitelink' ) ) ,
+					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q2,'toid'=>$q1,'ignoreconflicts'=>'description|sitelink' ) ) ,
 					array ( 'type' => 'white' , 'decision' => 'skip' , 'label' => 'Skip' ) ,
 					array ( 'type' => 'blue' , 'decision' => 'no' , 'label' => 'Different' )
 				)

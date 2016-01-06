@@ -50,6 +50,7 @@ function updateGame ( $id ) {
 	else $url .= '?' ;
 	$url .= "callback=xyz&action=desc" ;
 	$r = trim ( file_get_contents ( $url ) ) ;
+	$r = preg_replace ( '/^\/\*.*?\*\//' , '' , $r ) ;
 	if ( !preg_match ( '/^xyz\((.+)\);{0,1}\s*$/' , $r , $m ) ) return setGameStatus ( $id , 'BAD_REPLY' ) ;
 	$j = json_decode ( $m[1] ) ;
 	

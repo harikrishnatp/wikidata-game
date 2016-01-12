@@ -910,8 +910,9 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
 		af : [ /(\s)(sy)(\s)/gi] ,
-		en : [ /(\s)(married|actor)(\s)/gi ] ,
-		de : [ /(\s)(sein|seines|ihres)(\s)/gi ]
+		en : [ /(\s)(married)(\s)/gi ] ,
+		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
+		it : [ /(\s)([^\sA-Z]{3,}ese)([\s.,:;])/g ]
 	} ,
 	gender_male_marker : {
 		af : [ /(\s)(hy|akteur)(\s)/gi ] ,
@@ -921,7 +922,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)([\s.,:;])/gi ] , // professions
 		da : [ /(\s)(han|ham)(\s)/gi ] ,
 		de : [ /(\s)(er|ihn)(\s)/gi ] ,
-		en : [ /(\s)(he|him|his|son|king)(\s)/gi ] ,
+		en : [ /(\s)(he|him|his|son|king|actor)(\s)/gi ] ,
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/g ] , // demonyms
@@ -934,8 +935,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(galego)([\s.,:;])/g ] ,
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
-		       /(\s)(conosciuto|nato|figlio|attore)(\s)/ ,
-		       /(\s)(italiano|[^\sA-Z]{3,}ese)([\s.,:;])/g ] ,
+		       /(\s)(italiano|conosciuto|nato|figlio|attore)(\s)/g ] ,
 		mt : [ /(\b)(hu(?:wa)?|kien|twieled)(\s)/gi ] ,
 		nl : [ /(\s)(hij|hem|zijn)(\s)/gi ] ,
 		no : [ /(\s)(han|ham|hans|sønn)(\s)/gi ] ,
@@ -976,7 +976,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
-		       /(\s)(conosciuta|nata|figlia|attrice)(\s)/ ,
+		       /(\s)(conosciuta|nata|figlia|attrice)(\s)/g ,
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/g ] ,
 		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\s)/gi ] ,
 		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,

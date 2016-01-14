@@ -301,7 +301,7 @@ var wikidata_distributed_game = {
 			if ( actions.length == 0 ) return fin() ;
 			var action = actions[0] ;
 			actions.shift() ;
-			action.summary = "The Distributed Game #" + g.id + ": " + name_of_the_game ;
+			action.summary = "The Distributed Game (" + g.id + "): " + name_of_the_game + " #distributed-game" ;
 			me.widar.genericAction ( action , function () {
 				do_action() ;
 //				setTimeout ( do_action , 500 ) ; // Because Wikidata edits in the same second don't work out well

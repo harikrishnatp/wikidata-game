@@ -14,6 +14,7 @@ var wdgame = {
 //	user_is_admin : false ,
 	is_horizontal : true ,
 	init_individual_games : false ,
+	tool_hashtag : 'wikidata-game' ,
 	widar_api : '/widar/index.php?callback=?' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
@@ -381,6 +382,7 @@ var wdgame = {
 					$('#run_status').append ( "<div id='"+id+"' class='color:red'>Flagging "+q+"...</div>" ) ;
 					$.getJSON ( wdgame.widar_api , {
 						action:'append',
+						tool_hashtag:wdgame.tool_hashtag ,
 						text:text,
 						page:self.flagged_items_page,
 						botmode:1
@@ -727,8 +729,10 @@ var wdgame = {
 
 
 	addStatementItem : function ( item , prop , target , callback ) {
+		var self = this ;
 		$.getJSON ( wdgame.widar_api , {
 			action:'set_claims',
+			tool_hashtag:wdgame.tool_hashtag ,
 			ids:'Q'+(item+'').replace(/\D/g,''),
 			prop:'P'+(prop+'').replace(/\D/g,''),
 			target:'Q'+(target+'').replace(/\D/g,''),
@@ -739,8 +743,10 @@ var wdgame = {
 	} ,
 
 	addStatementString : function ( item , prop , text , callback ) {
+		var self = this ;
 		$.getJSON ( wdgame.widar_api , {
 			action:'set_string',
+			tool_hashtag:wdgame.tool_hashtag ,
 			id:'Q'+(item+'').replace(/\D/g,''),
 			prop:'P'+(prop+'').replace(/\D/g,''),
 			text:text,
@@ -1485,6 +1491,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 //		console.log ( which , time , prec ) ;
 		$.getJSON ( wdgame.widar_api , {
 			action:'set_date',
+			tool_hashtag:wdgame.tool_hashtag ,
 			id:'Q'+q,
 			prop:(which=='birth')?'P569':'P570' ,
 			date:time,
@@ -1731,6 +1738,7 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 					function setOccWidar () {
 						$.getJSON ( wdgame.widar_api , {
 							action:'set_claims',
+							tool_hashtag:wdgame.tool_hashtag ,
 							ids:'Q'+data.item,
 							prop:p,
 							target:q,
@@ -1874,6 +1882,7 @@ wdgame.modes['no_author'] = $.extend ( true , {}, {
 					function setAuthorWidar () {
 						$.getJSON ( wdgame.widar_api , {
 							action:'set_claims',
+							tool_hashtag:wdgame.tool_hashtag ,
 							ids:'Q'+data.item,
 							prop:p,
 							target:q,
@@ -2012,6 +2021,7 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 					function setOccWidar () {
 						$.getJSON ( wdgame.widar_api , {
 							action:'set_claims',
+							tool_hashtag:wdgame.tool_hashtag ,
 							ids:'Q'+data.item,
 							prop:p,
 							target:q,
@@ -2155,6 +2165,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 		$('#run_status').append ( "<div id='"+data.id+"'>Merging Q"+data.item2+" into Q"+data.item1+"...</div>" ) ;
 		$.getJSON ( wdgame.widar_api , {
 			action:'merge_items',
+			tool_hashtag:wdgame.tool_hashtag ,
 			from:'Q'+data.item2,
 			to:'Q'+data.item1,
 			botmode:1
@@ -2172,6 +2183,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 					action:'create_redirect',
 					from:'Q'+data.item2,
 					to:'Q'+data.item1,
+					tool_hashtag:wdgame.tool_hashtag ,
 					botmode:1
 				} ;
 				$.getJSON ( wdgame.widar_api , params , function ( d2 ) {
@@ -2319,6 +2331,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 					function setImageWidar () {
 						$.getJSON ( wdgame.widar_api , {
 							action:'set_string',
+							tool_hashtag:wdgame.tool_hashtag ,
 							id:'Q'+data.item,
 							prop:'P'+p,
 							text:image.replace(/_/g,' '),

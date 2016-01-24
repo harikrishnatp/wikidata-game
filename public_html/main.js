@@ -929,7 +929,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(han|ham)(\s)/gi ] ,
 		de : [ /(\s)(er|ihn)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|son|king|actor)(\s)/gi ] ,
-		eo : [ /(\s)(li|lia)(\s)/gi ] , //pronouns
+		eo : [ /(\s)(li|lia|liaj|liajn|lian|lin)(\s)/gi ] , //pronouns
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/g ] , // demonyms
@@ -940,6 +940,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecido|na(?:ci)?do|finado|fillo)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|actor)([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
+		io : [ /(\s)(il|ilu)(\s)/gi ] , //pronouns
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(italiano|conosciuto|nato|figlio|attore)(\s)/g ] ,
@@ -959,7 +960,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		sk : [ /(\s)(bol|[^\sA-Z]{2,}[cs]k[yý]|syn|bývalý)(\s)/g , // he was, -ian, son, former
 		       /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)([\s.,:;])/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\s)/gi ] ,
-		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ]
+		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ] ,
+		vo : [ /(\s)(hiel|om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi ]
 	} ,
 	gender_female_marker : {
 		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
@@ -970,7 +972,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(hun|henne)(\s)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
 		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)([\s.,:;])/gi ] ,
-		eo : [ /(\s)(ŝi|ŝia)(\s)/gi ] , //pronouns
+		eo : [ /(\s)(ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin)(\s)/gi , //pronouns
+		       /(\s)([^\sA-Z]{0,}(?:ino))([\s.,:;])/g ] , //female words
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/g ] , // demonyms
@@ -981,6 +984,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecida|na(?:ci)?da|filla)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|actriz)([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
+		io : [ /(\s)(el|elu)(\s)/gi ] , //pronouns
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
@@ -1003,7 +1007,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		sk : [ /(\s)(bola|[^\sA-Z]{2,}[cs]k[aá]|dcéra|bývalá)(\s)/g , // she was, -ian, daughter, former
 		       /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)([\s.,:;])/gi ] , // professions
 		sv : [ /(\s)(hon|henne)(\s)/gi ] ,
-		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ]
+		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ] ,
+		vo : [ /(\s)(jiel|of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi ]
 	} ,
 	
 	getPageStructure : function ( data ) {

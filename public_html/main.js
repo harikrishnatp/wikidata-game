@@ -916,7 +916,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 	buttons : ['male','dunno','female'] ,
 	gender_marker : {
 		af : [ /(\s)(sy)(\s)/gi] ,
-		en : [ /(\s)(married)(\s)/gi ] ,
+		en : [ /(\s)(married|actor)(\s)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
 		it : [ /(\s)([^\sA-Z]{3,}ese)([\s.,:;])/g ]
 	} ,
@@ -928,7 +928,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(básník|fotbalista|historik|hokejista|kněz|novinář|politik|publicista|řiditel|spisovatel|učitel)([\s.,:;])/gi ] , // professions
 		da : [ /(\s)(han|ham)(\s)/gi ] ,
 		de : [ /(\s)(er|ihn)(\s)/gi ] ,
-		en : [ /(\s)(he|him|his|son|king|actor)(\s)/gi ] ,
+		en : [ /(\s)(he|him|his|son|king)(\s)/gi ] ,
 		eo : [ /(\s)(li|lia|liaj|liajn|lian|lin)(\s)/gi ] , //pronouns
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions

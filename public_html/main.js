@@ -15,7 +15,7 @@ var wdgame = {
 	is_horizontal : true ,
 	init_individual_games : false ,
 	tool_hashtag : 'wikidata-game' ,
-	widar_api : '/widar/index.php?callback=?' ,
+	widar_api : '/widar/index.php?' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
 	flagged_items_page : 'Wikidata:The_Game/Flagged_items' ,
@@ -194,7 +194,7 @@ var wdgame = {
 	checkOauthStatus : function ( callback ) {
 		var self = this ;
 		self.is_logged_into_widar = false ;
-		$.getJSON ( self.widar_api , {
+		$.get ( self.widar_api , {
 			action:'get_rights',
 			botmode:1
 		} , function ( d ) {
@@ -214,7 +214,7 @@ var wdgame = {
 			}
 			$('#widar_state').html ( h ) ;
 			if ( typeof callback != 'undefined' ) callback() ;
-		} ) ;
+		} , 'json' ) ;
 	} ,
 
 /*	
@@ -380,7 +380,7 @@ var wdgame = {
 					var id = 'flagging_' + q ;
 					self.modes[self.last_mode].removeCurrentCandidateFromGame() ;
 					$('#run_status').append ( "<div id='"+id+"' class='color:red'>Flagging "+q+"...</div>" ) ;
-					$.getJSON ( wdgame.widar_api , {
+					$.get ( wdgame.widar_api , {
 						action:'append',
 						tool_hashtag:wdgame.tool_hashtag ,
 						text:text,
@@ -388,7 +388,7 @@ var wdgame = {
 						botmode:1
 					} , function ( d ) {
 						$('#'+id).remove();
-					} ) ;
+					} , 'json' ) ;
 					return false ;
 				} ) ;
 				
@@ -730,7 +730,7 @@ var wdgame = {
 
 	addStatementItem : function ( item , prop , target , callback ) {
 		var self = this ;
-		$.getJSON ( wdgame.widar_api , {
+		$.get ( wdgame.widar_api , {
 			action:'set_claims',
 			tool_hashtag:wdgame.tool_hashtag ,
 			ids:'Q'+(item+'').replace(/\D/g,''),
@@ -739,12 +739,12 @@ var wdgame = {
 			botmode:1
 		} , function ( d ) {
 			if ( typeof callback != 'undefined' ) callback() ;
-		} ) ;
+		} , 'json' ) ;
 	} ,
 
 	addStatementString : function ( item , prop , text , callback ) {
 		var self = this ;
-		$.getJSON ( wdgame.widar_api , {
+		$.get ( wdgame.widar_api , {
 			action:'set_string',
 			tool_hashtag:wdgame.tool_hashtag ,
 			id:'Q'+(item+'').replace(/\D/g,''),
@@ -753,7 +753,7 @@ var wdgame = {
 			botmode:1
 		} , function ( d ) {
 			if ( typeof callback != 'undefined' ) callback() ;
-		} ) ;
+		} , 'json' ) ;
 	} ,
 	
 	the_end : true
@@ -1498,7 +1498,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 		while ( day.length < 2 ) day = '0' + day ;
 		var time = "+0000000"+year+"-"+month+"-"+day+"T00:00:00Z" ;
 //		console.log ( which , time , prec ) ;
-		$.getJSON ( wdgame.widar_api , {
+		$.get ( wdgame.widar_api , {
 			action:'set_date',
 			tool_hashtag:wdgame.tool_hashtag ,
 			id:'Q'+q,
@@ -1512,7 +1512,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 				return ;
 			}
 			callback() ;
-		} ) ;
+		} , 'json' ) ;
 	} ,
 	addButtonTriggers : function ( data ) {
 		var self = this ;
@@ -1745,7 +1745,7 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 					o.html("<div><i>Adding...</i></div>") ;
 					
 					function setOccWidar () {
-						$.getJSON ( wdgame.widar_api , {
+						$.get ( wdgame.widar_api , {
 							action:'set_claims',
 							tool_hashtag:wdgame.tool_hashtag ,
 							ids:'Q'+data.item,
@@ -1760,7 +1760,7 @@ wdgame.modes['occupation'] = $.extend ( true , {}, {
 							}
 							$('#run_status div[id='+id+']').remove() ;
 							o.html("<div><i>ADDED!</i></div>") ;
-						} ) ;
+						} , 'json' ) ;
 					}
 					
 					setOccWidar() ;
@@ -1889,7 +1889,7 @@ wdgame.modes['no_author'] = $.extend ( true , {}, {
 					o.html("<div><i>Adding...</i></div>") ;
 					
 					function setAuthorWidar () {
-						$.getJSON ( wdgame.widar_api , {
+						$.get ( wdgame.widar_api , {
 							action:'set_claims',
 							tool_hashtag:wdgame.tool_hashtag ,
 							ids:'Q'+data.item,
@@ -1904,7 +1904,7 @@ wdgame.modes['no_author'] = $.extend ( true , {}, {
 							}
 							$('#run_status div[id='+id+']').remove() ;
 							o.html("<div><i>ADDED!</i></div>") ;
-						} ) ;
+						} , 'json' ) ;
 					}
 					
 					setAuthorWidar() ;
@@ -2028,7 +2028,7 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 					o.html("<div><i>Adding...</i></div>") ;
 					
 					function setOccWidar () {
-						$.getJSON ( wdgame.widar_api , {
+						$.get ( wdgame.widar_api , {
 							action:'set_claims',
 							tool_hashtag:wdgame.tool_hashtag ,
 							ids:'Q'+data.item,
@@ -2043,7 +2043,7 @@ wdgame.modes['alma_mater'] = $.extend ( true , {}, {
 							}
 							$('#run_status div[id='+id+']').remove() ;
 							o.html("<div><i>ADDED!</i></div>") ;
-						} ) ;
+						} , 'json' ) ;
 					}
 					
 					setOccWidar() ;
@@ -2172,7 +2172,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 	doMergeItems : function ( data ) {
 		var self = this ;
 		$('#run_status').append ( "<div id='"+data.id+"'>Merging Q"+data.item2+" into Q"+data.item1+"...</div>" ) ;
-		$.getJSON ( wdgame.widar_api , {
+		$.get ( wdgame.widar_api , {
 			action:'merge_items',
 			tool_hashtag:wdgame.tool_hashtag ,
 			from:'Q'+data.item2,
@@ -2207,7 +2207,7 @@ wdgame.modes['merge'] = $.extend ( true , {} , {
 			}
 
 			
-		} ) ;
+		} , 'json' ) ;
 		wdgame.showNextScreen() ;
 	}
 
@@ -2338,7 +2338,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 					$('#'+div_id+' div.mediabuttons').html("<div><i>Adding...</i></div>") ;
 					
 					function setImageWidar () {
-						$.getJSON ( wdgame.widar_api , {
+						$.get ( wdgame.widar_api , {
 							action:'set_string',
 							tool_hashtag:wdgame.tool_hashtag ,
 							id:'Q'+data.item,
@@ -2354,7 +2354,7 @@ wdgame.modes['no_image'] = $.extend ( true , {}, {
 							self.did_set_file = true ;
 							$('#run_status div[id='+id+']').remove() ;
 							$('#'+div_id+' div.mediabuttons').html("<div><i>ADDED!</i></div>") ;
-						} ) ;
+						} , 'json' ) ;
 					}
 					
 					setImageWidar() ;

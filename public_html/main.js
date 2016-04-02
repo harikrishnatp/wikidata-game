@@ -941,7 +941,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecido|na(?:ci)?do|finado|fillo)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|actor)([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
-		io : [ /(\s)(il|ilu)(\s)/gi ] , //pronouns
+		io : [ /(\s)(il|ili|ilia|ilu|ilua)(\s)/gi , //pronouns
+		       /(\s)([-a-zA-Z]{0,}(?:ulo))([\s!(),.:;?])/g ] , //male words
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(italiano|conosciuto|nato|figlio|attore)(\s)/g ] ,
@@ -962,7 +963,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)([\s.,:;])/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\s)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ] ,
-		vo : [ /(\s)(hiel|om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi ]
+		vo : [ /(\s)(om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi , //pronouns
+		       /(\s)((?:hi)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/g ] //male words
 	} ,
 	gender_female_marker : {
 		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
@@ -974,7 +976,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
 		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)([\s.,:;])/gi ] ,
 		eo : [ /(\s)(ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin)(\s)/gi , //pronouns
-		       /(\s)([^\sA-Z]{0,}(?:ino))([\s.,:;])/g ] , //female words
+		       /(\s)([-a-zA-ZĉĝĥĵŝŭĈĜĤĴŜŬ]{0,}(?:ino))([\s!(),.:;?])/g ] , //female words
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/g ] , // demonyms
@@ -986,7 +988,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(coñecida|na(?:ci)?da|filla)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|actriz)([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
-		io : [ /(\s)(el|elu)(\s)/gi ] , //pronouns
+		io : [ /(\s)(el|eli|elia|elu|elua)(\s)/gi , //pronouns
+		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/g ] , //female words
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
@@ -1010,7 +1013,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)([\s.,:;])/gi ] , // professions
 		sv : [ /(\s)(hon|henne)(\s)/gi ] ,
 		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ] ,
-		vo : [ /(\s)(jiel|of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi ]
+		vo : [ /(\s)(of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi , //pronouns
+		       /(\s)((?:ji)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/g ] //female words
 	} ,
 	
 	getPageStructure : function ( data ) {
@@ -1194,6 +1198,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 		       /(\s)(inventor|scientist)([\s.,:;])/gi , // SCIENCE
 		       /(\s)(athlete|boxer|fencer|footballer|(?:football |hockey )?player|referee|runner|tennist)([\s.,:;])/gi , // SPORTS
 		       /(\s)(actor|actress|author|architect|director|guitarist|musician|poet|producer|singer|violinist|writer)([\s.,:;])/gi ] , // ARTISTS
+		eo : [ /(\s)(li|lia|liaj|liajn|lian|lin|ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin|naskiĝis|mortis)(\s)/gi ] ,
 		fy : [ /(\s)(hy|him|sy|har|dy)(\s)/gi , // BASIS
 		       /(\s)(oprjochter|sjoernalist|rjochter|advokaat|ferpleger|ferpleechster|ferpleechkundige|agint|amtner|politikus)([\s.,:;])/gi , // FERSKILLENDE
 		       /(\s)(gelearde|learaar|dosint|learkrêft)([\s.,:;])/gi , // SKOALLE
@@ -1333,7 +1338,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						r = new RegExp('\\b(\\d{1,2}) (de |d\')('+name+') (del?) (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$5'>\$1 \$2\$3 \$4 \$5</span>" ) ;
 							// Esperanto
-						r = new RegExp('\\b(\\d{1,2})-an de ('+name+') (\\d{3,4})' ,'gi') ;
+						r = new RegExp('\\b(\\d{1,2})-(a|an) de ('+name+') (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1-an de \$2 \$3</span>" ) ;
 							// French, 1st
 						r = new RegExp('\\b1er ('+name+') (\\d{3,4})' ,'gi') ;

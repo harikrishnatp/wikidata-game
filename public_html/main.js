@@ -946,6 +946,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(italiano|conosciuto|nato|figlio|attore)(\s)/g ] ,
+		ja : [ /(男|息子|父)/g ],
 		mt : [ /(\b)(hu(?:wa)?|kien|twieled)(\s)/gi ] ,
 		nl : [ /(\s)(hij|hem|zijn)(\s)/gi ] ,
 		no : [ /(\s)(han|ham|hans|sønn)(\s)/gi ] ,
@@ -995,6 +996,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
 		       /(\s)(conosciuta|nata|figlia|attrice)(\s)/g ,
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/g ] ,
+		ja : [ /(女|娘|母)/g ],
 		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\s)/gi ] ,
 		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
 		no : [ /(\s)(hun|henne)(\s)/gi ] ,
@@ -1323,7 +1325,6 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 					h = h.replace ( r , "<span class='highlight' day='' month='\$2' year='\$1'>\$1年<span/>\$2月</span>" ) ;
 					r = new RegExp('\\b(\\d{3,4})年([^<])','g') ;
 					h = h.replace ( r , "<span class='highlight' day='' month='' year='\$1'>\$1年</span>\$2" ) ;
-						
 
 //					console.log("HIGHLIGHTING");
 					$.each ( (wdgame.months[lang]||{}) , function ( name , num ) {
@@ -1334,16 +1335,24 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1 \$2, \$3</span>" ) ;
 						r = new RegExp('\\b(\\d{1,2}) de ('+name+') de (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1 de \$2 de \$3</span>" ) ;
-							// Catalan
+
+						// Catalan
 						r = new RegExp('\\b(\\d{1,2}) (de |d\')('+name+') (del?) (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$5'>\$1 \$2\$3 \$4 \$5</span>" ) ;
-							// Esperanto
+
+						// Esperanto
 						r = new RegExp('\\b(\\d{1,2})-(a|an) de ('+name+') (\\d{3,4})' ,'gi') ;
-						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1-\$2 de \$3 \$4</span>" ) ;
-							// French, 1st
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$4'>\$1-\$2 de \$3 \$4</span>" ) ;
+
+						// Ido
+						r = new RegExp('\\b(\\d{1,2}) di ('+name+') (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$1' month='"+num+"' year='\$3'>\$1 di \$2 \$3</span>" ) ;
+
+						// French, 1st
 						r = new RegExp('\\b1er ('+name+') (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='1' month='"+num+"' year='\$2'>1er \$1 \$2</span>" ) ;
-							// Italian, 1st
+
+						// Italian, 1st
 						r = new RegExp('\\b1º ('+name+') (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='1' month='"+num+"' year='\$2'>1º \$1 \$2</span>" ) ;
 
@@ -1365,7 +1374,6 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						r = new RegExp('\\b(\\d{3,4})-(0{0,1}'+num+')-(\\d{1,2})\\b' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='\$3' month='"+num+"' year='\$1'>\$1/\$2/\$3</span>" ) ;
 					}
-					
 					
 					h = h.replace ( new RegExp('\\b(\\d{3,4})\\b([^\'</-年])','g') , "<span class='highlight' year='$1'>\$1</span>\$2" ) ;
 

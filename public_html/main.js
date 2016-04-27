@@ -942,7 +942,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|actor)([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
 		io : [ /(\s)(il|ili|ilia|ilu|ilua)(\s)/gi , //pronouns
-		       /(\s)([-a-zA-Z]{0,}(?:ulo))([\s!(),.:;?])/g ] , //male words
+		       /(\s)([-a-zA-Z]{0,}(?:ulo))([\s!(),.:;?])/gi ] , //male words
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
 		       /(\s)(italiano|conosciuto|nato|figlio|attore)(\s)/g ] ,
@@ -965,7 +965,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		sv : [ /(\s)(han|honom)(\s)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ] ,
 		vo : [ /(\s)(om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi , //pronouns
-		       /(\s)((?:hi)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/g ] //male words
+		       /(\s)((?:hi)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] //male words
 	} ,
 	gender_female_marker : {
 		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
@@ -977,7 +977,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
 		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)([\s.,:;])/gi ] ,
 		eo : [ /(\s)(ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin)(\s)/gi , //pronouns
-		       /(\s)([-a-zA-ZĉĝĥĵŝŭĈĜĤĴŜŬ]{0,}(?:ino))([\s!(),.:;?])/g ] , //female words
+		       /(\s)([-a-zA-ZĉĝĥĵŝŭĈĜĤĴŜŬ]{0,}(?:ino))([\s!(),.:;?])/gi ] , //female words
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/g ] , // demonyms
@@ -990,7 +990,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|actriz)([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
 		io : [ /(\s)(el|eli|elia|elu|elua)(\s)/gi , //pronouns
-		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/g ] , //female words
+		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/gi ] , //female words
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,
 		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
@@ -1016,7 +1016,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		sv : [ /(\s)(hon|henne)(\s)/gi ] ,
 		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ] ,
 		vo : [ /(\s)(of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi , //pronouns
-		       /(\s)((?:ji)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/g ] //female words
+		       /(\s)((?:ji)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] //female words
 	} ,
 	
 	getPageStructure : function ( data ) {
@@ -1355,6 +1355,12 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 						// Italian, 1st
 						r = new RegExp('\\b1º ('+name+') (\\d{3,4})' ,'gi') ;
 						h = h.replace ( r , "<span class='highlight' day='1' month='"+num+"' year='\$2'>1º \$1 \$2</span>" ) ;
+
+						// Armenian
+						r = new RegExp('\\b(\\d{3,4}), ('+name+')ի (\\d{1,2})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$3' month='"+num+"' year='\$1'>\$1, \$2ի \$3</span>") ;
+						r = new RegExp('('+name+')ի (\\d{1,2}), (\\d{3,4})' ,'gi') ;
+						h = h.replace ( r , "<span class='highlight' day='\$2' month='"+num+"' year='\$3'>\$1ի \$2, \$3</span>") ;
 
 						// First three letters
 						r = new RegExp('\\b(\\d{1,2})\\.{0,1} ('+name.substr(0,3)+') (\\d{3,4})' ,'gi') ;

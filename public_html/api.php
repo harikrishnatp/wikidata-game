@@ -373,7 +373,10 @@ function getCandidatesFromTable ( $table ) {
 			$r = rand() / getrandmax() ;
 			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r" ;
 			
-			if ( $table == 'item_pairs' ) $sql .= " AND " . getUserLanguageConditions('language_subset') ;
+			if ( $table == 'item_pairs' ) {
+				$lc = getUserLanguageConditions('language_subset') ;
+				if ( trim($lc) != '' ) $sql .= " AND " . $lc ;
+			}
 			
 			$sql .= " ORDER BY random LIMIT $cache_size" ; // 
 //			$out['sql'] = $sql ;

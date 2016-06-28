@@ -27,15 +27,17 @@ if ( $action == 'desc' ) {
 	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
 	$hadthat = array() ;
 	
+
 	$out['tiles'] = array() ;
 	while ( count($out['tiles']) < $num ) {
 
 		$r = rand() / getrandmax() ;
 		$tmp = array() ;
 		$sqls = array() ;
-		$sql = "select * from item_pairs WHERE status is null and language_subset like '%,".$db->real_escape_string($lang).",%' and random >= $r " ;
+		$sql = "select * from item_pairs WHERE status is null and (language_subset like '%,".$db->real_escape_string($lang).",%' OR language_subset IN ('',',')) and random >= $r " ;
 		if ( count ( $hadthat ) > 0 ) $sql .= " AND id NOT IN (" . implode(',',$hadthat) . ") " ;
-		$sql .= " order by random limit " . ($num*2) ;
+		$sql .= " order by random limit " . ($num*20) ;
+
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		while($o = $result->fetch_object()){
 			// Sanity checks
@@ -51,11 +53,15 @@ if ( $action == 'desc' ) {
 				$sqls[] = "UPDATE item_pairs SET status='LINK' WHERE id=" . $o->id ;
 				continue ;
 			}
-			if ( hasLink ( $dbwd , $o->item1 , 'P703' ) or hasLink ( $dbwd , $o->item2 , 'P703' ) ) continue ; // "Found in taxon"; gene/protein hell
+			if ( hasLink ( $dbwd , $o->item1 , 'P703' ) or hasLink ( $dbwd , $o->item2 , 'P703' ) ) { // "Found in taxon"; gene/protein hell
+				$sqls[] = "UPDATE item_pairs SET status='IN_SPECIES' WHERE id=" . $o->id ;
+				continue ;
+			}
 			
 			$tmp[] = $o ;
 		}
 		
+#if ( isset($_REQUEST['test']) ) { $out['tmp'] = $tmp ; $out['sqls'] = $sqls ; break; }
 		foreach ( $sqls AS $sql ) $db->query($sql) ; // Clean-up
 		
 		foreach ( $tmp AS $o ) {

@@ -918,7 +918,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		af : [ /(\s)(sy)(\s)/gi] ,
 		en : [ /(\s)(married|actor)(\s)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
-		it : [ /(\s)([^\sA-Z]{3,}ese)([\s.,:;])/g ]
+		it : [ /(\s)([^\sA-Z]{3,}ese|[Ss]posò|fu)([\s.,:;])/g ]
 	} ,
 	gender_male_marker : {
 		af : [ /(\s)(hy|akteur)(\s)/gi ] ,
@@ -929,23 +929,24 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(han|ham)(\s)/gi ] ,
 		de : [ /(\s)(er|ihn)(\s)/gi ] ,
 		en : [ /(\s)(he|him|his|son|king)(\s)/gi ] ,
-		eo : [ /(\s)(li|lia|liaj|liajn|lian|lin)(\s)/gi ] , //pronouns
+		eo : [ /(\s)(li|lia|liaj|liajn|lian|lin)(\s)/gi ] , // pronouns
 		es : [ /(\s)(él|(?:es|fue|era) (?:uno?|el|lo)|conocido|nacido|hijo)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:or|logo))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:és|ano)|español)([\s.,:;])/g ] , // demonyms
 		fr : [ /(\s)(il|(?:est|fut|était|a été)(?: (?:l')?un(?: homme)?| le)|né)(\s)/gi ,
-		       /(\s)(acteur)(\s)/gi ,
+		       /(\s)(acteur|nommé)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]is|ain|eur))([\s.,:;])/g ] ,
 		fy : [ /(\s)(hy|him)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:o|un))(\s)/gi ,
 		       /(\s)(coñecido|na(?:ci)?do|finado|fillo)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:or|logo)|político|avogado|actor)([\s.,:;])/g , // professions
 		       /(\s)(galego)([\s.,:;])/g ] ,
-		io : [ /(\s)(il|ili|ilia|ilu|ilua)(\s)/gi , //pronouns
-		       /(\s)([-a-zA-Z]{0,}(?:ulo))([\s!(),.:;?])/gi ] , //male words
+		io : [ /(\s)(il|ili|ilia|ilu|ilua)(\s)/gi , // pronouns
+		       /(\s)([-a-z]{0,}(?:ulo))([\s!(),.:;?])/gi ] , // male words
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
 		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
-		       /(\s)(italiano|conosciuto|nato|figlio|attore)(\s)/g ] ,
+		       /(\s)(italiano|conosciuto|nato|nominato|figlio|padre)([\s.,:;])/gi,
+		       /(\s)(attore|duca|politico|[^\sA-Z]{3,}tore)(\s)/gi] ,
 		ja : [ /(男|息子|父)/g ],
 		mt : [ /(\b)(hu(?:wa)?|kien|twieled)(\s)/gi ] ,
 		nl : [ /(\s)(hij|hem|zijn)(\s)/gi ] ,
@@ -964,8 +965,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(básník|futbalista|hokejista|kňaz|novinár|politik|publicista|riaditeľ|spisovateľ|učiteľ)([\s.,:;])/gi ] , // professions
 		sv : [ /(\s)(han|honom)(\s)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ] ,
-		vo : [ /(\s)(om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi , //pronouns
-		       /(\s)((?:hi)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] //male words
+		vo : [ /(\s)(om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi , // pronouns
+		       /(\s)((?:hi)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] // male words
 	} ,
 	gender_female_marker : {
 		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
@@ -976,26 +977,26 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		da : [ /(\s)(hun|henne)(\s)/gi ] ,
 		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
 		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)([\s.,:;])/gi ] ,
-		eo : [ /(\s)(ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin)(\s)/gi , //pronouns
-		       /(\s)([-a-zA-ZĉĝĥĵŝŭĈĜĤĴŜŬ]{0,}(?:ino))([\s!(),.:;?])/gi ] , //female words
+		eo : [ /(\s)(ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin)(\s)/gi , // pronouns
+		       /(\s)([-a-zA-ZĉĝĥĵŝŭĈĜĤĴŜŬ]{0,}(?:ino))([\s!(),.:;?])/gi ] , // female words
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/g ] , // demonyms
 		fr : [ /(\s)(elle|(?:est|fut|était|a été)(?: (?:l')?une(?: femme)?| la))(\s)/gi ,
-		       /(\s)(actrice)(\s)/gi ,
+		       /(\s)(actrice|directrice)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:[ao]ise|aine|euse|ée))([\s.,:;])/g ] ,
 		fy : [ /(\s)(sy|har)(\s)/gi ] ,
 		gl : [ /(\s)(ela|(?:é|foi|era) (?:a|unha))(\s)/gi ,
 		       /(\s)(coñecida|na(?:ci)?da|filla)(\s)/gi ,
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|actriz)([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
-		io : [ /(\s)(el|eli|elia|elu|elua)(\s)/gi , //pronouns
-		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/gi ] , //female words
+		io : [ /(\s)(el|eli|elia|elu|elua)(\s)/gi , // pronouns
+		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/gi ] , // female words
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
-		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:una?|la))(\s)/gi ,
-		       /(\s)((?:era|fu|è(?: stata)?) un'a)()/gi ,
-		       /(\s)(conosciuta|nata|figlia|attrice)(\s)/g ,
-		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/g ] ,
+		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:un'a?|la))(\s)/gi ,
+		       /(\s)((?:era|fu|è(?: stata)?) un')([aeiou])/gi ,
+		       /(\s)(conosciuta|nata|nominata|figlia|madre|regina|attrice)(\s)/gi ,
+		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/gi ] ,
 		ja : [ /(女|娘|母)/g ],
 		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\s)/gi ] ,
 		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
@@ -1015,8 +1016,8 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)(futbalistka|hokejistka|novinárka|poetka|politička|publicistka|riaditeľka|spisovateľka|učiteľka)([\s.,:;])/gi ] , // professions
 		sv : [ /(\s)(hon|henne)(\s)/gi ] ,
 		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ] ,
-		vo : [ /(\s)(of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi , //pronouns
-		       /(\s)((?:ji)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] //female words
+		vo : [ /(\s)(of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi , // pronouns
+		       /(\s)((?:ji)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] // female words
 	} ,
 	
 	getPageStructure : function ( data ) {

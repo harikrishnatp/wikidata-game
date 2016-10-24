@@ -2528,7 +2528,7 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 		h += "<a href='"+url1+"' target='_blank'>" + data.commonscat.replace(/_/g,' ') + "</a></div>" ;
 		
 		h += "<div style='margin-bottom:60px;border-top:3px solid #DDD'>" ;
-		h += "<iframe style='width:100%;height:300px;' src='" + url2 + "#mw-category-media'></iframe>" ;
+		h += "<iframe style='width:100%;height:300px;' src='" + url1 + "#mw-category-media'></iframe>" ;
 		h += "</div>" ;
 		$('#data').after ( h ) ;
 	} ,

@@ -944,7 +944,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		io : [ /(\s)(il|ili|ilia|ilu|ilua)(\s)/gi , // pronouns
 		       /(\s)([-a-z]{0,}(?:ulo))([\s!(),.:;?])/gi ] , // male words
 		is : [ /(\s)(fæddur|\w+son)([\s.,:;])/gi ] ,
-		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:uno?|il))(\s)/gi ,
+		it : [ /(\s)(lui|(?:era|fu|è(?: stato)?) (?:il|uno?))(\s)/gi ,
 		       /(\s)(italiano|conosciuto|nato|nominato|figlio|padre)([\s.,:;])/gi,
 		       /(\s)(attore|duca|politico|[^\sA-Z]{3,}tore)(\s)/gi] ,
 		ja : [ /(男|息子|父)/g ],
@@ -993,8 +993,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		io : [ /(\s)(el|eli|elia|elu|elua)(\s)/gi , // pronouns
 		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/gi ] , // female words
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
-		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:un'a?|la))(\s)/gi ,
-		       /(\s)((?:era|fu|è(?: stata)?) un')([aeiou])/gi ,
+		it : [ /(\s)(lei|(?:era|fu|è(?: stata)?) (?:la|un(?:a|'[a-z-]+)))(\s)/gi ,
 		       /(\s)(conosciuta|nata|nominata|figlia|madre|regina|attrice)(\s)/gi ,
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/gi ] ,
 		ja : [ /(女|娘|母)/g ],

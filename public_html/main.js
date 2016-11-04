@@ -918,7 +918,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		af : [ /(\s)(sy)(\s)/gi] ,
 		en : [ /(\s)(married|actor)(\s)/gi ] ,
 		de : [ /(\s)(sein|seines|ihres)(\s)/gi ] ,
-		it : [ /(\s)([^\sA-Z]{3,}ese|[Ss]posò|fu)([\s.,:;])/g ]
+		it : [ /(\s)([^\sA-Z]{3,}ese[.,:;]?|[Ss]posò|fu)(\s)/g ]
 	} ,
 	gender_male_marker : {
 		af : [ /(\s)(hy|akteur)(\s)/gi ] ,
@@ -1042,14 +1042,14 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 				var o = $(this) ;
 				var lang = o.attr('lang') ;
 				var t = o.html() ;
-				$.each ( (self.gender_marker[lang]||[]) , function ( k , v ) {
-					t = t.replace ( v , "$1<span class='highlight'>\$2</span>$3" ) ;
-				} ) ;
 				$.each ( (self.gender_male_marker[lang]||[]) , function ( k , v ) {
 					t = t.replace ( v , "$1<span class='highlightM'>\$2</span>$3" ) ;
 				} ) ;
 				$.each ( (self.gender_female_marker[lang]||[]) , function ( k , v ) {
 					t = t.replace ( v , "$1<span class='highlightF'>\$2</span>$3" ) ;
+				} ) ;
+				$.each ( (self.gender_marker[lang]||[]) , function ( k , v ) {
+					t = t.replace ( v , "$1<span class='highlight'>\$2</span>$3" ) ;
 				} ) ;
 				o.html ( t ) ;
 			} ) ;

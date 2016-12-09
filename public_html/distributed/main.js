@@ -708,6 +708,8 @@ var wikidata_distributed_game = {
 					h += "<div class='item_lang_label'>" + k + "</div>" ;
 				} ) ;
 				o.find('div.item_labels').html ( h ) ;
+				
+				if ( !i.hasClaimItemLink('P31','Q5') ) $($('a.file_button[q="'+q+'"][prop="P990"]').parents('li').get(0)).remove() ; // Remove "voice recording" option for non-humans
 
 				o.find('div.item_label').html ( "<b>" + me.getQlink(q,main_label) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
 				

@@ -204,6 +204,11 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 			setGameRowStatus ( $table , $x->id , 'LINK' ) ;
 			return false ;
 		}
+
+		if ( doesItemHaveLink($x->item1,'Q202444') or doesItemHaveLink($x->item2,'Q202444') ) { // Given name
+			setGameRowStatus ( $table , $x->id , 'NAME' ) ;
+			return false ;
+		}
 	}
 
 	if ( $table == 'potential_new_pages' ) {

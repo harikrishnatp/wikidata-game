@@ -2538,7 +2538,7 @@ wdgame.modes['commonscat'] = $.extend ( true , {}, {
 		if ( typeof $.cookie('commonscat_warning') == 'undefined' ) {
 			h += "<div class='alert alert-danger fade in'>" ;
 			h += "<button type='button' class='close' data-dismiss='alert' aria-hidden='true'>×</button>" ;
-			h += "<b>Please be careful!</b>. Only assign a Commons category is you are really sure it is the correct one!" ;
+			h += "<b>Please be careful!</b>. Only assign a Commons category if you are really sure it is the correct one!" ;
 			h += "</div>" ;
 		}
 		h += "<div>This item has no Commons category assigned, but there is one with the exact same name. Is this category about the item? " ;

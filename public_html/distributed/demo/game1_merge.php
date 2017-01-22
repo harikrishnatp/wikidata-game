@@ -53,6 +53,10 @@ if ( $action == 'desc' ) {
 				$sqls[] = "UPDATE item_pairs SET status='LINK' WHERE id=" . $o->id ;
 				continue ;
 			}
+			if ( hasLink ( $dbwd , $o->item1 , 'Q202444' ) or hasLink ( $dbwd , $o->item2 , 'Q202444' ) ) {
+				$sqls[] = "UPDATE item_pairs SET status='NAME' WHERE id=" . $o->id ;
+				continue ;
+			}
 			if ( hasLink ( $dbwd , $o->item1 , 'P703' ) or hasLink ( $dbwd , $o->item2 , 'P703' ) ) { // "Found in taxon"; gene/protein hell
 				$sqls[] = "UPDATE item_pairs SET status='IN_SPECIES' WHERE id=" . $o->id ;
 				continue ;

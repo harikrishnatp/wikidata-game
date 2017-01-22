@@ -303,7 +303,12 @@ var wikidata_distributed_game = {
 			var action = actions[0] ;
 			actions.shift() ;
 			action.summary = "The Distributed Game (" + g.id + "): " + name_of_the_game + " #" + me.widar.tool_hashtag ;
-			me.widar.genericAction ( action , function () {
+			me.widar.genericAction ( action , function (d) {
+				if ( typeof d == 'undefined' ) {
+					alert ( "Something went wrong. If this problem persists, please file a bug report!" ) ;
+				} else if ( typeof d.error != 'undefined' && d.error != 'OK' ) {
+					alert ( d.error ) ;
+				}
 				do_action() ;
 //				setTimeout ( do_action , 500 ) ; // Because Wikidata edits in the same second don't work out well
 			} ) ;

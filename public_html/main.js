@@ -1390,8 +1390,8 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 					self.birth = { status:'empty' } ;
 					self.death = { status:'empty' } ;
 					var q = 'Q'+data.item ;
-					if ( wdgame.wd.items[q].hasClaims('P569') ) self.birth.status = 'prop' ;
-					if ( wdgame.wd.items[q].hasClaims('P570') ) self.death.status = 'prop' ;
+					if ( wdgame.wd.items[q].hasClaims('P569') ) self.birth.status = 'propSet' ;
+					if ( wdgame.wd.items[q].hasClaims('P570') ) self.death.status = 'propSet' ;
 					$('span.highlight').click ( function () {
 						var o = $(this) ;
 						self.setDate ( (o.attr('day')||'') , (o.attr('month')||'') , (o.attr('year')||'') ) ;
@@ -1399,7 +1399,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 					self.updateDateButton('birth') ;
 					self.updateDateButton('death') ;
 					$('#swap').click ( function () {
-						if ( self.birth.status=='prop' || self.birth.status=='death' ) {
+						if ( self.birth.status=='propSet' || self.birth.status=='death' ) {
 							alert ( "One of the dates is already set on Wikidata; can't swap" ) ;
 							return ;
 						}
@@ -1416,7 +1416,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 	} ,
 	dateButtonClick : function ( which ) {
 		var self = this ;
-		if ( self[which].status == 'prop' ) {
+		if ( self[which].status == 'propSet' ) {
 			alert ( "This property is already set on Wikidata" ) ;
 			return ;
 		}
@@ -1468,7 +1468,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 		text += ' ' ;
 		if ( self[which].status == 'empty' ) {
 			text += "<b>?</b>" ;
-		} else if ( self[which].status == 'prop' ) {
+		} else if ( self[which].status == 'propSet' ) {
 			text += "SET" ;
 			$('#'+which).addClass('btn-danger').removeClass('btn-info') ;
 		} else if ( self[which].status == 'set' ) {
@@ -1495,7 +1495,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 //	console.log ( 'SETTING DATE',year,month,day ) ;
 		var self = this ;
 		var next = self.last_date_set == '' ? 'birth' : 'death' ;
-		if ( self[next].status == 'prop' ) next = next == 'death' ? 'birth' : 'death' ;
+		if ( self[next].status == 'propSet' ) next = next == 'death' ? 'birth' : 'death' ;
 		self[next].day = day ;
 		self[next].month = month ;
 		self[next].year = year ;

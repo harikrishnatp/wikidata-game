@@ -1399,7 +1399,7 @@ wdgame.modes['no_date'] = $.extend ( true , {}, {
 					self.updateDateButton('birth') ;
 					self.updateDateButton('death') ;
 					$('#swap').click ( function () {
-						if ( self.birth.status=='propSet' || self.birth.status=='death' ) {
+						if ( self.birth.status=='propSet' || self.death.status=='propSet' ) {
 							alert ( "One of the dates is already set on Wikidata; can't swap" ) ;
 							return ;
 						}

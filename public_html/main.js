@@ -118,6 +118,15 @@ var wdgame = {
 
 	init : function () {
 		var self = this ;
+		
+		if ( typeof $.cookie('v2') == 'undefined' ) {
+			$('#v2').show() ;
+			$('#v2 button').click ( function () {
+				$.cookie('v2', 'seen', { expires: 3650 });
+			} ) ;
+		}
+
+		
 		self.is_horizontal = screen.height < screen.width ;
 		self.wd = new WikiData() ;
 		self.params = self.getUrlVars() ;

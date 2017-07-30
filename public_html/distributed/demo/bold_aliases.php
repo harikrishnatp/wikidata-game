@@ -15,7 +15,7 @@ if ( $action == 'desc' ) {
 
 	$out = array (
 		"label" => array ( "en" => "Alias candidates" ) ,
-		"description" => array ( "en" => "Should this potential alias be added to the Wikidata item corresponding to the article?" ) ,
+		"description" => array ( "en" => "Should this potential alias be added to the Wikidata item corresponding to the article? See [https://www.wikidata.org/wiki/Special:MyLanguage/Help:Aliases Help:Aliases] for guidance." ) ,
 		"icon" => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Alias.svg/120px-Alias.svg.png'
 	) ;
 

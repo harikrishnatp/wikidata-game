@@ -65,6 +65,10 @@ if ( $action == 'desc' ) {
 				$sqls[] = "UPDATE item_pairs SET status='IN_SPECIES' WHERE id=" . $o->id ;
 				continue ;
 			}
+			if ( doShareSitelinks ( $dbwd , $o->item1 , $o->item2 ) ) {
+				$sqls[] = "UPDATE item_pairs SET status='SITELINKS' WHERE id=" . $o->id ;
+				continue ;
+			}
 			
 			$tmp[] = $o ;
 		}

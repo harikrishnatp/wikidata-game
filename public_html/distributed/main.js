@@ -1187,7 +1187,7 @@ var wikidata_distributed_game = {
 			$.each ( j , function ( k1 , v1 ) {
 				if ( typeof v1.action == 'undefined' ) return ;
 				var q ;
-				if ( v1.action == 'wbsetsitelink' ) q = v1.id ;
+				if ( v1.action == 'wbsetsitelink' || v1.action == 'wbsetdescription' ) q = v1.id ;
 				else if ( v1.action == 'wbcreateclaim' ) q = v1.entity ;
 				else if ( v1.action == 'wbmergeitems' ) {
 					qs.push ( me.getQlink(v1.fromid) ) ;

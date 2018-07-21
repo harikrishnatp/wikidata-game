@@ -24,12 +24,13 @@ while( $line = fgets( $f ) ) {
 	
 	if ( count ( $all_items ) == 0 ) continue ;
 	
-	$sql = "select DISTINCT epp_entity_id from wb_entity_per_page,pagelinks WHERE epp_entity_id IN (" . implode(',',$all_items) . ") AND epp_page_id=pl_from AND pl_namespace=0 AND pl_title IN ($wp_types)" ;
+	$sql = "SELECT DISTINCT REPLACE(page_title, 'Q', '') AS entity_id FROM page,pagelinks WHERE page_title IN ('" . implode("','Q",$all_items) . "')" ;
+	$sql .= " AND page_namespace = 0 AND page_id=pl_from AND pl_namespace=0 AND pl_title IN ($wp_types)" ;
 //	print "$sql\n" ;
 	if(!$result = $db->query($sql)) die('#1: There was an error running the query [' . $db->error . ']'."\n$sql\n\n");
 	$bad = array() ;
 	while($o = $result->fetch_object()){
-		$bad[$o->epp_entity_id] = 1 ;
+		$bad[$o->entity_id] = 1 ;
 	}
 
 	$items = array() ;

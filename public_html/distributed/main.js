@@ -894,18 +894,30 @@ var wikidata_distributed_game = {
 			$.each ( g.options , function ( k , v ) {
 				h += "<div style='display:inline-block;margin-right:30px'>" ;
 				h += "<span>" + me.toText ( v.name ) + "</span> : " ;
-				h += '<div class="btn-group" data-toggle="buttons">' ;
 				v.input_name = 'game_options_' + me.sanitizeID ( v.key ) ;
-				$.each ( v.values , function ( k2 , v2 ) {
-					h += '<label class="btn btn-primary' ;
-					if ( typeof g.chosen_options[v.key] == 'undefined' ) g.chosen_options[v.key] = k2 ;
-					if ( g.chosen_options[v.key] == k2 ) h += ' active' ;
-					h += '">' ;
-					h += '<input type="radio" name="' + v.input_name + '" key="' + me.escapeAttribute(v.key) + '" value="' + me.escapeAttribute(k2) + '" autocomplete="off"' ;
-					if ( g.chosen_options[v.key] == k2 ) h += ' checked' ;
-					h += '> ' + v2 + '</label>' ;
-				} ) ;
-				h += "</div>" ;
+				if ( Object.values(v.values).length > 20 ) {
+					h += "<select name='" + v.input_name + "' key='" + me.escapeAttribute(v.key) + "'>" ;
+					$.each ( v.values , function ( k2 , v2 ) {
+						h += "<option value='" + me.escapeAttribute(k2) + "'" ;
+						if ( typeof g.chosen_options[v.key] == 'undefined' ) g.chosen_options[v.key] = k2 ;
+						if ( g.chosen_options[v.key] == k2 ) h += ' selected' ;
+						h += ">" + v2 ;
+						h += "</option>" ;
+					} ) ;
+					h += "</select>"
+				} else {
+					h += '<div class="btn-group" data-toggle="buttons">' ;
+					$.each ( v.values , function ( k2 , v2 ) {
+						h += '<label class="btn btn-primary' ;
+						if ( typeof g.chosen_options[v.key] == 'undefined' ) g.chosen_options[v.key] = k2 ;
+						if ( g.chosen_options[v.key] == k2 ) h += ' active' ;
+						h += '">' ;
+						h += '<input type="radio" name="' + v.input_name + '" key="' + me.escapeAttribute(v.key) + '" value="' + me.escapeAttribute(k2) + '" autocomplete="off"' ;
+						if ( g.chosen_options[v.key] == k2 ) h += ' checked' ;
+						h += '> ' + v2 + '</label>' ;
+					} ) ;
+					h += "</div>" ;
+				}
 				h += "</div>" ;
 			} ) ;
 			h += "</div>" ;
@@ -921,6 +933,14 @@ var wikidata_distributed_game = {
 				var o = $(this) ;
 				var key = o.attr('key') ;
 				var value = o.attr('value') ;
+				g.chosen_options[key] = value ;
+				g.cache = [] ;
+				me.startGame ( id ) ;
+			} ) ;
+			$('#main div.lead select[name="'+v.input_name+'"]').change ( function () {
+				var o = $(this) ;
+				var key = o.attr('key') ;
+				var value = o.val() ;
 				g.chosen_options[key] = value ;
 				g.cache = [] ;
 				me.startGame ( id ) ;

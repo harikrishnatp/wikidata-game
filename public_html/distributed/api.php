@@ -1,5 +1,6 @@
 <?PHP
 
+//error_reporting(E_ERROR|E_CORE_ERROR|E_ALL|E_COMPILE_ERROR);
 //ini_set('memory_limit','200M');
 set_time_limit ( 30 ) ; // Seconds
 

@@ -58,7 +58,7 @@ function doesItemHaveLink ( $item , $target ) {
 	$ret = false ;
 	$ns = 0 ;
 	if ( substr($target,0,1) == 'P' ) $ns = 120 ;
-	$sql = "select * from wb_entity_per_page,pagelinks where epp_entity_id=$item AND epp_entity_type='item' AND epp_page_id=pl_from AND pl_namespace=$ns AND pl_title='$target' LIMIT 1" ;
+	$sql = "select * from page,pagelinks where page_title='Q$item' AND page_namespace=0 AND page_id=pl_from AND pl_namespace=$ns AND pl_title='$target' LIMIT 1" ;
 	if(!$result = $dbwd->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
 	while($o = $result->fetch_object()){ $ret = true ; }
 	return $ret ;
@@ -337,11 +337,11 @@ function specialAdditionalData ( $table , $x ) {
 		
 		$t = preg_replace ( '/\s*\(.+$/' , '' , $t ) ;
 
-		$sql_base = "SELECT DISTINCT term_entity_id FROM wb_terms WHERE term_entity_type='item' AND term_type IN ('label','alias') AND " ;
+		$sql_base = "SELECT DISTINCT term_full_entity_id FROM wb_terms WHERE term_entity_type='item' AND term_type IN ('label','alias') AND " ;
 		$sql = "$sql_base term_text='$t'" ;
 		if(!$result = $dbwd->query($sql)) die('x1 There was an error running the query [' . $dbwd->error . ']');
 		while($o = $result->fetch_object()) {
-			$candidates['Q'.$o->term_entity_id] = 1 ;
+			$candidates[$o->term_full_entity_id] = 1 ;
 		}
 		
 		$t2 = explode ( ' ' , $t ) ;
@@ -349,12 +349,12 @@ function specialAdditionalData ( $table , $x ) {
 			$t3 = array() ;
 			foreach ( $t2 AS $part ) {
 				if ( strlen ( $part ) < 4 ) continue ;
-				$t3[] = "(term_text = \"" . $part . "\")" ;
+				$t3[] = "(term_text = \"$part\")" ;
 			}
 			$sql = "$sql_base " . implode ( " OR " , $t3 ) . " LIMIT 20" ;
 			if(!$result = $dbwd->query($sql)) die('x1 There was an error running the query [' . $dbwd->error . ']');
 			while($o = $result->fetch_object()) {
-				$candidates['Q'.$o->term_entity_id] = 1 ;
+				$candidates[$o->term_full_entity_id] = 1 ;
 			}
 		}
 

@@ -975,7 +975,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		sv : [ /(\s)(han|honom)(\s)/gi ] ,
 		uk : [ /(\s)(він|син|племінник|народився|[^\s]+ський)(\s)/gi ] ,
 		vo : [ /(\s)(om|oma|omas|ome|omes|omi|omik|omis|oms)(\s)/gi , // pronouns
-		       /(\s)((?:hi)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] // male words
+		       /(\s)((?:hi)[-a-zäöü]*)([\s!(),.:;?])/gi ] // male words
 	} ,
 	gender_female_marker : {
 		af : [ /(\s)(haar|aktrise)(\s)/gi ] ,
@@ -987,7 +987,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		de : [ /(\s)(sie|ihr)(\s)/gi ] ,
 		en : [ /(\s)(she|her|hers|daughter|queen|actress|female|(?:[^\s]{3,})?woman)([\s.,:;])/gi ] ,
 		eo : [ /(\s)(ŝi|ŝia|ŝiaj|ŝiajn|ŝian|ŝin)(\s)/gi , // pronouns
-		       /(\s)([-a-zA-ZĉĝĥĵŝŭĈĜĤĴŜŬ]{0,}(?:ino))([\s!(),.:;?])/gi ] , // female words
+		       /(\s)([-a-zĉĝĥĵŝŭ]*(?:ino))([\s!(),.:;?])/gi ] , // female words
 		es : [ /(\s)(ella|(?:es|fue|era) (?:una|la)|conocida|nacida|hija)(\s)/gi , // pronouns 
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga))([\s.,:;])/g , // professions
 		       /(\s)([^\sA-Z]{3,}(?:ana)|española)([\s.,:;])/g ] , // demonyms
@@ -1000,12 +1000,12 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		       /(\s)([^\sA-Z]{3,}(?:ora|loga)|actriz)([\s.,:;])/g , // professions
 		       /(\s)(galega)([\s.,:;])/g ] ,
 		io : [ /(\s)(el|eli|elia|elu|elua)(\s)/gi , // pronouns
-		       /(\s)([-a-zA-Z]{0,}(?:ino))([\s!(),.:;?])/gi ] , // female words
+		       /(\s)([-a-z]*(?:ino))([\s!(),.:;?])/gi ] , // female words
 		is : [ /(\s)(fædd|\w+dóttir)([\s.,:;])/ ] ,
 		it : [ /(\s)(lei|(?:era|fu|è(?: stata| ritenuta)?) (?:la|un(?:a|'[a-z-]+)))(\s)/gi ,
 		       /(\s)(conosciuta|nata|nominata|figlia|madre|regina|attrice)(\s)/gi ,
 		       /(\s)(italiana|[^\sA-Z]{3,}esa)([\s.,:;])/gi ] ,
-		ja : [ /(女|娘|母)/g ],
+		ja : [ /()(女|娘|母)()/g ],
 		mt : [ /(\b)(hi(?:ja)?|kienet|twieldet)(\s)/gi ] ,
 		nl : [ /(\s)(zij|ze|haar)(\s)/gi ] ,
 		no : [ /(\s)(hun|henne)(\s)/gi ] ,
@@ -1025,7 +1025,7 @@ wdgame.modes['nogender'] = $.extend ( true , {}, {
 		sv : [ /(\s)(hon|henne)(\s)/gi ] ,
 		uk : [ /(\s)(вона|дочка|племінниця|народилася|[^\s]+ська)(\s)/gi ] ,
 		vo : [ /(\s)(of|ofa|ofas|ofe|ofes|ofi|ofik|ofis|ofs)(\s)/gi , // pronouns
-		       /(\s)((?:ji)[-a-zA-ZäöüÄÖÜ]{0,})([\s!(),.:;?])/gi ] // female words
+		       /(\s)((?:ji)[-a-zäöü]*)([\s!(),.:;?])/gi ] // female words
 	} ,
 	
 	getPageStructure : function ( data ) {
@@ -1217,7 +1217,7 @@ wdgame.modes['person'] = $.extend ( true , {}, {
 		       /(\s)(atleet|sporter|sportman|sportfrou|bokser|skermer|fuotballer|(?:fuotbal|hockey)?spiler|skiedsrjochter|hurdrinner|tennisser)([\s.,:;])/gi , // SPORT
 		       /(\s)(akteur|aktrise|arsjitekt|regisseur|gitarist|muzikant|dichter|produsint|sjonger|sjongeres|sjongster|fioelist|skriuwer)([\s.,:;])/gi ] , // ARTYSTEN
 		is : [ /(\s)(fædd|fæddur)(\s)/gi ,
-			   /(\s)(\w+(son|dóttir))(\s)/gi ] ,
+			   /(\s)(\w+(?:son|dóttir))(\s)/gi ] ,
 		nl : [ /(\s)(hij|hem|zij|haar|geboren|overleden|die)(\s)/gi , // BASIS
 		       /(\s)(oprichter|journalist|rechter|advocaat|verpleger|verpleegster|verpleegkundige|agent|ambtenaar|politicus)([\s.,:;])/gi , // DIVERSE
 		       /(\s)(geleerde|leraar|lerares|docent|leerkracht)([\s.,:;])/gi , // SCHOOL

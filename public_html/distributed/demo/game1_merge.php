@@ -24,7 +24,7 @@ if ( $action == 'desc' ) {
 
 	// GET parameters
 	$num = get_request('num',1)*1 ; // Number of games to return
-	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
+	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback
 	$hadthat = array() ;
 	
 
@@ -36,7 +36,7 @@ if ( $action == 'desc' ) {
 		$sqls = array() ;
 		$sql = "select * from item_pairs WHERE status is null and (language_subset like '%,".$db->real_escape_string($lang).",%' OR language_subset IN ('',',')) and random >= $r " ;
 		if ( count ( $hadthat ) > 0 ) $sql .= " AND id NOT IN (" . implode(',',$hadthat) . ") " ;
-		$sql .= " order by random limit " . ($num*20) ;
+		$sql .= " order by random limit " . ($num*5) ;
 
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		while($o = $result->fetch_object()){
@@ -71,6 +71,8 @@ if ( $action == 'desc' ) {
 			}
 			
 			$tmp[] = $o ;
+			
+			if ( count($tmp) == $num ) break ;
 		}
 		
 #if ( isset($_REQUEST['test']) ) { $out['tmp'] = $tmp ; $out['sqls'] = $sqls ; break; }
@@ -96,15 +98,13 @@ if ( $action == 'desc' ) {
 			$g['controls'][] = array (
 				'type' => 'buttons' ,
 				'entries' => array (
-					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q2,'toid'=>$q1,'ignoreconflicts'=>'description|sitelink' ) ) ,
+					array ( 'type' => 'green' , 'decision' => 'yes' , 'label' => 'Same topic' , 'api_action' => array ('action'=>'wbmergeitems','fromid'=>$q2,'toid'=>$q1,'ignoreconflicts'=>'description' ) ) ,
 					array ( 'type' => 'white' , 'decision' => 'skip' , 'label' => 'Skip' ) ,
 					array ( 'type' => 'blue' , 'decision' => 'no' , 'label' => 'Different' )
 				)
 			) ;
 		
 			$out['tiles'][] = $g ;
-			
-			if ( count($out['tiles']) == $num ) break ;
 		}
 	}
 

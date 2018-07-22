@@ -65,6 +65,14 @@ if ( $action == 'desc' ) {
 				$sqls[] = "UPDATE item_pairs SET status='IN_SPECIES' WHERE id=" . $o->id ;
 				continue ;
 			}
+			if ( hasLink ( $dbwd , $o->item1 , 'Q3305213' ) or hasLink ( $dbwd , $o->item2 , 'Q3305213' ) ) { // paintings
+				$sqls[] = "UPDATE item_pairs SET status='PAINTING' WHERE id=" . $o->id ;
+				continue ;
+			}
+			if ( hasLink ( $dbwd , $o->item1 , 'Q19389637' ) or hasLink ( $dbwd , $o->item2 , 'Q19389637' ) ) { // Wikisource datasets
+				$sqls[] = "UPDATE item_pairs SET status='BIO' WHERE id=" . $o->id ;
+				continue ;
+			}
 			if ( doShareSitelinks ( $dbwd , $o->item1 , $o->item2 ) ) {
 				$sqls[] = "UPDATE item_pairs SET status='SITELINKS' WHERE id=" . $o->id ;
 				continue ;

@@ -169,6 +169,10 @@ var wikidata_distributed_game = {
 		return ret ;
 	} ,
 	
+	toHtml : function ( s ) {
+		return $('<div>').append($.parseHTML(s)).html();
+	} ,
+	
 	prepGames : function () {
 		var me = this ;
 		$.each ( me.games , function ( k , v ) {
@@ -446,14 +450,15 @@ var wikidata_distributed_game = {
 				h += "<a target='_blank' class='external' href='" + me.escapeAttribute(sec.url) + "'>" + me.toText(sec.url) + "</a>" ;
 				h += "</div>" ;
 				h += "<iframe style='width:100%;height:200px;' src='" + me.escapeAttribute(url) + "'></iframe>" ;
-			} else if ( sec.type == 'text' ) {
+			} else if ( sec.type == 'text' || sec.type == 'html' ) {
 				if ( typeof sec.title != 'undefined' ) {
 					h += "<div class='sec_text_title'>" ;
 					if ( typeof sec.url != 'undefined' ) h += "<a target='_blank' class='external' href='" + me.escapeAttribute(sec.url) + "'>" + me.toText(sec.title) + "</a>" ;
 					else h += me.toText(sec.title) ;
 					h += "</div>" ;
 				}
-				h += "<div class='sec_text'>" + me.toText ( sec.text||'' ) + "</div>" ;
+				var clean = ( sec.type == 'html' ) ? me.toHtml : me.toText;
+				h += "<div class='sec_text'>" + clean( sec.text||'' ) + "</div>" ;
 			} else if ( sec.type == 'wikipage' && typeof sec.wiki != 'undefined' ) {
 				var m = sec.wiki.match ( /^(.+)wiki$/ ) ;
 				if ( m == null ) console.log ( sec.wiki ) ;

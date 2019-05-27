@@ -23,7 +23,7 @@ A label and a short description in English are mandatory; both will be displayed
 Your game will be automatically deactivated if it fails to provide a proper JSON description; it will be re-enables once it does.
 
 ## Game tiles
-Your API has to be able to generate _game tiles_, intividual game items to play. An API call would look like this:
+Your API has to be able to generate _game tiles_, individual game items to play. An API call would look like this:
 >**action=tiles&num=1&lang=en&callback=xyz**
 
 The API should then return an object with a **tiles** array of **num** objects. Example JSONP:

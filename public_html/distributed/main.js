@@ -1,6 +1,6 @@
 var wikidata_distributed_game = {
 
-	thumbsize : 120 ,
+	thumbsize : 240 ,
 	precache_games_lower : 5 ,
 	precache_games_upper : 10 ,
 
@@ -416,8 +416,8 @@ var wikidata_distributed_game = {
 					me.serial++ ;
 					var q = me.sanitizeQ ( sec.item ) ;
 					h += "<div class='row file_row' id='" + id + "'>" ;
-					h += "<div class='col-md-2 col-sm-3 file_thumbnail_container'></div>" ;
-					h += "<div class='col-md-10 col-sm-9 file_meta_section'>" ;
+					h += "<div class='col-md-3 col-sm-5 file_thumbnail_container'></div>" ;
+					h += "<div class='col-md-9 col-sm-7 file_meta_section'>" ;
 					h += "<div class='file_title'>" + me.escapeAttribute ( file.replace(/_/g,' ') ) + "</div>" ;
 					h += "<div class='file_description'></div>" ;
 					h += "<div class='file_actions'>" ;
@@ -727,7 +727,7 @@ var wikidata_distributed_game = {
 			} ) ;
 			
 			// Automatic description
-			$.get ( '/autodesc/?q='+q+'&lang='+me.getMainLang()+'&mode=long&links=text&format=json&media=1&thumb=120&zoom=6' , function ( d ) {
+			$.get ( '/autodesc/?q='+q+'&lang='+me.getMainLang()+'&mode=long&links=text&format=json&media=1&thumb='+me.thumbsize+'&zoom=6' , function ( d ) {
 				var desc = d.result ;
 				if ( desc.match(/Cannot auto/) && d.manual_description != '' ) desc = d.manual_description ;
 				

@@ -38,7 +38,7 @@ function curl_post($url, array $post = NULL, array $options = array())
 } 
 
 function updateGame ( $id ) {
-	global $db ;
+	global $db , $out ;
 	$sql = "SELECT * FROM games WHERE id=$id" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	$o = $result->fetch_object() ;
@@ -50,9 +50,10 @@ function updateGame ( $id ) {
 	if ( preg_match('/\?/',$url) ) $url .= '&' ;
 	else $url .= '?' ;
 	$url .= "callback=xyz&action=desc" ;
+
 	$r = trim ( file_get_contents ( $url ) ) ;
 	$r = preg_replace ( '/^\/\*.*?\*\//' , '' , $r ) ;
-	if ( !preg_match ( '/^xyz\((.+)\);{0,1}\s*$/' , $r , $m ) ) return setGameStatus ( $id , 'BAD_REPLY' ) ;
+	if ( !preg_match ( '/^xyz\s*\((.+)\s*\);{0,1}\s*$/' , $r , $m ) ) return setGameStatus ( $id , 'BAD_REPLY' ) ;
 	$j = json_decode ( $m[1] ) ;
 	
 	if ( $j == null or !is_object($j) or !isset($j->label) or !isset($j->label->en) or !isset($j->description) or !isset($j->description->en) ) return setGameStatus ( $id , 'BAD_JSON' ) ;

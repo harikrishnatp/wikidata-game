@@ -59,7 +59,7 @@ xyz( {
 ```
 
 * **id** is the internal ID of the tile in your game
-* **sections** is an array of sections to display in the time
+* **sections** is an array of sections to display in the tile
 * **controls** is an array of control groups (e.g. buttons) to display at the end of the tile, or the bottom of the screen on mobile
 
 You can also (optionally!) set **low=1** if your game is running low on tiles. This will alert the user to play a different game for a while.

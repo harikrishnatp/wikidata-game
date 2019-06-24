@@ -1,0 +1,58 @@
+<template id='tile-section-files-template'>
+<div class="file_list">
+    <div v-for='file in (section.files||[])' :key="file" class="row file_row">
+        <div class="col-md-3 col-sm-5 file_thumbnail_container">
+            <commons-thumbnail :filename="file" width="240"></commons-thumbnail>
+        </div>
+        <div class="col-md-9 col-sm-7 file_meta_section">
+            <div class="file_title">{{file.replace(/_/g," ")}}</div>
+            <div class="file_description" v-html='file_description[file]'></div>
+            <div class="file_actions">
+                TODO actions
+            </div>
+        </div>
+    </div>
+</div>
+</template>
+
+
+<script>
+'use strict';
+
+Vue.component ( 'tile-section-files' , {
+    props : [ 'section' ] ,
+    mixins: [ gameMixin ] ,
+    data : function () { return { i:{} , loaded:false , other_labels:[] , file_description:{} } } ,
+    created : function () {
+        let me = this ;
+        $.each ( (me.section.files||[]) , function ( dummy , file ) {
+            me.load_file_description(file);
+        } ) ;
+    } ,
+    updated : function () { tt.updateInterface(this.$el) } ,
+    mounted : function () { tt.updateInterface(this.$el) } ,
+    methods : {
+        load_file_description : function ( file ) {
+            let me = this ;
+            $.getJSON ( '//commons.wikimedia.org/w/api.php?callback=?' , {
+                action:'parse',
+                page:'File:'+file,
+                format:'json'
+            } , function ( d ) {
+                let desc = "<i>Parsing failed</i>" ;
+                if ( typeof d.parse != 'undefined' ) {
+                    var nh = $('<div>').append ( $.parseHTML ( d.parse.text['*'] ) ) ;
+                    nh.find('#cleanup').remove() ;
+                    desc = $(nh.find('td.description')) ;
+                    if ( desc.length == 0 ) desc = $(nh.find('div.description')) ;
+                    if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
+                    else desc = desc.html() ;
+                }
+                Vue.set(me.file_description,file,me.scrub_html(desc));
+            } ) ;
+        }
+    },
+    template : '#tile-section-files-template'
+} ) ;
+
+</script>

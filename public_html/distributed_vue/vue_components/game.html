@@ -1,0 +1,91 @@
+<template id='game-template'>
+<div class='container'>
+	<tool-navbar>
+            <template slot='right'>
+            		<div v-if='loading_tiles' class="loader"></div>
+                    <widar></widar>
+            </template>
+    </tool-navbar>
+    <p v-if='game_does_not_exist' tt='game_does_not_exist'></p>
+    <div v-else>
+    	<div class="game_title">{{get_game_label()}}</div>
+    	<div class="game_description" v-html='scrub_html(get_game_description())'></div>
+    	<div class="game_instructions" v-html='scrub_html(get_game_instructions())'></div>
+    	<div id="tiles" class="row">
+		    <game-tile v-for='(tile,tilenum) in tiles' :tile='tile' :game='game' :active='tilenum==0' :key='tile.id'></game-tile>
+		</div>
+    </div>
+</div>
+</template>
+
+<script>
+'use strict';
+
+let Game = Vue.extend ( {
+        props : [ 'game_id' , 'opt' ] ,
+        mixins: [ gameMixin ] ,
+        data : function () { return { game_does_not_exist:false , tiles:[] , tile_id_cache:[] , max_cache_size:10 , load_new_tiles_below:5 , loading_tiles:false } } ,
+        created : function () {
+        	// TODO render types
+        	if ( typeof games[this.game_id] == 'undefined' ) {
+        		this.game_does_not_exist = true ;
+        		return;
+        	}
+        	this.game = games[this.game_id] ;
+        	console.log(JSON.parse(JSON.stringify(this.game)));
+        	this.loading_tiles = false ;
+        	this.update_cache();
+        } ,
+        updated : function () { tt.updateInterface(this.$el) ; } ,
+        mounted : function () { tt.updateInterface(this.$el) ; } ,
+        methods : {
+        	update_cache : function () {
+        		let me = this ;
+        		if ( me.loading_tiles ) return ;
+        		if ( me.tiles.length >= me.load_new_tiles_below ) return;
+        		if ( me.tiles.length > me.max_cache_size ) return ;
+        		me.loading_tiles = true ;
+        		let tiles_to_load = me.max_cache_size - me.tiles.length ;
+        		let params = {
+        			action:'tiles',
+        			num:tiles_to_load,
+        			lang:tt.language,
+        			in_cache:me.tile_id_cache.join(','),
+        			random_number:Math.random(), // Force non-cached
+        		} ;
+        		params.wikitype == 'lang' ; // TODO get types
+        		console.log(me.game.api,params)
+        		$.getJSON ( me.game.api+"?callback=?" , params , function (d) {
+        			let left = d.left * 1 ;
+        			// TODO low game warning
+        			let tiles = (d.tiles||[]) ;
+        			if ( tiles.length < tiles_to_load ) {
+        				// TODO warning: less tiles than expected
+        			}
+        			let tiles_to_add = [] ;
+        			let items_to_load = [] ;
+        			$.each ( tiles , function ( dummy , tile ) {
+        				$.each ( (tile.sections||[]) , function ( dummy , section ) {
+        					if ( typeof section.q == 'undefined' ) return ;
+        					items_to_load.push(section.q);
+        				} ) ;
+        				me.tile_id_cache.push(tile.id);
+        				tiles_to_add.push(tile);
+        			} ) ;
+        			// Pre-load relevant items
+        			wd.getItemBatch(items_to_load,function(){
+        				// Limit tile id cache size, deleting oldest first
+        				while ( me.tile_id_cache.length > 50 ) me.tile_id_cache.shift();
+        				// Append tiles
+        				me.tiles.push.apply(me.tiles, tiles_to_add);
+        			});
+        		} ) .fail ( function () {
+        			// TODO error
+        		} ) . always ( function () {
+        			me.loading_tiles = false;
+        		} ) ;
+        	}
+        },
+        template:'#game-template'
+    } ) ;
+</script>

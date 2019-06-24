@@ -161,5 +161,7 @@ if ( $action == 'desc' ) {
 print $callback . '(' ;
 print json_encode ( $out ) ;
 print ")\n" ;
+myflush() ;
+exit(0);
 
 ?>

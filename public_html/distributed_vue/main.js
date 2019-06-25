@@ -12,7 +12,7 @@ function load_user_settings() {
     if ( typeof widar == 'undefined' ) {
         return setTimeout ( load_user_settings , 100 ) ;
     }
-    widar.hashtag = 'distributed-game' ;
+    widar.tool_hashtag = 'distributed-game' ;
     if ( !widar.loaded ) {
         return setTimeout ( load_user_settings , 100 ) ;
     }

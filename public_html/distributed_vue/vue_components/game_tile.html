@@ -26,8 +26,8 @@
             UNKNOWN SECTION TYPE: {{section}}
         </div>
     </div>
-    <div v-if='active'>
-        TODO controls
+    <div v-if='active' class="col-md-12 control_box" style="display: block;">
+        <controls :game='game' :tile='tile' @load-next-tile='load_next_tile(event)'></controls>
     </div>
 </div>
 </template>
@@ -45,6 +45,9 @@ Vue.component ( 'game-tile' , {
     updated : function () { tt.updateInterface(this.$el) } ,
     mounted : function () { tt.updateInterface(this.$el) } ,
     methods : {
+        load_next_tile : function ( button ) {
+            this.$emit('load-next-tile',button) ;
+        }
     },
     template : '#game-tile-template'
 } ) ;

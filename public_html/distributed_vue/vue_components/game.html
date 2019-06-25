@@ -12,7 +12,7 @@
     	<div class="game_description" v-html='scrub_html(get_game_description())'></div>
     	<div class="game_instructions" v-html='scrub_html(get_game_instructions())'></div>
     	<div id="tiles" class="row">
-		    <game-tile v-for='(tile,tilenum) in tiles' :tile='tile' :game='game' :active='tilenum==0' :key='tile.id'></game-tile>
+		    <game-tile v-for='(tile,tilenum) in tiles' :tile='tile' :game='game' :active='tilenum==0' :key='tile.id' @load-next-tile='load_next_tile(event)'></game-tile>
 		</div>
     </div>
 </div>
@@ -54,8 +54,8 @@ let Game = Vue.extend ( {
         			random_number:Math.random(), // Force non-cached
         		} ;
         		params.wikitype == 'lang' ; // TODO get types
-        		console.log(me.game.api,params)
-        		$.getJSON ( me.game.api+"?callback=?" , params , function (d) {
+        		//console.log(me.game.api,params)
+        		$.getJSON ( me.get_json_api(me.game.api) , params , function (d) {
         			let left = d.left * 1 ;
         			// TODO low game warning
         			let tiles = (d.tiles||[]) ;
@@ -84,7 +84,12 @@ let Game = Vue.extend ( {
         		} ) . always ( function () {
         			me.loading_tiles = false;
         		} ) ;
-        	}
+        	} ,
+            load_next_tile : function ( button ) {
+                console.log("LOADING NEXT TILE")
+                this.tiles.shift() ;
+                this.update_cache() ;
+            }
         },
         template:'#game-template'
     } ) ;

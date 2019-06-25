@@ -12,6 +12,7 @@ function load_user_settings() {
     if ( typeof widar == 'undefined' ) {
         return setTimeout ( load_user_settings , 100 ) ;
     }
+    widar.hashtag = 'distributed-game' ;
     if ( !widar.loaded ) {
         return setTimeout ( load_user_settings , 100 ) ;
     }
@@ -56,6 +57,11 @@ $(document).ready ( function () {
     ] ) .then ( () => {
         wd_link_wd = wd ;
         load_user_settings() ;
+
+        $(window).keypress ( function (e) {
+            if ( typeof e.key == 'undefined' ) e.key = String.fromCharCode ( e.charCode ? e.charCode : e.keyCode ? e.keyCode : 0 ) ;
+            $('#control_button_'+e.key).click();
+        } ) ;
 
         const routes = [
             { path: '/', component: MainPage , props:true },

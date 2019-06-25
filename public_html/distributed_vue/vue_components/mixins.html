@@ -48,6 +48,9 @@ var gameMixin = {
 			ret = ret.replace ( /\n/g , '<br/>' ) ;
 			return ret ;
     	} ,
+    	get_json_api : function ( api ) {
+    		return api+"?callback=?"
+    	} ,
 		get_game_label : function () {
 			return this.get_localized_text('label','Game #'+this.game_id);
 		},

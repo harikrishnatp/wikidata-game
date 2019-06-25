@@ -84,7 +84,6 @@ Vue.component ( 'wiki-preview' , {
             $.getJSON( me.api() , params , function ( d ) {
                 $.each ( d.query.pages , function ( page_id , data ) {
                     Vue.set(me,'coords',((data.coordinates||[])[0]||{}));
-                    console.log(me.title,JSON.parse(JSON.stringify(me.coords)));
                 } ) ;
             } ) ;
         } ,

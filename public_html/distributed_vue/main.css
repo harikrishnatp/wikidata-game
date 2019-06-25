@@ -255,6 +255,11 @@ span.preview > a {
 	font-size:12pt;
 }
 
+
+div.control_box button.btn-success {
+	color:white !important;
+}
+
 @media only screen and (max-width: 767px) { /* bootstrap xs breakpoint */
 	div.game_list_icon_column {
 		position:absolute;
@@ -267,5 +272,19 @@ span.preview > a {
 
 	div.game_list_description_column h3 {
 		font-size:1.5rem;
+	}
+
+	div.control_box {
+		position:fixed;
+		bottom:0px;
+		left:0px;
+		right:0px;
+		background-color:#fffff8;
+		z-index:1;
+		border-top:3px solid #777772;;
+	}
+
+	div.gametile {
+		margin-left:0.1rem;
 	}
 }

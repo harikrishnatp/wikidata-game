@@ -1,5 +1,5 @@
 <template id='game-tile-template'>
-<div class="gametile row">
+<div class="gametile row" :style="processing?'opacity:0.5':''">
     <div v-for='(section,section_num) in (tile.sections||[])' class="col-md-12 section" :key='tile.id+"_"+section_num'>
         <tile-section-item v-if='section.type=="item"' :section='section'></tile-section-item>
         <tile-section-wikipage v-else-if='section.type=="wikipage"' :section='section'></tile-section-wikipage>
@@ -27,7 +27,7 @@
         </div>
     </div>
     <div v-if='active' class="col-md-12 control_box" style="display: block;">
-        <controls :game='game' :tile='tile' @load-next-tile='load_next_tile(event)'></controls>
+        <controls :game='game' :tile='tile' @processing='processing=true' @load-next-tile='load_next_tile(event)'></controls>
     </div>
 </div>
 </template>
@@ -38,10 +38,8 @@
 Vue.component ( 'game-tile' , {
     props : [ 'game' , 'tile' , 'active' ] ,
     mixins: [ gameMixin ] ,
-    data : function () { return {} } ,
-    created : function () {
-        //console.log(JSON.parse(JSON.stringify(this.tile)));
-    } ,
+    data : function () { return { processing:false } } ,
+    created : function () {} ,
     updated : function () { tt.updateInterface(this.$el) } ,
     mounted : function () { tt.updateInterface(this.$el) } ,
     methods : {

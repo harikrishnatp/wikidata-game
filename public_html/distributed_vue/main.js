@@ -50,7 +50,7 @@ $(document).ready ( function () {
         new Promise(function(resolve, reject) {
             $.get ( game_path+'/games.json' , function ( d ) {
                 games = d ;
-                console.log(JSON.parse(JSON.stringify(games)));
+                //console.log(JSON.parse(JSON.stringify(games)));
                 resolve() ;
             } , 'json' ) ;
         } )

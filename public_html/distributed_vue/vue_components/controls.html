@@ -23,7 +23,7 @@ Vue.component ( 'controls' , {
     mixins: [ gameMixin ] ,
     data : function () { return {} } ,
     created : function () {
-        console.log(JSON.parse(JSON.stringify(this.tile)));
+        //console.log(JSON.parse(JSON.stringify(this.tile)));
     } ,
     updated : function () { tt.updateInterface(this.$el) } ,
     mounted : function () { tt.updateInterface(this.$el) } ,
@@ -61,7 +61,6 @@ Vue.component ( 'controls' , {
                     decision:button.decision,
                     api_action:api_actions_j
                 } , function ( d ) {
-                    console.log ( "GAME CENTRAL" , d ) ;
                 } , 'json' ) . always ( resolve ) ;
             } ) ) ;
 
@@ -73,7 +72,6 @@ Vue.component ( 'controls' , {
                     tile:me.tile.id,
                     decision:button.decision
                 } , function ( d ) {
-                    console.log ( "DISTRIBUTED GAME" , d ) ;
                 } ) . always ( resolve ) ;
             } ) ) ;
 
@@ -86,7 +84,6 @@ Vue.component ( 'controls' , {
                         tool_hashtag:widar.tool_hashtag ,
                         botmode:1
                     } ;
-                    console.log ( "STARTING WD EDIT" , params ) ;
                     widar.run ( params , function (d) {
                         if ( typeof d == 'undefined' ) {
                             alert ( "Something went wrong. If this problem persists, please file a bug report!" ) ;
@@ -98,11 +95,10 @@ Vue.component ( 'controls' , {
                 } ) ) ;
             } ) ;
 
-
+            this.$emit('processing') ;
             Promise.all(promises).then ( () => {
                 me.load_next_tile(button);
             } ) ;
-            //console.log(JSON.parse(JSON.stringify(button)));
         } ,
 
         load_next_tile : function ( button ) {

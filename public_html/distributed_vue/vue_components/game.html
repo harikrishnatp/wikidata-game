@@ -1,10 +1,10 @@
 <template id='game-template'>
 <div class='container'>
 	<tool-navbar>
-            <template slot='right'>
-            		<div v-if='loading_tiles' class="loader"></div>
-                    <widar></widar>
-            </template>
+        <template slot='right'>
+    		<div v-if='loading_tiles' class="loader"></div>
+            <widar></widar>
+        </template>
     </tool-navbar>
     <p v-if='game_does_not_exist' tt='game_does_not_exist'></p>
     <div v-else>
@@ -32,7 +32,6 @@ let Game = Vue.extend ( {
         		return;
         	}
         	this.game = games[this.game_id] ;
-        	console.log(JSON.parse(JSON.stringify(this.game)));
         	this.loading_tiles = false ;
         	this.update_cache();
         } ,
@@ -54,7 +53,6 @@ let Game = Vue.extend ( {
         			random_number:Math.random(), // Force non-cached
         		} ;
         		params.wikitype == 'lang' ; // TODO get types
-        		//console.log(me.game.api,params)
         		$.getJSON ( me.get_json_api(me.game.api) , params , function (d) {
         			let left = d.left * 1 ;
         			// TODO low game warning
@@ -86,9 +84,11 @@ let Game = Vue.extend ( {
         		} ) ;
         	} ,
             load_next_tile : function ( button ) {
-                console.log("LOADING NEXT TILE")
-                this.tiles.shift() ;
-                this.update_cache() ;
+                let me = this ;
+                $('div.gametile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
+                    me.tiles.shift() ;
+                    me.update_cache() ;
+                })
             }
         },
         template:'#game-template'

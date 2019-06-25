@@ -22,7 +22,6 @@ function load_user_settings() {
         } , function ( d ) {
             user_settings = d.user_settings ;
             user_settings.loaded = true ;
-        console.log("!");
         } );
     } else {
         user_settings = { languages:['en'] , loaded:true } ;
@@ -45,6 +44,7 @@ $(document).ready ( function () {
             "vue_components/tile_section_files.html",
             "vue_components/wiki_preview.html",
             'vue_components/map_preview.html',
+            'vue_components/controls.html',
             ] ) ,
         new Promise(function(resolve, reject) {
             $.get ( game_path+'/games.json' , function ( d ) {

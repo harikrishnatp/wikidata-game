@@ -15,6 +15,9 @@
                 <div v-if='typeof thumb_url!="undefined"' class="item_thumb" style="float:right">
                     <img :src='thumb_url' />
                 </div>
+                <div v-if='typeof coords.lat!="undefined"' class="item_thumb" style="float:right;">
+                    <map-preview :lat="coords.lat*1" :lon="coords.lon*1" zoom="12"></map-preview>
+                </div>
                 <div v-html='extract'></div>
             </div>
         </div>
@@ -31,7 +34,7 @@
 Vue.component ( 'wiki-preview' , {
     props : [ 'wiki','title' ] ,
     mixins: [ gameMixin ] ,
-    data : function () { return { loaded:false , error:"" , data:{server:"",lang:tt.language,label:tt.language} , thumb_url:undefined , extract:'' , should_translate:false , thumbsize:240 } } ,
+    data : function () { return { loaded:false , error:"" , data:{server:"",lang:tt.language,label:tt.language} , thumb_url:undefined , extract:'' , should_translate:false , thumbsize:240 , coords:{} } } ,
     created : function () {
         this.data = this.split_wiki(this.wiki) ;
         if ( this.data.server == '' ) {
@@ -41,6 +44,7 @@ Vue.component ( 'wiki-preview' , {
         if ( this.data.lang != tt.language ) this.should_translate = true ;
         this.load_page_intro() ;
         this.load_page_image() ;
+        this.load_page_coordinates() ;
     } ,
     updated : function () { tt.updateInterface(this.$el) } ,
     mounted : function () { tt.updateInterface(this.$el) } ,
@@ -65,6 +69,22 @@ Vue.component ( 'wiki-preview' , {
             $.getJSON( me.api() , params , function ( d ) {
                 $.each ( d.query.pages , function ( page_id , data ) {
                     me.thumb_url = (data.thumbnail||{}).source ;
+                } ) ;
+            } ) ;
+        } ,
+        load_page_coordinates : function () {
+            let me = this ;
+            let params = {
+                action:'query',
+                titles:me.title,
+                prop:'coordinates',
+                coprimary:'primary',
+                format:'json'
+            } ;
+            $.getJSON( me.api() , params , function ( d ) {
+                $.each ( d.query.pages , function ( page_id , data ) {
+                    Vue.set(me,'coords',((data.coordinates||[])[0]||{}));
+                    console.log(me.title,JSON.parse(JSON.stringify(me.coords)));
                 } ) ;
             } ) ;
         } ,

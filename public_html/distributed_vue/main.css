@@ -37,6 +37,12 @@ body {
 	font-family:ETBembo, Palatino, Georgia, "Times New Roman", Serif;
 }
 
+li.list-group-item {
+	color:#111111;
+	background-color:#fffff8;
+	font-family:ETBembo, Palatino, Georgia, "Times New Roman", Serif;
+}
+
 div.section {
 	border-top:1px dotted #111111;
 	margin-top:5px;
@@ -247,4 +253,19 @@ span.preview {
 span.preview > a {
 	font-weight:normal;
 	font-size:12pt;
+}
+
+@media only screen and (max-width: 767px) { /* bootstrap xs breakpoint */
+	div.game_list_icon_column {
+		position:absolute;
+		opacity:0.5;
+	}
+
+	div.game_list_description_column {
+		text-shadow: -1px -1px 0 #fffff8, 1px -1px 0 #fffff8, -1px 1px 0 #fffff8, 1px 1px 0 #fffff8;
+	}
+
+	div.game_list_description_column h3 {
+		font-size:1.5rem;
+	}
 }

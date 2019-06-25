@@ -132,6 +132,7 @@ div.game_instructions {
 	font-size:11pt;
 	margin-bottom:20px;
 	border-left:15px solid #EEEEE7;
+	paddding-left:0.5rem;
 }
 div.item_thumb {
 	float:right;

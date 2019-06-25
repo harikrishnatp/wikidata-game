@@ -66,6 +66,7 @@ $(document).ready ( function () {
         const routes = [
             { path: '/', component: MainPage , props:true },
             { path: '/game/:game_id', component: Game , props:true },
+            { path: '/game/:game_id/:initial_options', component: Game , props:true },
         ] ;
         router = new VueRouter({routes}) ;
         app = new Vue ( { router } ) .$mount('#app') ;

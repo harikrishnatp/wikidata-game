@@ -40,7 +40,10 @@ let Game = Vue.extend ( {
         methods : {
         	update_cache : function () {
         		let me = this ;
-        		if ( me.loading_tiles ) return ;
+        		if ( me.loading_tiles ) {
+                    setTimeout ( me.update_cache , 500 ) ; // Just in case...
+                    return ;
+                }
         		if ( me.tiles.length >= me.load_new_tiles_below ) return;
         		if ( me.tiles.length > me.max_cache_size ) return ;
         		me.loading_tiles = true ;
@@ -54,8 +57,13 @@ let Game = Vue.extend ( {
         		} ;
         		params.wikitype == 'lang' ; // TODO get types
         		$.getJSON ( me.get_json_api(me.game.api) , params , function (d) {
-        			let left = d.left * 1 ;
-        			// TODO low game warning
+                    if ( Array.isArray(d) ) d = { tiles:d } ; // Old format
+                    //console.log(JSON.parse(JSON.stringify(d)));
+                    if ( typeof d.left != 'undefined' ) {
+            			let left = d.left * 1 ;
+                        // TODO low game warning
+                    }
+
         			let tiles = (d.tiles||[]) ;
         			if ( tiles.length < tiles_to_load ) {
         				// TODO warning: less tiles than expected

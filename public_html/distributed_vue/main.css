@@ -261,10 +261,33 @@ div.control_box button.btn-success {
 	color:white !important;
 }
 
+div.map_preview {
+	width:240px;
+	height:240px;
+}
+
 @media only screen and (max-width: 767px) { /* bootstrap xs breakpoint */
 	div.game_list_icon_column {
 		position:absolute;
 		opacity:0.5;
+	}
+
+	div.map_preview {
+		width:240px;
+		height:120px;
+	}
+
+	div.item_thumb {
+		float:none;
+		display:block;
+		width:100%;
+		margin-bottom:5px;
+		text-align: center;
+	}
+
+	img.wiki_thumbnail {
+		max-height:120px;
+		width:auto;
 	}
 
 	div.game_list_description_column {

@@ -13,7 +13,7 @@
         <div class="col-md-12 section">
             <div class="wikipage_text">
                 <div v-if='typeof thumb_url!="undefined"' class="item_thumb" style="float:right">
-                    <img :src='thumb_url' />
+                    <img :src='thumb_url' class="wiki_thumbnail" />
                 </div>
                 <div v-if='typeof coords.lat!="undefined"' class="item_thumb" style="float:right;">
                     <map-preview :lat="coords.lat*1" :lon="coords.lon*1" zoom="12"></map-preview>

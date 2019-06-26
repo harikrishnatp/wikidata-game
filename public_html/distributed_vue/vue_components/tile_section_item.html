@@ -33,6 +33,7 @@
             </div>
         </div>
     </div>
+    <div v-else-if='error!=""' class="alert alert-danger" role="alert">{{error}}</div>
     <div v-else><i>Loading {{section.q}}</i></div>
 </div>
 </template>
@@ -44,7 +45,7 @@
 Vue.component ( 'tile-section-item' , {
     props : [ 'section' ] ,
     mixins: [ gameMixin ] ,
-    data : function () { return { i:{} , loaded:false , other_labels:[] , coords:{} , preview:'auto' , preview_title:'' , previews:[] } } ,
+    data : function () { return { i:{} , loaded:false , other_labels:[] , coords:{} , preview:'auto' , preview_title:'' , previews:[] , error:'' } } ,
     created : function () {
         this.i = wd.getItem(this.section.q);
         if ( typeof this.i != 'undefined' ) {
@@ -53,16 +54,12 @@ Vue.component ( 'tile-section-item' , {
             this.genetate_previews() ;
             this.loaded = true ;
         } else {
-            // TODO what if that doesn't exist?
+            this.error = "Item "+this.section.q+" could not be accessed. Maybe it doesn't exist?" ;
         }
     } ,
     updated : function () { tt.updateInterface(this.$el) } ,
     mounted : function () { tt.updateInterface(this.$el) ; } ,
     methods : {
-        get_description : function () {
-            // TODO autodesc
-            return this.i.getDesc()
-        } ,
         preferred_language : function () {
             return this.i.getLabelDefaultLanguage()
         } ,

@@ -41,13 +41,13 @@ function load_media_properties(resolve,reject) {
             'video' : /\bvideo\b/ ,
             'audio' : /\baudio\b/ ,
         }
-        let props2load = [] ;
+        let props2load = ["P18"] ;
         $.each ( json.results.bindings , function ( dummy , b ) {
             var label = b.propertyLabel.value ;
             var p = wd.itemFromBinding ( b.property ) ;
-            props2load.push(p);
-            if ( p == 18 || p == 368 || p == 369 || p == 6685 ) return ; // Special cases
             p = p.replace(/\D/g,'') ;
+            if ( p == 18 || p == 368 || p == 369 || p == 6685 ) return ; // Special cases
+            props2load.push('P'+p);
             var to_group = 'other' ;
             $.each ( group2hint , function ( group , hint ) {
                 if ( !hint.test(label) ) return ;

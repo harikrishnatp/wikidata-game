@@ -88,7 +88,9 @@ Vue.component ( 'tile-section-files' , {
                 value:JSON.stringify(file.replace(/_/g,' ')),
                 summary:"The Distributed Game (" + me.game.id + "): " + me.get_game_label() + " #" + widar.tool_hashtag,
             } ;
+            me.$emit('section-working',{status:true});
             me.widar_generic(action,function(){
+                me.$emit('section-working',{status:false});
                 me.section.files.splice(file_id,1);
                 if ( me.section.files.length == 0 && typeof me.section.section_empty_decision!='undefined' ) me.$emit('section-decision',{decision:me.section.section_empty_decision}) ;
             });

@@ -4,7 +4,7 @@
         <div style="text-align:center">
             <div v-for='con in tile.controls'>
                 <div v-if='con.type=="buttons"' class="btn-group btn-group-lg">
-                    <button v-for="(button,button_num) in con.entries" :class='button_class(button)' type='button' :id='"control_button_"+(button_num+1)' :title='"Or press "+(button_num+1)' @click.prevent='click_button(button)'>
+                    <button v-for="(button,button_num) in con.entries" :class='button_class(button)' type='button' :decision='button.decision' :id='"control_button_"+(button_num+1)' :title='"Or press "+(button_num+1)' @click.prevent='click_button(button)'>
                         {{button.label}}
                     </button>
                 </div>
@@ -78,20 +78,7 @@ Vue.component ( 'controls' , {
             $.each ( actions , function ( num , action ) {
                 promises.push ( new Promise(function(resolve, reject) {
                     action.summary = "The Distributed Game (" + me.game.id + "): " + me.get_game_label() + " #" + widar.tool_hashtag ;
-                    let params = {
-                        action:'generic',
-                        json:JSON.stringify(action) ,
-                        tool_hashtag:widar.tool_hashtag ,
-                        botmode:1
-                    } ;
-                    widar.run ( params , function (d) {
-                        if ( typeof d == 'undefined' ) {
-                            alert ( "Something went wrong. If this problem persists, please file a bug report!" ) ;
-                        } else if ( typeof d.error != 'undefined' && d.error != 'OK' ) {
-                            alert ( d.error ) ;
-                        }
-                        resolve() ;
-                    } ) ;
+                    me.widar_generic(action,resolve,reject);
                 } ) ) ;
             } ) ;
 

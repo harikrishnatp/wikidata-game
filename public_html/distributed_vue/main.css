@@ -266,6 +266,19 @@ div.map_preview {
 	height:240px;
 }
 
+a.dropdown-item {
+	color:#111111 !important;
+}
+
+div.file_description {
+	font-size:11pt;
+}
+
+div.file_description p,li {
+	padding:0px;
+	margin:0px;
+}
+
 @media only screen and (max-width: 767px) { /* bootstrap xs breakpoint */
 	div.game_list_icon_column {
 		position:absolute;

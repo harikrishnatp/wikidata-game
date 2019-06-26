@@ -15,8 +15,8 @@
         <div v-for='(o,onum) in (game.options||[])' style='display:inline-block;margin-right:2rem;margin-bottom:1rem;'>
             <span>{{o.name}}</span>
             :
-            <div v-if='Object.values(o.values).length>20' style='display:inline;'>
-                <select :name="'game_options_'+o.key" v-model='options[o.key]' @change='options_changed'>
+            <div v-if='Object.values(o.values).length>20 || is_mobile()' style='display:inline-block;'>
+                <select class="form-control" :name="'game_options_'+o.key" v-model='options[o.key]' @change='options_changed'>
                     <option v-for='(text,value) in o.values' :value='value'>
                         {{text}}
                     </option>

@@ -75,6 +75,22 @@ var gameMixin = {
 				return me.game[key]['en'] ;
 			}
 			return default_value;
+		} ,
+		widar_generic : function (action,resolve,reject) {
+            let params = {
+                action:'generic',
+                json:JSON.stringify(action) ,
+                tool_hashtag:widar.tool_hashtag ,
+                botmode:1
+            } ;
+            widar.run ( params , function (d) {
+                if ( typeof d == 'undefined' ) {
+                    alert ( "Something went wrong. If this problem persists, please file a bug report!" ) ;
+                } else if ( typeof d.error != 'undefined' && d.error != 'OK' ) {
+                    alert ( d.error ) ;
+                }
+                resolve() ;
+            } ) ;
 		}
 	}
 }

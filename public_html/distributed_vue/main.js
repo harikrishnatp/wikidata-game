@@ -7,6 +7,7 @@ let games = {} ;
 let user_settings = { language:[] , loaded:false } ;
 let game_path = '/wikidata-game/distributed' ;
 let api_url = game_path+'/api.php' ;
+let media_props = { 'photo':[] , 'map':[] , 'diagram':[] , 'audio':[] , 'video':[] , 'other':[] } ;
 
 function load_user_settings() {
     if ( typeof widar == 'undefined' ) {
@@ -28,6 +29,40 @@ function load_user_settings() {
         user_settings = { languages:['en'] , loaded:true } ;
     }
 
+}
+
+function load_media_properties(resolve,reject) {
+    let sparql = 'SELECT ?property ?propertyLabel WHERE { ?property wikibase:propertyType wikibase:CommonsMedia . SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". } }' ;
+    wd.loadSPARQL ( sparql , function ( json ) {
+        let group2hint = {
+            'diagram' : /\b(logo|seal|flag|structure|symbol|icon|diagram|plan|bathymetry)\b/ ,
+            'map' : /\bmap\b/ ,
+            'photo' : /\b(image|banner|view)\b/ ,
+            'video' : /\bvideo\b/ ,
+            'audio' : /\baudio\b/ ,
+        }
+        let props2load = [] ;
+        $.each ( json.results.bindings , function ( dummy , b ) {
+            var label = b.propertyLabel.value ;
+            var p = wd.itemFromBinding ( b.property ) ;
+            props2load.push(p);
+            if ( p == 18 || p == 368 || p == 369 || p == 6685 ) return ; // Special cases
+            p = p.replace(/\D/g,'') ;
+            var to_group = 'other' ;
+            $.each ( group2hint , function ( group , hint ) {
+                if ( !hint.test(label) ) return ;
+                to_group = group ;
+                return false ;
+            } ) ;
+            media_props[to_group].push ( { p:'P'+p.replace(/\D/g,'') , label:label } ) ;
+        } ) ;
+        $.each ( media_props , function ( group , props ) {
+            props.sort ( function ( a , b ) {
+                return (a.label.toLowerCase()>b.label.toLowerCase())?1:-1 ;
+            } ) ;
+        } ) ;
+        wd.getItemBatch ( props2load , resolve ) ;
+    } ) ;
 }
 
 $(document).ready ( function () {
@@ -53,7 +88,8 @@ $(document).ready ( function () {
                 //console.log(JSON.parse(JSON.stringify(games)));
                 resolve() ;
             } , 'json' ) ;
-        } )
+        } ) ,
+        new Promise(load_media_properties)
     ] ) .then ( () => {
         wd_link_wd = wd ;
         load_user_settings() ;

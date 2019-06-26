@@ -3,7 +3,7 @@
     <div v-for='(section,section_num) in (tile.sections||[])' class="col-md-12 section" :key='tile.id+"_"+section_num'>
         <tile-section-item v-if='section.type=="item"' :section='section'></tile-section-item>
         <tile-section-wikipage v-else-if='section.type=="wikipage"' :section='section'></tile-section-wikipage>
-        <tile-section-files v-else-if='section.type=="files"' :section='section'></tile-section-files>
+        <tile-section-files v-else-if='section.type=="files"' :section='section' :game='game' @section-decision='section_decision($event)'></tile-section-files>
         <div v-else-if='section.type=="html"'>
             <div v-if='typeof section.title!="undefined"' class="sec_text_title">
                 <span v-if='typeof section.url!="undefined"'>
@@ -39,12 +39,18 @@ Vue.component ( 'game-tile' , {
     props : [ 'game' , 'tile' , 'active' ] ,
     mixins: [ gameMixin ] ,
     data : function () { return { processing:false } } ,
-    created : function () {} ,
+    created : function () {
+        //if(this.active) console.log(JSON.parse(JSON.stringify(this.tile)));
+    } ,
     updated : function () { tt.updateInterface(this.$el) } ,
     mounted : function () { tt.updateInterface(this.$el) } ,
     methods : {
         load_next_tile : function ( button ) {
             this.$emit('load-next-tile',button) ;
+        } ,
+        section_decision : function ( decision ) {
+            if ( typeof decision.decision == 'undefined' ) return ;
+            $("div.control button[decision="+decision.decision+"]").click() ;
         }
     },
     template : '#game-tile-template'

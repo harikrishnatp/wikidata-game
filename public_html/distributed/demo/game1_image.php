@@ -112,7 +112,7 @@ if ( $action == 'desc' ) {
 			$q = 'Q'.$o->item ;
 
 			$g['sections'][] = array ( 'type' => 'item' , 'q' => $q ) ;
-			$g['sections'][] = array ( 'type' => 'files' , 'files' => $o->files , 'item' => $q , 'deferred_decision' => 'yes' ) ;
+			$g['sections'][] = array ( 'type' => 'files' , 'files' => $o->files , 'item' => $q , 'deferred_decision' => 'yes' , 'section_empty_decision' => 'no' ) ;
 			$g['controls'][] = array (
 				'type' => 'buttons' ,
 				'entries' => array (

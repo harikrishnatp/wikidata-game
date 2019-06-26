@@ -137,6 +137,7 @@ let Game = Vue.extend ( {
     	} ,
         load_next_tile : function ( button ) {
             let me = this ;
+            if ( me.is_mobile() ) window.scrollTo(0, $('#tiles').offset().top);
             $('div.gametile:first').animate({height:'toggle',opacity:0.25},500,'swing',function(){
                 me.tiles.shift() ;
                 me.update_cache() ;

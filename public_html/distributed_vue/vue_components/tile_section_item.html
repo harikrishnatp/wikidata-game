@@ -19,14 +19,16 @@
             </span>
         </div>
         <div class="item_description clearfix">
-            <div v-if='i.hasClaims("P18")' class="item_thumb">
-                <commons-thumbnail :filename='i.getFirstStringForProperty("P18")' width='240'></commons-thumbnail>
-            </div>
-            <div v-if='typeof coords.latitude!="undefined"' class="item_thumb">
-                <map-preview :lat="coords.latitude*1" :lon="coords.longitude*1" zoom="12"></map-preview>
-            </div>
             <div :key='preview'>
-                <autodesc v-if='preview=="auto"' :item='section.q' mode='long' :language='tt.language'></autodesc>
+                <div v-if='preview=="auto"'>
+                    <div v-if='i.hasClaims("P18")' class="item_thumb">
+                        <commons-thumbnail :filename='i.getFirstStringForProperty("P18")' width='240'></commons-thumbnail>
+                    </div>
+                    <div v-if='typeof coords.latitude!="undefined"' class="item_thumb">
+                        <map-preview :lat="coords.latitude*1" :lon="coords.longitude*1" zoom="12"></map-preview>
+                    </div>
+                    <autodesc :item='section.q' mode='long' :language='tt.language'></autodesc>
+                </div>
                 <wiki-preview v-else :wiki='preview' :title='preview_title'></wiki-preview>
             </div>
         </div>

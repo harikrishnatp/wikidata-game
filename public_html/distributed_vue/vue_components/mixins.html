@@ -8,6 +8,9 @@ var gameMixin = {
     	}
     },
     methods:{
+    	is_mobile : function () {
+    		return window.screen.width <= 767 ; // see bottom of main.css
+    	} ,
     	best_language ( list ) {
     		let ret = '' ;
     		$.each ( user_settings.languages , function ( dummy , lang ) {

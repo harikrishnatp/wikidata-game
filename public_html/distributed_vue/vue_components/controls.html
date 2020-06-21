@@ -77,7 +77,8 @@ Vue.component ( 'controls' , {
 
             $.each ( actions , function ( num , action ) {
                 promises.push ( new Promise(function(resolve, reject) {
-                    action.summary = "The Distributed Game (" + me.game.id + "): " + me.get_game_label() + " #" + widar.tool_hashtag ;
+                    action.summary = "The Distributed Game (" + me.game.id + "): " + me.get_game_label() ;
+                    action.tool_hashtag = 'distributed-game'; // widar.tool_hashtag ;
                     me.widar_generic(action,resolve,reject);
                 } ) ) ;
             } ) ;

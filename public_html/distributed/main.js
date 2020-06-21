@@ -100,7 +100,7 @@ var wikidata_distributed_game = {
 		}
 
 		me.isRunning(1);
-		me.widar = new WiDaR ( fin ) ;
+		me.widar = new WiDaR ( fin , '/distributed/api.php' ) ;
 		me.widar.tool_hashtag = 'distributed-game' ;
 		me.loadGames ( fin ) ;
 	} ,

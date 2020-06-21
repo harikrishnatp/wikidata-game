@@ -252,6 +252,12 @@ if ( $action == 'update_game' ) {
 		if ( !isset($out['decisions'][$game]['other']) ) $out['decisions'][$game]['other'] = 0 ;
 	}
 	
+} else {
+	require_once '/data/project/magnustools/public_html/php/Widar.php' ;
+	$widar = new \Widar ( 'wikidata-game' ) ;
+	$widar->attempt_verification_auto_forward ( '/distributed' ) ;
+	$widar->authorization_callback = 'https://wikidata-game.toolforge.org/distributed/api.php' ;
+	if ( $widar->render_reponse(true) ) exit(0);
 }
 
 print json_encode ( $out ) ;

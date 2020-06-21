@@ -6,6 +6,7 @@
                 <b>{{i.getLabel(preferred_language())}}</b>
             </a>
             <small>[{{section.q}}]</small>
+            <i v-if='taxon_name!=""'><small>{{taxon_name}}</small></i>
         </div>
         <div class="item_labels">
             <div v-for="l in other_labels" class="item_lang_label">{{l}}</div>
@@ -45,13 +46,19 @@
 Vue.component ( 'tile-section-item' , {
     props : [ 'section' ] ,
     mixins: [ gameMixin ] ,
-    data : function () { return { i:{} , loaded:false , other_labels:[] , coords:{} , preview:'auto' , preview_title:'' , previews:[] , error:'' } } ,
+    data : function () { return { i:{} , loaded:false , other_labels:[] , coords:{} , preview:'auto' , preview_title:'' , previews:[] , error:'' , taxon_name:'' } } ,
     created : function () {
         this.i = wd.getItem(this.section.q);
         if ( typeof this.i != 'undefined' ) {
             this.generate_other_labels();
             this.check_coords();
             this.genetate_previews() ;
+
+            let taxon_name = this.i.getFirstStringForProperty("P225");
+            if ( taxon_name != '' && taxon_name != this.i.getLabel(this.preferred_language()) ) {
+                this.taxon_name = taxon_name ;
+            }
+
             this.loaded = true ;
         } else {
             this.error = "Item "+this.section.q+" could not be accessed. Maybe it doesn't exist?" ;

@@ -15,7 +15,7 @@ var wdgame = {
 	is_horizontal : true ,
 	init_individual_games : false ,
 	tool_hashtag : 'wikidata-game' ,
-	widar_api : '/widar/index.php?' ,
+	widar_api : '/api.php' ,
 	api : './api.php' ,
 	wd_api : '//www.wikidata.org/w/api.php?callback=?' ,
 	flagged_items_page : 'Wikidata:The_Game/Flagged_items' ,

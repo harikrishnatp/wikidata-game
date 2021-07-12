@@ -727,7 +727,7 @@ var wikidata_distributed_game = {
 			} ) ;
 			
 			// Automatic description
-			$.get ( '/autodesc/?q='+q+'&lang='+me.getMainLang()+'&mode=long&links=text&format=json&media=1&thumb='+me.thumbsize+'&zoom=6' , function ( d ) {
+			$.getJSON ( '//autodesc.toolforge.org/?q='+q+'&lang='+me.getMainLang()+'&mode=long&links=text&format=json&media=1&thumb='+me.thumbsize+'&zoom=6&callback=?' , function ( d ) {
 				var desc = d.result ;
 				if ( desc.match(/Cannot auto/) && d.manual_description != '' ) desc = d.manual_description ;
 				
@@ -761,7 +761,7 @@ var wikidata_distributed_game = {
 				
 				fin2() ;
 				
-			} , 'json' ) .fail ( function () {
+			} ) .fail ( function () {
 				o.find('div.item_label').html ( "<b>" + me.getQlink(q) + "</b> <span class='qnum'>[" + q + "]</span>" ) ;
 				o.find('div.item_description').html ( "<i>Automatic description failed.</i>" ) ;
 				fin2() ;

@@ -85,7 +85,8 @@ var gameMixin = {
             } ;
             widar.run ( params , function (d) {
                 if ( typeof d == 'undefined' ) {
-                    alert ( "Something went wrong. If this problem persists, please file a bug report!" ) ;
+                    console.log ( "Something went wrong. If this problem persists, please file a bug report!" ) ;
+                    return reject() ;
                 } else if ( typeof d.error != 'undefined' && d.error != 'OK' ) {
                     alert ( d.error ) ;
                 }

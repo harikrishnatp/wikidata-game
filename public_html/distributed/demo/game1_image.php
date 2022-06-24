@@ -1,25 +1,28 @@
 <?PHP
 
 require_once ( './game1.inc' ) ;
+require_once ( '/data/project/wikidata-game/scripts/games/WikidataGameHelper.php' ) ;
 
-header('Content-type: application/json');
+
+#header('Content-type: application/json');
+header('Content-type: text/plain');
 
 $callback = get_request ( 'callback' , '' ) ;
 $action = get_request ( 'action' , '' ) ;
 
 // Find more types:
 // select instance_of,count(*) as cnt from no_image group by instance_of having cnt>=5 order by cnt desc
-$types = array (
+$types = [
 	'person' => 5 ,
 	'taxon' => 16521 ,
 	'church' => 16970 ,
 	'railway station' => 55488 ,
 	'mountain' => 8502 ,
 	'building' => 41176
-) ;
+] ;
 
 
-$out = array () ;
+$out = [] ;
 
 if ( $action == 'desc' ) {
 
@@ -36,14 +39,15 @@ if ( $action == 'desc' ) {
 	foreach ( $types AS $t => $q ) $out['options'][0]['values'][$t] = ucfirst($t) ;
 
 } else if ( $action == 'tiles' ) {
-	$db = openToolDB ( 'merge_candidates' ) ;
-	$dbwd = openDB ( 'wikidata' , 'wikidata' ) ;
-	$dbco = openDB ( 'commons' , 'wikimedia' ) ;
+	$wgh = new WikidataGameHelper ( $tfc ) ;
+	$db = $wgh->db ;
+	$dbwd = $wgh->dbwd ;
+	$dbco = $wgh->dbco ;
 
 	// GET parameters
 	$num = get_request('num',1)*1 ; // Number of games to return
 	$lang = get_request('lang','en') ; // The language to use, with 'en' as fallback; ignored in this game
-	$hadthat = array() ;
+	$hadthat = [] ;
 	$type = get_request ( 'type' , 'any' ) ;
 	
 	$sql = "select count(*) AS cnt from no_image WHERE status is null" ;
@@ -54,17 +58,18 @@ if ( $action == 'desc' ) {
 		if ( $out['left'] < 50 ) $out['low'] = 1 ;
 	}
 
-	
-	$out['tiles'] = array() ;
+	$cnt=0;
+	$out['tiles'] = [] ;
 	while ( count($out['tiles']) < $num ) {
 
 		$r = rand() / getrandmax() ;
-		$tmp = array() ;
-		$sqls = array() ;
+		$tmp = [] ;
+		$sqls = [] ;
 		$sql = "select no_image.*,(SELECT group_concat(image SEPARATOR '|' ) FROM image_candidates WHERE no_image.item=image_candidates.item) AS files FROM no_image WHERE status is null and random >= $r " ;
 		if ( isset($types[$type]) ) $sql .= " AND instance_of=" . $types[$type] . " " ;
 		if ( count ( $hadthat ) > 0 ) $sql .= " AND id NOT IN (" . implode(',',$hadthat) . ") " ;
-		$sql .= " order by random limit " . ($num*2) ;
+		$sql .= " order by random" ;
+		if ( $out['left'] > 100 ) $sql .= " limit " . ($num*4) ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		while($o = $result->fetch_object()){
 			// Sanity checks
@@ -80,14 +85,13 @@ if ( $action == 'desc' ) {
 				$sqls[] = "UPDATE no_image SET status='DONE' WHERE id=" . $o->id ;
 				continue ;
 			}
-			
 			if ( trim($o->files) == '' ) continue ;
 			$files = explode ( '|' , $o->files ) ;
 			if ( count($files) == 0 ) continue ;
-			$f2 = array() ;
+			$f2 = [] ;
 			foreach ( $files AS $f ) $f2[] = $dbco->real_escape_string ( str_replace ( ' ' , '_' , $f ) ) ;
 			
-			$o->files = array() ;
+			$o->files = [] ;
 			$sql = "SELECT * FROM page WHERE page_namespace=6 AND page_title IN ('" . implode ( "','" , $f2 ) . "')" ;
 			if(!$result2 = $dbco->query($sql)) die('There was an error running the query [' . $dbco->error . ']');
 			while($o2 = $result2->fetch_object()) {
@@ -105,8 +109,8 @@ if ( $action == 'desc' ) {
 			$hadthat[] = $o->id ;
 			$g = array(
 				'id' => $o->id ,
-				'sections' => array () ,
-				'controls' => array ()
+				'sections' => [] ,
+				'controls' => []
 			) ;
 		
 			$q = 'Q'.$o->item ;
@@ -125,6 +129,9 @@ if ( $action == 'desc' ) {
 			
 			if ( count($out['tiles']) == $num ) break ;
 		}
+
+		$cnt++ ;
+		if($cnt>=10) break;
 	}
 
 } else if ( $action == 'log_action' ) {
@@ -158,9 +165,8 @@ if ( $action == 'desc' ) {
 }
 
 
-print $callback . '(' ;
-print json_encode ( $out ) ;
-print ")\n" ;
+if ( $callback == '' ) print  json_encode ( $out ) ;
+else print $callback . '(' . json_encode ( $out ) . ")\n" ;
 myflush() ;
 exit(0);
 

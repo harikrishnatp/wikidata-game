@@ -296,7 +296,9 @@ var wikidata_distributed_game = {
 			decision:event.o.decision
 		} , function ( d ) {
 //			console.log ( "DISTRIBUTED GAME" , d ) ;
-		} ) . always ( function () { fin() } ) ;
+		} ) 
+ 		//.fail ( function () { alert('No or faulty response from the game API') } ) 
+		. always ( function () { fin() } ) ;
 		
 		// Do Wikidata editing
 		function do_action ( response ) {
@@ -369,7 +371,8 @@ var wikidata_distributed_game = {
 			if ( desc.length == 0 ) desc = '<i>No description or no {{Information}} template</i>' ;
 			else desc = desc.html() ;
 			callback ( desc ) ;
-		} ) ;
+		} )
+		 //.fail ( function () { alert('Error when loading Commons file description') } )  ;
 	} ,
 	
 	loadThumbnail : function ( file , size , callback ) {
@@ -386,7 +389,8 @@ var wikidata_distributed_game = {
 			$.each ( (d.query.pages||[]) , function ( k , v ) { ii = v } ) ;
 			if ( typeof ii != 'undefined' && typeof ii.imageinfo != 'undefined' ) callback ( ii.imageinfo[0] ) ;
 			else callback() ;
-		} ) ;
+		} )
+		 //.fail ( function () { alert('Error when getting Commons image thumbnail') } ) ;
 	} ,
 	
 	appendGame : function ( tile ) {
@@ -792,7 +796,8 @@ var wikidata_distributed_game = {
 				v.extract = $.trim ( t.join ( "\n" ) ) ;
 				callback ( v.extract ) ;
 			} ) ;
-		} ) ;
+		} )
+ 		//.fail ( function () { alert('Error when getting Wiki intro') } ) ;
 	} ,
 	
 	clickItemOption : function () {
@@ -991,7 +996,7 @@ var wikidata_distributed_game = {
 				} ) ;
 				
 				if ( is_object ) {
-					if ( d.low ) $('#low_tiles_warning').show() ;
+					if ( d.low || (d.tiles||[]).length==0 ) $('#low_tiles_warning').show() ;
 					else $('#low_tiles_warning').hide() ;
 					$.each ( (d.tiles||[]) , function ( dummy , tile ) {
 						g.cache.push ( tile ) 
@@ -1133,6 +1138,11 @@ var wikidata_distributed_game = {
 					data[gid].data.push ( [ timestamp , cnt ] ) ;
 				} ) ;
 			} ) ;
+
+			// Don't show games without data; keeps the legend smaller
+			$.each ( data , function ( gid , d ) {
+				if ( d.data.length == 0 ) delete data[gid] ;
+			}) ;
 			
 			var display_data = [] ;
 			$.each ( data , function ( gid , v ) {
@@ -1158,7 +1168,13 @@ var wikidata_distributed_game = {
 			$.each ( d.decisions , function ( game_id , decisions ) {
 				var total = decisions['yes']*1+decisions['no']*1+decisions['other']*1 ;
 				h += "<tr>" ;
-				h += "<td>" + me.t ( (me.games[game_id]||{label:{en:'[DEACTIVATED GAME]'}}).label ) + "</td>" ;
+				if ( typeof me.games[game_id] == 'undefined' ) {
+					h += "<td>[DEACTIVATED GAME]</td>" ;
+				} else {
+					let owner = me.games[game_id].owner ;
+					let owner_url = "https://www.wikidata.org/wiki/User:"+encodeURIComponent(owner) ;
+					h += "<td>" + me.t ( me.games[game_id].label ) + " <small>[<a href='"+owner_url+"' target='_blank'>"+owner + "</a>]</small></td>" ;
+				}
 				$.each ( ['yes','no','other'] , function ( k , v ) {
 					if ( decisions[v]*1 == 0 ) h += "<td></td>" ;
 					else h += "<td class='num'>" + me.getPrettyNumber(decisions[v]) + "<div class='percent'>(" + me.getPrettyPercent ( decisions[v] , total ) + ")</div></td>" ;

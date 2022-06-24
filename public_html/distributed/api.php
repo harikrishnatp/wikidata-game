@@ -14,9 +14,9 @@ function setGameStatus ( $id , $status ) {
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 }
 
-function curl_post($url, array $post = NULL, array $options = array())
+function curl_post($url, array $post = NULL, array $options = [])
 {
-    $defaults = array(
+    $defaults = [
         CURLOPT_POST => 1,
         CURLOPT_HEADER => 0,
         CURLOPT_URL => $url,
@@ -25,7 +25,7 @@ function curl_post($url, array $post = NULL, array $options = array())
         CURLOPT_FORBID_REUSE => 1,
         CURLOPT_TIMEOUT => 4,
         CURLOPT_POSTFIELDS => http_build_query($post)
-    );
+    ];
 
     $ch = curl_init();
     curl_setopt_array($ch, ($options + $defaults));
@@ -63,7 +63,7 @@ function updateGame ( $id ) {
 }
 
 function parseWiki ( $wiki ) {
-	$res = curl_post ( 'https://www.wikidata.org/w/api.php' , array ( 'action' => 'parse' , 'text' => $wiki , 'contentmodel' => 'wikitext' , 'prop' => 'text' , 'disablelimitreport' => 1 , 'disabletoc' => 1 , 'mobileformat' => 1 , 'noimages' => 1 , 'format' => 'json' ) ) ;
+	$res = curl_post ( 'https://www.wikidata.org/w/api.php' , [ 'action' => 'parse' , 'text' => $wiki , 'contentmodel' => 'wikitext' , 'prop' => 'text' , 'disablelimitreport' => 1 , 'disabletoc' => 1 , 'mobileformat' => 1 , 'noimages' => 1 , 'format' => 'json' ] ) ;
 	$res = json_decode ( $res ) ;
 	$star = '*' ;
 	return $res->parse->text->$star ;
@@ -117,7 +117,7 @@ header('Content-type: application/json');
 
 $db = openToolDB ( 'distributed_game_p' ) ; // , 'p:tools-db' ) ; # p::tools-db for persistent connection
 
-$out = array ( 'status' => 'OK' , 'data' => array() ) ;
+$out = [ 'status' => 'OK' , 'data' => [] ] ;
 
 $action = get_request ( 'action' , '' ) ;
 
@@ -129,7 +129,7 @@ if ( $action == 'update_game' ) {
 
 } else if ( $action == 'update_all_games' ) {
 
-	$ids = array() ;
+	$ids = [] ;
 	$sql = "SELECT id FROM games" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) $ids[] = $o->id ;
@@ -164,7 +164,7 @@ if ( $action == 'update_game' ) {
 	$sql .= " LIMIT $max" ;
 	$out['sql'] = $sql ;
 	
-	$out['data'] = array() ;
+	$out['data'] = [] ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {
 		$out['data'][] = $o ;
@@ -205,22 +205,22 @@ if ( $action == 'update_game' ) {
 
 	$max = 10 ;
 	
-	$good_games = array() ;
+	$good_games = [] ;
 	$sql = "SELECT id FROM games WHERE status='OK'" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) $good_games[] = $o->id ;
 	$good_games = implode ( ',' , $good_games ) ;
 	
 	
-	$users = array() ;
+	$users = [] ;
 	$out['week'] = $week ;
-	$out['weekly'] = array() ;
-	$out['users'] = array() ;
+	$out['weekly'] = [] ;
+	$out['users'] = [] ;
 	$sql = "select game,user,count(*) AS cnt FROM actions WHERE week='$week' GROUP BY game,user ORDER BY cnt DESC" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {
 		if ( isset($out['weekly'][$o->game]) and count($out['weekly'][$o->game]) >= $max ) continue ;
-		$out['weekly'][$o->game][] = array ( 'user' => $o->user , 'cnt' => $o->cnt ) ;
+		$out['weekly'][$o->game][] = [ 'user' => $o->user , 'cnt' => $o->cnt ] ;
 		$users[$o->user] = $o->user ;
 	}
 	if ( count($users) > 0 ) {
@@ -231,14 +231,14 @@ if ( $action == 'update_game' ) {
 		}
 	}
 	
-	$out['hourly'] = array() ;
+	$out['hourly'] = [] ;
 	$sql = "select game,substr(timestamp,1,10) as hour,count(*) AS cnt FROM actions WHERE week='$week' AND game IN ($good_games) group by hour,game order by game asc,hour asc" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {
 		$out['hourly'][$o->game][$o->hour] = $o->cnt*1 ;
 	}
 	
-	$out['decisions'] = array() ;
+	$out['decisions'] = [] ;
 	$sql = "select game,decision,count(*) AS cnt from actions group by game,decision order by game" ;
 	if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 	while($o = $result->fetch_object()) {

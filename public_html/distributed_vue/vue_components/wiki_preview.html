@@ -15,7 +15,7 @@
                 <div v-if='typeof thumb_url!="undefined"' class="item_thumb" style="float:right">
                     <img :src='thumb_url' class="wiki_thumbnail" />
                 </div>
-                <div v-if='typeof coords.lat!="undefined"' class="item_thumb" style="float:right;">
+                <div v-if='!skip_map && typeof coords.lat!="undefined"' class="item_thumb" style="float:right;">
                     <map-preview :lat="coords.lat*1" :lon="coords.lon*1" zoom="12"></map-preview>
                 </div>
                 <div v-html='extract'></div>
@@ -32,13 +32,14 @@
 'use strict';
 
 Vue.component ( 'wiki-preview' , {
-    props : [ 'wiki','title' ] ,
+    props : [ 'wiki','title','skip_map' ] ,
     mixins: [ gameMixin ] ,
     data : function () { return { loaded:false , error:"" , data:{server:"",lang:tt.language,label:tt.language} , thumb_url:undefined , extract:'' , should_translate:false , thumbsize:240 , coords:{} } } ,
     created : function () {
         this.data = this.split_wiki(this.wiki) ;
-        if ( this.data.server == '' ) {
+        if ( typeof this.data.server == 'undefined' || this.data.server == '' ) {
             this.error = "Can't parse wiki: " + this.wiki ;
+            console.log(this.error);
             return ;
         }
         if ( this.data.lang != tt.language ) this.should_translate = true ;

@@ -7,3 +7,4 @@ PATH=/usr/local/bin:/usr/bin:/bin
 42 * * * * jsub -mem 2g -cwd -quiet -once /data/project/wikidata-game/update_distributed_game.sh
 17 * * * * cd /data/project/wikidata-game/tools/ ; jsub -mem 2g -cwd -quiet -once ./update_coord_no_admin_unit.php
 57 6 * * * cd /data/project/wikidata-game/tools/ ; jsub -mem 8g -cwd -quiet -once ./update_dupes_from_sparql.php
+17 2 * * * cd /data/project/wikidata-game/ ; jsub -mem 8g -cwd -quiet -once ./scripts/games/maintenance.php 

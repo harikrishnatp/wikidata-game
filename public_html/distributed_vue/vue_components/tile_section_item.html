@@ -12,12 +12,12 @@
             <div v-for="l in other_labels" class="item_lang_label">{{l}}</div>
         </div>
         <div class="item_options">
-            <span v-for="sl in previews" :class="preview_class(sl.site)">
-                <a href='#' @click.prevent="selectPreview(sl.site,sl.title)" class="itemoption item_language_link">
+            <div class="btn-group btn-group-sm">
+                <button v-for="sl in previews" :class="preview_button_class(sl.site)" type='button' @click.prevent="selectPreview(sl.site,sl.title)">
                     <span v-if='sl.site=="auto"' tt='auto'></span>
                     <span v-else>{{sl.site.replace(/wiki$/,'')}}</span>
-                </a>
-            </span>
+                </button>
+            </div>
         </div>
         <div class="item_description clearfix">
             <div :key='preview'>
@@ -25,7 +25,7 @@
                     <div v-if='i.hasClaims("P18")' class="item_thumb">
                         <commons-thumbnail :filename='i.getFirstStringForProperty("P18")' width='240'></commons-thumbnail>
                     </div>
-                    <div v-if='typeof coords.latitude!="undefined"' class="item_thumb">
+                    <div v-if='!skip_map && typeof coords.latitude!="undefined"' class="item_thumb">
                         <map-preview :lat="coords.latitude*1" :lon="coords.longitude*1" zoom="12"></map-preview>
                     </div>
                     <autodesc :item='section.q' mode='long' :language='tt.language'></autodesc>
@@ -44,7 +44,7 @@
 'use strict';
 
 Vue.component ( 'tile-section-item' , {
-    props : [ 'section' ] ,
+    props : [ 'section' , 'skip_map' ] ,
     mixins: [ gameMixin ] ,
     data : function () { return { i:{} , loaded:false , other_labels:[] , coords:{} , preview:'auto' , preview_title:'' , previews:[] , error:'' , taxon_name:'' } } ,
     created : function () {
@@ -91,20 +91,17 @@ Vue.component ( 'tile-section-item' , {
                 me.previews.push(sl);
             } ) ;
         } ,
-        preview_class : function ( site ) {
-            let ret = ['badge','preview'] ;
-            ret.push ( 'preview_'+site );
-            if ( site == 'auto' ) ret.push ( 'badge-success' ) ;
-            else if ( $.inArray(this.site2language(site),user_settings.languages) > -1 ) ret.push ( 'badge-primary' ) ;
-            else ret.push ( 'badge-secondary' ) ;
+        preview_button_class : function ( site ) {
+            let ret = ['btn'];//,'preview'] ;
+            if ( site == this.preview ) ret.push("btn-outline-primary");
+            else ret.push ( 'btn-outline-secondary' ) ;
+            if ( site == 'auto' ) {}
+            else if ( $.inArray(this.site2language(site),user_settings.languages) > -1 ) ret.push ( 'user_language_site' ) ;
             return ret.join(' ') ;
         } ,
         selectPreview : function ( new_preview , new_preview_title ) {
-            let me = this ;
-            $(this.$el).find("span.preview_"+me.preview).removeClass('selected_lang_link');
-            me.preview_title = new_preview_title ;
-            me.preview = new_preview ;
-            $(this.$el).find("span.preview_"+me.preview).addClass('selected_lang_link');
+            this.preview_title = new_preview_title ;
+            this.preview = new_preview ;
         }
     },
     template : '#tile-section-item-template'

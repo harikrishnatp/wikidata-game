@@ -30,11 +30,11 @@ Vue.component ( 'controls' , {
     methods : {
         button_class : function ( button ) {
             let ret = [ "btn" , "btn-lg" ] ;
-            if ( button.type == 'green' ) ret.push('btn-success') ;
-            if ( button.type == 'yellow' ) ret.push('btn-warning') ;
-            if ( button.type == 'blue' ) ret.push('btn-primary') ;
-            if ( button.type == 'white' ) ret.push('btn-light') ;
-            if ( button.type == 'red' ) ret.push('btn-danger') ;
+            if ( button.type == 'green' ) ret.push('btn-outline-success') ;
+            if ( button.type == 'yellow' ) ret.push('btn-outline-warning') ;
+            if ( button.type == 'blue' ) ret.push('btn-outline-primary') ;
+            if ( button.type == 'white' ) ret.push('btn-outline-secondary') ;
+            if ( button.type == 'red' ) ret.push('btn-outline-danger') ;
             return ret.join(' ');
         } ,
         click_button : function ( button ) {

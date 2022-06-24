@@ -23,7 +23,7 @@
                 </select>
             </div>
             <div v-else class="btn-group btn-group-toggle">
-                <label v-for='(text,value) in o.values' :class="'btn btn-'+(value==options[o.key]?'primary':'secondary')">
+                <label v-for='(text,value) in o.values' :class="'btn btn-outline-'+(value==options[o.key]?'primary':'secondary')">
                     <input type='radio' :name="'game_options_'+o.key" :name="'game_options_'+o.key" :value='value' v-model='options[o.key]' @change='options_changed' />
                     {{text}}
                 </label>

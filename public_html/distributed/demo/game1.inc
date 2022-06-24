@@ -3,8 +3,8 @@
 error_reporting(E_ERROR|E_CORE_ERROR|E_ALL|E_COMPILE_ERROR);
 ini_set('display_errors', 'On');
 
-require_once ( '../../php/common.php' ) ;
-require_once ( '../../php/ToolforgeCommon.php' ) ;
+require_once ( '/data/project/wikidata-game/public_html/php/common.php' ) ;
+require_once ( '/data/project/wikidata-game/public_html/php/ToolforgeCommon.php' ) ;
 
 $tfc = new ToolforgeCommon() ;
 

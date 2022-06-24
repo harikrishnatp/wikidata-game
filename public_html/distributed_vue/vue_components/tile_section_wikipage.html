@@ -1,6 +1,6 @@
 <template id='tile-section-wikipage-template'>
 <div class="item_preview">
-    <wiki-preview :wiki='section.wiki' :title='section.title'></wiki-preview>
+    <wiki-preview :wiki='section.wiki' :title='section.title' :skip_map='skip_map'></wiki-preview>
 </div>
 </template>
 
@@ -9,7 +9,7 @@
 'use strict';
 
 Vue.component ( 'tile-section-wikipage' , {
-    props : [ 'section' ] ,
+    props : [ 'section','skip_map' ] ,
     data : function () { return {} } ,
     created : function () {
     } ,

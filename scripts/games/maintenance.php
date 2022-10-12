@@ -15,4 +15,6 @@ else if ( $action == 'all' ) {
 	$wgh->update_no_image() ;
 }
 
+$wgh->tfc->showProcInfo();
+
 ?>

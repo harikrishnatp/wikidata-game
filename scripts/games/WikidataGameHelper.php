@@ -23,15 +23,23 @@ class WikidataGameHelper {
 		foreach ( array_keys($q2ids) AS $q ) unset($chunk[$q]) ;
 	}
 
-	function update_no_image () {
+	function update_no_image_generator($batch_size=5000) {
 		$items = [] ;
 		$sql = "SELECT * FROM `no_image` WHERE `status` IS NULL" ;
 		$result = $this->tfc->getSQL ( $this->db , $sql ) ;
-		while($o = $result->fetch_object()) $items["Q{$o->item}"] = $o->id ;
-		$items = array_chunk ( $items , 5000 , true ) ;
+		while($o = $result->fetch_object()) {
+			$items["Q{$o->item}"] = $o->id ;
+			if ( count($items) < $batch_size ) continue ;
+			yield $items ;
+			$items = [] ;
+		}
+		if ( count($items)>0 ) yield $items ;
+		else yield from [] ;
+	}
 
-		# Deleted or redirected
-		foreach ( $items AS $chunk ) {
+	function update_no_image () {
+		foreach ( $this->update_no_image_generator() AS $chunk ) {
+			# Deleted or redirected
 			if ( count($chunk) == 0 ) continue ;
 			$qs = array_merge([],$chunk) ;
 			$redirect_ids = [] ;
@@ -43,10 +51,8 @@ class WikidataGameHelper {
 			}
 			$this->update_status_and_unset ( 'no_image' , $chunk , $qs , 'DEL' ) ;
 			$this->update_status_and_unset ( 'no_image' , $chunk , $redirect_ids , 'REDIR' ) ;
-		}
 
-		# Has an image
-		foreach ( $items AS $chunk ) {
+			# Has an image
 			if ( count($chunk) == 0 ) continue ;
 			$sql = "SELECT DISTINCT `page_title` FROM `page`,`pagelinks` WHERE `page_namespace`=0 AND `page_id`=`pl_from` AND `pl_namespace`=120 AND `pl_title`='P18' AND `page_title` IN ('".implode("','",array_keys($chunk))."')" ;
 			$result = $this->tfc->getSQL ( $this->dbwd , $sql ) ;

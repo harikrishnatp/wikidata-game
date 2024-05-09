@@ -58,7 +58,7 @@ while ( count ( $j->items ) > 0 ) {
 
 print "Checking new names...\n" ;
 $to_add = array() ;
-$sql = "select term_entity_id,term_text from wb_entity_per_page,wb_terms WHERE epp_entity_id=term_entity_id and term_entity_type='item' and term_type IN ('label','alias') and not exists (select * from pagelinks where pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;
+$sql = "select term_entity_id,term_text from wb_entity_per_page,wb_terms WHERE epp_entity_id=term_entity_id and term_entity_type='item' and term_type IN ('label','alias') and not exists (select * from pagelinks,linktarget where pl_target_id=lt_id AND pl_from=epp_page_id and lt_namespace=120 and lt_title='P31')" ;
 if ( $max > 0 ) $sql .= " LIMIT $max" ;
 if(!$result = $db->query($sql)) die('3 There was an error running the query [' . $db->error . ']'.$sql);
 while($o = $result->fetch_object()){

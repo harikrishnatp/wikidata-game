@@ -8,11 +8,9 @@ require_once ( '../public_html/php/common.php' ) ;
 $min_label_length = 4 ;
 $max_num_dupes = 4 ;
 
-//$db = openDB ( 'wikidata' , 'wikidata' ) ;
 $dbu = openToolDB ( 'merge_candidates' ) ;
 
 
-//$sql = "select DISTINCT epp_entity_id from wb_entity_per_page,pagelinks WHERE epp_entity_id IN (" . implode(',',$all_items) . ") AND epp_page_id=pl_from AND pl_namespace=0 AND pl_title IN ($wp_types)" ;
 $existing = array() ;
 $sql = "SELECT item FROM genderless_people" ;
 if(!$result = $dbu->query($sql)) die('There was an error running the query [' . $db->error . ']');

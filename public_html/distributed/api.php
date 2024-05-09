@@ -176,7 +176,7 @@ if ( $action == 'update_game' ) {
 	$user = get_request ( 'user' , '' ) ;
 	if ( $url != '' and $user != '' ) {
 		$uid = getUserID ( $user ) ;
-		$sql = "INSERT INTO games (api,user) VALUES ('" . $db->real_escape_string ( $url ) . "','" . $db->real_escape_string ( $uid ) . "')" ;
+		$sql = "INSERT INTO games (api,user,json) VALUES ('" . $db->real_escape_string ( $url ) . "','" . $db->real_escape_string ( $uid ) . "','')" ;
 		if(!$result = $db->query($sql)) die('There was an error running the query [' . $db->error . ']');
 		$out['id'] = $db->insert_id ;
 		updateGame ( $out['id'] ) ;

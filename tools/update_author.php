@@ -74,11 +74,11 @@ foreach ( $people AS $site => $list ) {
 	$dbw = openDBwiki ( $site ) ;
 	if ( $dbw === false ) continue ; // Can't open database
 	foreach ( $list AS $q => $title ) {
-		$sql = "SELECT * FROM page,pagelinks WHERE page_title=\"$title\" and page_namespace=0 and page_id=pl_from and pl_namespace=0 and pl_title IN ($auths)" ;
+		$sql = "SELECT * FROM page,pagelinks,linktarget WHERE pl_target_id=lt_id AND page_title=\"$title\" and page_namespace=0 and page_id=pl_from and lt_namespace=0 and lt_title IN ($auths)" ;
 		if(!$result = $dbw->query($sql)) die('There was an error running the query 3[' . $db->error . '] '."$site : $sql");
 		while($o = $result->fetch_object()){
-			if ( !isset ( $auth_rev[$site][$o->pl_title] ) ) { print "Dunno $site:".$o->pl_title."\n"; continue ; }
-			$person2auth[$q][$auth_rev[$site][$o->pl_title]] = 1 ;
+			if ( !isset ( $auth_rev[$site][$o->lt_title] ) ) { print "Dunno $site:".$o->lt_title."\n"; continue ; }
+			$person2auth[$q][$auth_rev[$site][$o->lt_title]] = 1 ;
 		}
 	}
 }

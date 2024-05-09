@@ -58,7 +58,7 @@ function doesItemHaveLink ( $item , $target ) {
 	$ret = false ;
 	$ns = 0 ;
 	if ( substr($target,0,1) == 'P' ) $ns = 120 ;
-	$sql = "select * from page,pagelinks where page_title='Q$item' AND page_namespace=0 AND page_id=pl_from AND pl_namespace=$ns AND pl_title='$target' LIMIT 1" ;
+	$sql = "select * from page,pagelinks,linktarget where pl_target_id=lt_id AND page_title='Q$item' AND page_namespace=0 AND page_id=pl_from AND lt_namespace=$ns AND lt_title='$target' LIMIT 1" ;
 	if(!$result = $dbwd->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
 	while($o = $result->fetch_object()){ $ret = true ; }
 	return $ret ;

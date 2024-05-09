@@ -32,7 +32,7 @@ function hasLink ( $db , $q , $target ) {
 	$target = strtoupper ( $target ) ;
 	$ns = 0 ;
 	if ( $target[0] == 'P' ) $ns = 120 ;
-	$sql = "SELECT * FROM page,pagelinks WHERE page_title='$title' AND page_namespace=0 AND page_id=pl_from AND pl_namespace=$ns AND pl_title='$target' LIMIT 1" ;
+	$sql = "SELECT * FROM page,pagelinks,linktarget WHERE pl_target_id=lt_id AND page_title='$title' AND page_namespace=0 AND page_id=pl_from AND lt_namespace=$ns AND lt_title='$target' LIMIT 1" ;
 	$result = $tfc->getSQL ( $db , $sql ) ;
 	if($o = $result->fetch_object()) return true ;
 	return false ;

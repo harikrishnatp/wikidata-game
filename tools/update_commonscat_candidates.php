@@ -30,7 +30,7 @@ $dbu = openToolDB ( 'merge_candidates' ) ;
 
 print "Getting existing potentials...\n" ;
 $done = array() ;
-$sql = "select distinct epp_entity_id from wb_entity_per_page,pagelinks where epp_entity_type='item' and pl_from=epp_page_id and pl_namespace=120 and pl_title='P373'" ;
+$sql = "select distinct epp_entity_id from wb_entity_per_page,pagelinks,linktarget where pl_target_id=lt_id AND epp_entity_type='item' and pl_from=epp_page_id and lt_namespace=120 and lt_title='P373'" ;
 if(!$result = $db->query($sql)) die('1 There was an error running the query [' . $db->error . ']'.$sql);
 while($o = $result->fetch_object()){
 	$done[] = $o->epp_entity_id ;
@@ -51,7 +51,7 @@ while($o = $result->fetch_object()){
 print "Getting new potential items ...\n" ;
 $require_space = 0 ;
 $min_term_length = 5 ;
-$sql = "select distinct term_text,epp_entity_id from commonswiki_p.page,wb_terms,wb_entity_per_page where epp_entity_id=term_entity_id AND page_namespace=14 and term_text=replace(page_title,'_',' ') and term_type='label' and term_entity_type='item' and length(term_text)>$min_term_length and not exists (select * from pagelinks where pl_from=epp_page_id and pl_namespace=120 and pl_title='P373' limit 1)" ;
+$sql = "select distinct term_text,epp_entity_id from commonswiki_p.page,wb_terms,wb_entity_per_page where epp_entity_id=term_entity_id AND page_namespace=14 and term_text=replace(page_title,'_',' ') and term_type='label' and term_entity_type='item' and length(term_text)>$min_term_length and not exists (select * from pagelinks,linktarget where pl_target_id=lt_id AND pl_from=epp_page_id and lt_namespace=120 and lt_title='P373' limit 1)" ;
 if(!$result = $db->query($sql)) die('1 There was an error running the query [' . $db->error . ']'.$sql);
 while($o = $result->fetch_object()){
 	if ( $require_space and !preg_match('/\s/',$o->term_text ) ) continue ;

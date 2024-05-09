@@ -54,7 +54,7 @@ class WikidataGameHelper {
 
 			# Has an image
 			if ( count($chunk) == 0 ) continue ;
-			$sql = "SELECT DISTINCT `page_title` FROM `page`,`pagelinks` WHERE `page_namespace`=0 AND `page_id`=`pl_from` AND `pl_namespace`=120 AND `pl_title`='P18' AND `page_title` IN ('".implode("','",array_keys($chunk))."')" ;
+			$sql = "SELECT DISTINCT `page_title` FROM `page`,`pagelinks`,`linktarget` WHERE `pl_target_id`=`lt_id` AND `page_namespace`=0 AND `page_id`=`pl_from` AND `lt_namespace`=120 AND `lt_title`='P18' AND `page_title` IN ('".implode("','",array_keys($chunk))."')" ;
 			$result = $this->tfc->getSQL ( $this->dbwd , $sql ) ;
 			$to_update = [] ;
 			while($o = $result->fetch_object()) $to_update[$o->page_title] = $chunk[$o->page_title] ;

@@ -24,7 +24,7 @@ $items = array() ; // Candidates
 function checkCandidates ( $site , $candidate_pages ) {
 	global $db , $hadthat , $items ;
 	print count ( $candidate_pages ) . " candidate pages, checking ... " ;
-	$sql = "select ips_item_id FROM wb_items_per_site WHERE ips_site_id='$site' AND ips_site_page IN ('" . implode ( "','" , $candidate_pages ) . "') AND NOT EXISTS (SELECT * FROM pagelinks,wb_entity_per_page WHERE ips_item_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;
+	$sql = "select ips_item_id FROM wb_items_per_site WHERE ips_site_id='$site' AND ips_site_page IN ('" . implode ( "','" , $candidate_pages ) . "') AND NOT EXISTS (SELECT * FROM pagelinks,wb_entity_per_page ,linktarget WHERE pl_target_id=lt_id AND ips_item_id=epp_entity_id and pl_from=epp_page_id and lt_namespace=120 and lt_title='P31')" ;
 	if(!$result = $db->query($sql)) die('2 There was an error running the query [' . $db->error . ']'.$sql);
 	$cnt = 0 ;
 	while($o = $result->fetch_object()){
@@ -63,7 +63,7 @@ getFromCat ( 'sv' , 'Förgreningssidor' ) ;
 
 
 print "Items with \"Wikipedia disambiguation page\" as description but no \"instance of\"...\n" ;
-$sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='item' and term_type='description' and term_text='Wikipedia disambiguation page' and not exists (SELECT * FROM pagelinks,wb_entity_per_page WHERE term_entity_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')" ;
+$sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='item' and term_type='description' and term_text='Wikipedia disambiguation page' and not exists (SELECT * FROM pagelinks,wb_entity_per_page,linktarget WHERE pl_target_id=lt_id AND term_entity_id=epp_entity_id and pl_from=epp_page_id and lt_namespace=120 and lt_title='P31')" ;
 if(!$result = $db->query($sql)) die('3 There was an error running the query [' . $db->error . ']'.$sql);
 while($o = $result->fetch_object()){
 	if ( isset ( $hadthat[$o->term_entity_id] ) ) continue ;
@@ -84,11 +84,6 @@ if ( 1 ) {
 	checkCandidates ( 'svwiki' , $svpages ) ;
 }
 
-
-/* MAYBE LATER
-// Items without "instance of", having "(" in label
-$sql = "select DISTINCT term_entity_id from wb_terms where term_entity_type='item' and term_type='label' and term_text LIKE '%(%' and not exists (SELECT * FROM pagelinks,wb_entity_per_page WHERE term_entity_id=epp_entity_id and pl_from=epp_page_id and pl_namespace=120 and pl_title='P31')"
-*/
 
 
 $dbu = openToolDB ( 'merge_candidates' ) ;

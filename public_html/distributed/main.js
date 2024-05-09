@@ -1089,7 +1089,7 @@ var wikidata_distributed_game = {
 		h += '<div class="panel-body"><div id="hourly_plot"></div></div>' ;
 		h += '</div>' ;
 		h += '<div class="panel panel-default" id="total_decisions">' ;
-		h += '<div class="panel-heading">Total numer of decisions per game</div>' ;
+		h += '<div class="panel-heading">Total number of decisions per game</div>' ;
 		h += '<div class="panel-body"></div>' ;
 		h += '</div>' ;
 		$('#main').html(h) ;

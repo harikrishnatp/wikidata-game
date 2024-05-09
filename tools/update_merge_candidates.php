@@ -24,8 +24,8 @@ while( $line = fgets( $f ) ) {
 	
 	if ( count ( $all_items ) == 0 ) continue ;
 	
-	$sql = "SELECT DISTINCT REPLACE(page_title, 'Q', '') AS entity_id FROM page,pagelinks WHERE page_title IN ('" . implode("','Q",$all_items) . "')" ;
-	$sql .= " AND page_namespace = 0 AND page_id=pl_from AND pl_namespace=0 AND pl_title IN ($wp_types)" ;
+	$sql = "SELECT DISTINCT REPLACE(page_title, 'Q', '') AS entity_id FROM page,pagelinks,linktarget WHERE pl_target_id=lt_id AND page_title IN ('" . implode("','Q",$all_items) . "')" ;
+	$sql .= " AND page_namespace = 0 AND page_id=pl_from AND lt_namespace=0 AND lt_title IN ($wp_types)" ;
 //	print "$sql\n" ;
 	if(!$result = $db->query($sql)) die('#1: There was an error running the query [' . $db->error . ']'."\n$sql\n\n");
 	$bad = array() ;

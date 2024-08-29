@@ -16,7 +16,7 @@ $start_time = microtime(true) ;
 // K=>V is table_name => mode_name
 $tables = array (
 	'genderless_people' => 'nogender' ,
-	'item_pairs' => 'merge' ,
+	// 'item_pairs' => 'merge' ,
 	'potential_people' => 'person' ,
 	'potential_nationality' => 'nationality' ,
 	'potential_occupation' => 'occupation' ,
@@ -186,30 +186,30 @@ function checkSpecialConditions ( $table , $x ) { // Verifies special conditions
 		}
 	}
 	
-	if ( $table == 'item_pairs' ) {
-		if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
-			deleteGameRow ( $table , $x->id ) ;
-			return false ;
-		} else if ( doesItemHaveLink($x->item1,'Q4167410') or doesItemHaveLink($x->item2,'Q4167410') ) { // One is a disambiguation page
-			$sql = "UPDATE item_pairs SET status='DIS' WHERE id=" . $x->id ;
-			if(!$result = $db->query($sql)) die('8 There was an error running the query [' . $db->error . ']');
-			return false ;
-		} else if ( doesItemHaveLink($x->item1,'Q1077333') or doesItemHaveLink($x->item2,'Q1077333') ) { // Whitelist "administrative territorial entity of Thailand"
-			$sql = "UPDATE item_pairs SET status='WHITE' WHERE id=" . $x->id ;
-			if(!$result = $db->query($sql)) die('9 There was an error running the query [' . $db->error . ']');
-			return false ;
-		}
+	// if ( $table == 'item_pairs' ) {
+	// 	if ( !doesItemExist($x->item1) or !doesItemExist($x->item2) ) { // One item is deleted
+	// 		deleteGameRow ( $table , $x->id ) ;
+	// 		return false ;
+	// 	} else if ( doesItemHaveLink($x->item1,'Q4167410') or doesItemHaveLink($x->item2,'Q4167410') ) { // One is a disambiguation page
+	// 		$sql = "UPDATE item_pairs SET status='DIS' WHERE id=" . $x->id ;
+	// 		if(!$result = $db->query($sql)) die('8 There was an error running the query [' . $db->error . ']');
+	// 		return false ;
+	// 	} else if ( doesItemHaveLink($x->item1,'Q1077333') or doesItemHaveLink($x->item2,'Q1077333') ) { // Whitelist "administrative territorial entity of Thailand"
+	// 		$sql = "UPDATE item_pairs SET status='WHITE' WHERE id=" . $x->id ;
+	// 		if(!$result = $db->query($sql)) die('9 There was an error running the query [' . $db->error . ']');
+	// 		return false ;
+	// 	}
 		
-		if ( doesItemHaveLink($x->item1,'Q'.$x->item2) or doesItemHaveLink($x->item2,'Q'.$x->item1) ) { // Items link to each other
-			setGameRowStatus ( $table , $x->id , 'LINK' ) ;
-			return false ;
-		}
+	// 	if ( doesItemHaveLink($x->item1,'Q'.$x->item2) or doesItemHaveLink($x->item2,'Q'.$x->item1) ) { // Items link to each other
+	// 		setGameRowStatus ( $table , $x->id , 'LINK' ) ;
+	// 		return false ;
+	// 	}
 
-		if ( doesItemHaveLink($x->item1,'Q202444') or doesItemHaveLink($x->item2,'Q202444') ) { // Given name
-			setGameRowStatus ( $table , $x->id , 'NAME' ) ;
-			return false ;
-		}
-	}
+	// 	if ( doesItemHaveLink($x->item1,'Q202444') or doesItemHaveLink($x->item2,'Q202444') ) { // Given name
+	// 		setGameRowStatus ( $table , $x->id , 'NAME' ) ;
+	// 		return false ;
+	// 	}
+	// }
 
 	if ( $table == 'potential_new_pages' ) {
 		
@@ -304,9 +304,7 @@ function checkUserConditions ( $table , $x ) { // Filters for user settings
 		if ( in_array ( $l[1] , $user_settings->whitelist ) ) return true ;
 		if ( !in_array ( $l[1] , $user_settings->blacklist ) ) return true ;
 		return false ;
-	} else if ( $table == 'item_pairs' ) {
-//		if ( !checkSettingLanguages($x->item1) ) return false ;
-//		if ( !checkSettingLanguages($x->item2) ) return false ;
+	// } else if ( $table == 'item_pairs' ) {
 	} else if ( $table == 'no_image' ) {
 		if ( isset($user_settings->image_instance) and $user_settings->image_instance != '' and !doesItemHaveLink($x->item,'Q'.$user_settings->image_instance) ) return false ;
 	} else {
@@ -378,10 +376,10 @@ function getCandidatesFromTable ( $table ) {
 			$r = rand() / getrandmax() ;
 			$sql = "SELECT * FROM $table WHERE status IS NULL AND random >= $r" ;
 			
-			if ( $table == 'item_pairs' ) {
-				$lc = getUserLanguageConditions('language_subset') ;
-				if ( trim($lc) != '' ) $sql .= " AND " . $lc ;
-			}
+			// if ( $table == 'item_pairs' ) {
+			// 	$lc = getUserLanguageConditions('language_subset') ;
+			// 	if ( trim($lc) != '' ) $sql .= " AND " . $lc ;
+			// }
 			
 			$sql .= " ORDER BY random LIMIT $cache_size" ; // 
 //			$out['sql'] = $sql ;

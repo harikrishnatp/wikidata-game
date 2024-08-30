@@ -171,6 +171,14 @@ div.control:first-child {
 	margin-top:none;
 }
 
+.control button {
+	text-wrap: balance;
+
+    @media (max-width: 767px) {
+        width: 100%;
+    }
+}
+
 div.source_wiki_link {
 /*	border-top: 1px solid #111111;*/
 	font-size: 9pt;
@@ -277,7 +285,7 @@ div.percent {
 			<li id='spinning'><img src='https://upload.wikimedia.org/wikipedia/commons/7/7f/Throbber_allbackgrounds_monochrome.gif' /></li>
 		</ul>
     </div>
-    
+
 
     <!-- Collect the nav links, forms, and other content for toggling -->
     <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">

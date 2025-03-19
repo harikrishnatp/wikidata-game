@@ -31,7 +31,7 @@ foreach ( $sites AS $site => $con ) {
 	$sql = "select page_title from page where page_namespace=0 AND page_touched<$now AND page_is_redirect=0" ;
 	if ( $site == 'enwiki' ) $sql .= " AND NOT EXISTS (SELECT * from pagelinks,linktarget WHERE pl_target_id=lt_id AND pl_from=page_id AND lt_namespace=4 AND lt_title='Soft_redirect')" ;
 	if ( $site == 'dewiki' ) {
-		if ( $tfc->use_$use_new_categorylinks ) {
+		if ( $tfc->use_new_categorylinks ) {
 			$sql .= " AND NOT EXISTS (SELECT * from categorylinks,linktarget WHERE cl_target_id=lt_id AND cl_from=page_id AND lt_title='Wikipedia:Falschschreibung')" ;
 		} else {
 			$sql .= " AND NOT EXISTS (SELECT * from categorylinks WHERE cl_from=page_id AND cl_to='Wikipedia:Falschschreibung')" ;

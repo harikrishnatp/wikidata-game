@@ -51,6 +51,7 @@ var wikidata_distributed_game = {
 		} ) ;
 		
 		$(window).keypress ( me.onKeyPress ) ;
+		$(window).on ( 'popstate' , me.onPopState ) ;
 
 
 		function fin () {
@@ -118,6 +119,25 @@ var wikidata_distributed_game = {
 		if ( typeof me.shortcuts[game_id][tile_id][e.key] == 'undefined' ) return ;
 //		console.log ( game_id , tile_id , e.key , me.shortcuts[game_id][tile_id][e.key] ) ;
 		$('#'+me.shortcuts[game_id][tile_id][e.key]).click() ;
+	} ,
+	
+	onPopState : function ( e ) {
+		var me = wikidata_distributed_game ;
+		var v = me.getUrlVars() ;
+		
+		if ( typeof v.game != 'undefined' ) {
+			var opt ; // game options
+			if ( typeof v.opt != 'undefined' ) opt = JSON.parse ( decodeURIComponent ( v.opt ) ) ;
+			me.startGame ( v.game*1 , opt ) ;
+		} else if ( typeof v.mode != 'undefined' ) {
+			if ( v.mode == 'settings' ) me.showUserSettings() ;
+			else if ( v.mode == 'add_game' ) me.addNewGame() ;
+			else if ( v.mode == 'stats' ) me.showStats() ;
+			else if ( v.mode == 'test_game' ) me.testGame(decodeURIComponent(v.url)) ;
+		} else {
+			// to home
+			me.showGames() ;
+		}
 	} ,
 	
 	isRunning : function ( diff ) {
@@ -235,12 +255,36 @@ var wikidata_distributed_game = {
 		$.each ( me.games , function ( k , v ) { keys.push ( k*1 ) } ) ;
 		keys = keys.sort ( function (a,b) { return b-a } ) ;
 		
+		// track the games to detect duplicates
+		var seenGames = {} ;
 		$.each ( keys , function ( dummy , k ) {
 			var v = me.games[k] ;
 			if ( v.status != 'OK' ) return ;
+			
+			// skipping duplicates
+			var gameLabel = me.toText ( me.t ( v.label ) ) ;
+			if ( seenGames[gameLabel] ) {
+				console.log('Skipping duplicate game: ' + gameLabel + ' (ID: ' + k + ')');
+				return ;
+			}
+			seenGames[gameLabel] = true ;
+			
 			$('#game_list').append ( '<li class="list-group-item">' + me.renderGameEntry ( v ) + '</li>' ) ;
 		} ) ;
-		$('div.game_entry').css({cursor:'pointer'}).click ( function () { me.startGame ( $(this).attr('gameid')*1 ) ; return false } ) ;
+		
+		// support middle-click to open in new tab
+		$('div.game_entry').css({cursor:'pointer'})
+			.on('mousedown', function (e) {
+				var gameid = $(this).attr('gameid')*1 ;
+				// middle click button = 1 or ctrl+click
+				if ( e.which === 2 || (e.which === 1 && (e.ctrlKey || e.metaKey)) ) {
+					var gameUrl = window.location.pathname + window.location.search + '#game=' + gameid ;
+					window.open(gameUrl, '_blank');
+					e.preventDefault();
+					return false;
+				}
+			})
+			.click ( function () { me.startGame ( $(this).attr('gameid')*1 ) ; return false } ) ;
 	} ,
 	
 	sanitizeQ : function ( q ) {
